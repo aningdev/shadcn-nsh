@@ -134,6 +134,7 @@ exports[`resolved looks stay put nshGallery light 1`] = `
     "choice": {
       "box": 16,
       "cell": 8,
+      "checkedInk": "oklch(0.19339 0.0197 121.819)",
       "checkedStyle": {
         "backgroundColor": "oklch(0.84755 0.18012 124.318)",
         "borderColor": "oklch(0.72974 0.17562 126.067)",
@@ -146,6 +147,7 @@ exports[`resolved looks stay put nshGallery light 1`] = `
         "width": 1,
       },
       "face": "oklch(1 0 0)",
+      "radioInk": null,
       "radioStyle": {
         "backgroundColor": "oklch(0.84755 0.18012 124.318)",
         "borderColor": "oklch(0.72974 0.17562 126.067)",
@@ -292,6 +294,8 @@ exports[`resolved looks stay put nshGallery light 1`] = `
       "band": 20,
       "hasThumbEdge": true,
       "height": 6,
+      "range": null,
+      "thumbCorner": 999,
       "thumbDraggingFace": null,
       "thumbDraggingHeight": 16,
       "thumbDraggingOpacity": 1,
@@ -488,6 +492,7 @@ exports[`resolved looks stay put nshGallery light 1`] = `
       },
     },
     "track": {
+      "corner": 999,
       "face": "oklch(0.93714 0.00417 271.368)",
       "hasShade": true,
       "shadow": "inset 0 0 0 1px oklch(0.84192 0.00298 264.54), inset 0 1px 1px oklch(0.1686 0.02256 263.693 / 0.06)",
@@ -793,6 +798,7 @@ exports[`resolved looks stay put nshGallery dark 1`] = `
     "choice": {
       "box": 16,
       "cell": 8,
+      "checkedInk": "oklch(0.19339 0.0197 121.819)",
       "checkedStyle": {
         "backgroundColor": "oklch(0.88837 0.16324 123.959)",
         "borderColor": "oklch(0.83 0.16422 124.587)",
@@ -805,6 +811,7 @@ exports[`resolved looks stay put nshGallery dark 1`] = `
         "width": 1,
       },
       "face": "color-mix(in srgb, oklch(0.3556 0.01115 264.424) 30%, transparent)",
+      "radioInk": null,
       "radioStyle": {
         "backgroundColor": "oklch(0.88837 0.16324 123.959)",
         "borderColor": "oklch(0.83 0.16422 124.587)",
@@ -951,6 +958,8 @@ exports[`resolved looks stay put nshGallery dark 1`] = `
       "band": 20,
       "hasThumbEdge": true,
       "height": 6,
+      "range": null,
+      "thumbCorner": 999,
       "thumbDraggingFace": null,
       "thumbDraggingHeight": 16,
       "thumbDraggingOpacity": 1,
@@ -1147,6 +1156,7 @@ exports[`resolved looks stay put nshGallery dark 1`] = `
       },
     },
     "track": {
+      "corner": 999,
       "face": "oklch(0.33232 0.01134 264.409)",
       "hasShade": true,
       "shadow": "inset 0 0 0 1px oklch(0.32447 0.01141 264.404), inset 0 1px 1px oklch(0 0 0 / 0.2)",
@@ -1452,6 +1462,7 @@ exports[`resolved looks stay put shadcn light 1`] = `
     "choice": {
       "box": 16,
       "cell": 8,
+      "checkedInk": "oklch(0.985 0 0)",
       "checkedStyle": {
         "backgroundColor": "oklch(0.205 0 0)",
         "borderColor": "transparent",
@@ -1464,6 +1475,7 @@ exports[`resolved looks stay put shadcn light 1`] = `
         "width": 1,
       },
       "face": "oklch(1 0 0)",
+      "radioInk": null,
       "radioStyle": null,
       "shadow": "none",
       "size": 16,
@@ -1604,6 +1616,8 @@ exports[`resolved looks stay put shadcn light 1`] = `
       "band": 20,
       "hasThumbEdge": true,
       "height": 6,
+      "range": null,
+      "thumbCorner": 999,
       "thumbDraggingFace": null,
       "thumbDraggingHeight": 16,
       "thumbDraggingOpacity": 1,
@@ -1799,6 +1813,7 @@ exports[`resolved looks stay put shadcn light 1`] = `
       },
     },
     "track": {
+      "corner": 999,
       "face": "oklch(0.97 0 0)",
       "hasShade": false,
       "shadow": undefined,
@@ -2091,6 +2106,7 @@ exports[`resolved looks stay put shadcn dark 1`] = `
     "choice": {
       "box": 16,
       "cell": 8,
+      "checkedInk": "oklch(0.205 0 0)",
       "checkedStyle": {
         "backgroundColor": "oklch(0.922 0 0)",
         "borderColor": "transparent",
@@ -2103,6 +2119,7 @@ exports[`resolved looks stay put shadcn dark 1`] = `
         "width": 1,
       },
       "face": "color-mix(in srgb, oklch(1 0 0 / 0.15) 30%, transparent)",
+      "radioInk": null,
       "radioStyle": null,
       "shadow": "none",
       "size": 16,
@@ -2243,6 +2260,8 @@ exports[`resolved looks stay put shadcn dark 1`] = `
       "band": 20,
       "hasThumbEdge": true,
       "height": 6,
+      "range": null,
+      "thumbCorner": 999,
       "thumbDraggingFace": null,
       "thumbDraggingHeight": 16,
       "thumbDraggingOpacity": 1,
@@ -2438,6 +2457,7 @@ exports[`resolved looks stay put shadcn dark 1`] = `
       },
     },
     "track": {
+      "corner": 999,
       "face": "oklch(0.269 0 0)",
       "hasShade": false,
       "shadow": undefined,
@@ -2729,6 +2749,7 @@ exports[`resolved looks stay put apple light 1`] = `
     "choice": {
       "box": 16,
       "cell": 999,
+      "checkedInk": "oklch(1 0 0)",
       "checkedStyle": {
         "backgroundColor": "oklch(0.60276 0.21771 257.424)",
         "borderColor": "transparent",
@@ -2741,6 +2762,7 @@ exports[`resolved looks stay put apple light 1`] = `
         "width": 0,
       },
       "face": "oklch(0.93459 0.00268 286.348)",
+      "radioInk": null,
       "radioStyle": {
         "backgroundColor": "oklch(0.60276 0.21771 257.424)",
         "borderColor": "transparent",
@@ -2892,6 +2914,8 @@ exports[`resolved looks stay put apple light 1`] = `
       "band": 24,
       "hasThumbEdge": true,
       "height": 4,
+      "range": null,
+      "thumbCorner": 999,
       "thumbDraggingFace": null,
       "thumbDraggingHeight": 21,
       "thumbDraggingOpacity": 0.5,
@@ -3088,6 +3112,7 @@ exports[`resolved looks stay put apple light 1`] = `
       },
     },
     "track": {
+      "corner": 999,
       "face": "oklch(0.93459 0.00268 286.348)",
       "hasShade": false,
       "shadow": undefined,
@@ -3450,6 +3475,7 @@ exports[`resolved looks stay put apple dark 1`] = `
     "choice": {
       "box": 16,
       "cell": 999,
+      "checkedInk": "oklch(1 0 0)",
       "checkedStyle": {
         "backgroundColor": "oklch(0.62425 0.20558 255.486)",
         "borderColor": "transparent",
@@ -3462,6 +3488,7 @@ exports[`resolved looks stay put apple dark 1`] = `
         "width": 0,
       },
       "face": "oklch(0.31868 0.00703 285.994)",
+      "radioInk": null,
       "radioStyle": {
         "backgroundColor": "oklch(0.62425 0.20558 255.486)",
         "borderColor": "transparent",
@@ -3613,6 +3640,8 @@ exports[`resolved looks stay put apple dark 1`] = `
       "band": 24,
       "hasThumbEdge": true,
       "height": 4,
+      "range": null,
+      "thumbCorner": 999,
       "thumbDraggingFace": null,
       "thumbDraggingHeight": 21,
       "thumbDraggingOpacity": 0.5,
@@ -3809,6 +3838,7 @@ exports[`resolved looks stay put apple dark 1`] = `
       },
     },
     "track": {
+      "corner": 999,
       "face": "oklch(0.34609 0.00689 286.034)",
       "hasShade": false,
       "shadow": undefined,
@@ -4177,6 +4207,7 @@ exports[`resolved looks stay put winui light 1`] = `
     "choice": {
       "box": 20,
       "cell": 999,
+      "checkedInk": "oklch(1 0 0)",
       "checkedStyle": {
         "backgroundColor": "oklch(0.49147 0.15959 254.594)",
       },
@@ -4187,6 +4218,7 @@ exports[`resolved looks stay put winui light 1`] = `
         "width": 1,
       },
       "face": "oklch(0.94611 0 0)",
+      "radioInk": null,
       "radioStyle": {
         "backgroundColor": "oklch(0.49147 0.15959 254.594)",
       },
@@ -4332,6 +4364,8 @@ exports[`resolved looks stay put winui light 1`] = `
       "band": 32,
       "hasThumbEdge": true,
       "height": 4,
+      "range": null,
+      "thumbCorner": 999,
       "thumbDraggingFace": null,
       "thumbDraggingHeight": 20,
       "thumbDraggingOpacity": 1,
@@ -4529,6 +4563,7 @@ exports[`resolved looks stay put winui light 1`] = `
       },
     },
     "track": {
+      "corner": 999,
       "face": "oklch(0.62006 0 0)",
       "hasShade": false,
       "shadow": undefined,
@@ -4901,6 +4936,7 @@ exports[`resolved looks stay put winui dark 1`] = `
     "choice": {
       "box": 20,
       "cell": 999,
+      "checkedInk": "oklch(0 0 0)",
       "checkedStyle": {
         "backgroundColor": "oklch(0.80403 0.12199 230.822)",
       },
@@ -4911,6 +4947,7 @@ exports[`resolved looks stay put winui dark 1`] = `
         "width": 1,
       },
       "face": "oklch(0.23075 0 0)",
+      "radioInk": null,
       "radioStyle": {
         "backgroundColor": "oklch(0.80403 0.12199 230.822)",
       },
@@ -5056,6 +5093,8 @@ exports[`resolved looks stay put winui dark 1`] = `
       "band": 32,
       "hasThumbEdge": true,
       "height": 4,
+      "range": null,
+      "thumbCorner": 999,
       "thumbDraggingFace": null,
       "thumbDraggingHeight": 20,
       "thumbDraggingOpacity": 1,
@@ -5253,6 +5292,7 @@ exports[`resolved looks stay put winui dark 1`] = `
       },
     },
     "track": {
+      "corner": 999,
       "face": "oklch(0.68622 0 0)",
       "hasShade": false,
       "shadow": undefined,
@@ -5623,6 +5663,7 @@ exports[`resolved looks stay put material light 1`] = `
     "choice": {
       "box": 18,
       "cell": 999,
+      "checkedInk": "oklch(1 0 0)",
       "checkedStyle": {
         "backgroundColor": "oklch(0.49552 0.13046 293.709)",
       },
@@ -5633,6 +5674,7 @@ exports[`resolved looks stay put material light 1`] = `
         "width": 2,
       },
       "face": null,
+      "radioInk": null,
       "radioStyle": null,
       "shadow": "none",
       "size": 20,
@@ -5773,6 +5815,8 @@ exports[`resolved looks stay put material light 1`] = `
       "band": 20,
       "hasThumbEdge": false,
       "height": 4,
+      "range": null,
+      "thumbCorner": 999,
       "thumbDraggingFace": null,
       "thumbDraggingHeight": 16,
       "thumbDraggingOpacity": 1,
@@ -5973,6 +6017,7 @@ exports[`resolved looks stay put material light 1`] = `
       },
     },
     "track": {
+      "corner": 999,
       "face": "oklch(0.91633 0.03651 303.106)",
       "hasShade": false,
       "shadow": undefined,
@@ -6286,6 +6331,7 @@ exports[`resolved looks stay put material dark 1`] = `
     "choice": {
       "box": 18,
       "cell": 999,
+      "checkedInk": "oklch(0.3251 0.13529 291.152)",
       "checkedStyle": {
         "backgroundColor": "oklch(0.83493 0.09457 298.018)",
       },
@@ -6296,6 +6342,7 @@ exports[`resolved looks stay put material dark 1`] = `
         "width": 2,
       },
       "face": null,
+      "radioInk": null,
       "radioStyle": null,
       "shadow": "none",
       "size": 20,
@@ -6436,6 +6483,8 @@ exports[`resolved looks stay put material dark 1`] = `
       "band": 20,
       "hasThumbEdge": false,
       "height": 4,
+      "range": null,
+      "thumbCorner": 999,
       "thumbDraggingFace": null,
       "thumbDraggingHeight": 16,
       "thumbDraggingOpacity": 1,
@@ -6636,6 +6685,7 @@ exports[`resolved looks stay put material dark 1`] = `
       },
     },
     "track": {
+      "corner": 999,
       "face": "oklch(0.40052 0.034 298.591)",
       "hasShade": false,
       "shadow": undefined,

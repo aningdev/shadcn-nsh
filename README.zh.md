@@ -47,6 +47,7 @@
 | `webtui`      | 终端风格：等宽字体、直角、纯线条、无阴影，按下时墨色与底色互换               | [WebTUI](https://github.com/webtui/webtui)                 | [`packages/theme/themes/webtui`](packages/theme/themes/webtui/README.md)           |
 | `omarchy`     | Omarchy 桌面：深色 Tokyo Night、浅色 Flexoki，直角、单一强调色、前景色状态层 | [nsh-omarchy](https://github.com/native-shell/nsh-omarchy) | [`packages/theme/themes/omarchy`](packages/theme/themes/omarchy/README.md)         |
 | `glisse`      | Web 版 Liquid Glass：胶囊控件、受光的边缘、边上淡淡的色散，系统蓝            | [Glisse](https://github.com/0kzh/glisse)                   | [`packages/theme/themes/glisse`](packages/theme/themes/glisse/README.md)           |
+| `aqua`        | Mac OS X Aqua：果冻胶囊按钮、细条纹侧栏、白色圆珠旋钮、斜纹进度条            | [aqua](https://github.com/igorfelipeduca/aqua)             | [`packages/theme/themes/aqua`](packages/theme/themes/aqua/README.md)               |
 
 ### 定制主题
 

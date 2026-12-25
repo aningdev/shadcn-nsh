@@ -22,6 +22,20 @@ const PROGRESS_GRAD_LIGHT =
 const PROGRESS_GRAD_DARK =
   "linear-gradient(180deg, #8fe791 0%, #6fd18a 35%, #4cba6a 70%, #3da45c 100%)";
 
+/** Luna's blocks: the gloss, cut by the ground's own colour every 10 points, inside a grey rim. */
+const luna = (gloss: string, rim: string) =>
+  [
+    `linear-gradient(180deg, ${rim} 0 1px, transparent 1px)`,
+    `linear-gradient(0deg, ${rim} 0 1px, transparent 1px)`,
+    "repeating-linear-gradient(270deg, transparent 0 8px, {card} 8px 10px)",
+    gloss,
+  ].join(", ");
+
+/** The green of XP's checks and dots. */
+const MARK = { light: "oklch(0.5964 0.1914 142.5)", dark: "oklch(0.7826 0.1770 145)" };
+const BOX = { light: "oklch(1 0 0)", dark: "oklch(0.2410 0.0242 256.4)" };
+const BOX_EDGE = { light: "oklch(0.4279 0.0958 248.9)", dark: "oklch(0.7723 0.1154 263.8)" };
+
 const winxp = defineTheme({
   extends: base,
   id: "winxp",
@@ -205,7 +219,20 @@ const winxp = defineTheme({
       },
     },
     focus: { width: 2, haloOpacity: 0.35 },
-    disabled: { contentOpacity: 0.55 },
+    // XP.css drops the gradient and greys the edge and the text.
+    disabled: {
+      contentOpacity: 0.55,
+      replaceFace: true,
+      surface: {
+        shadow: null,
+        light: { background: "#f5f4ea", foreground: "#a1a192", border: "#c9c7ba" },
+        dark: {
+          background: "oklch(0.31 0.026 258)",
+          foreground: "oklch(0.58 0.025 257)",
+          border: "oklch(0.42 0.03 258)",
+        },
+      },
+    },
   },
   motion: {
     instant: { duration: 60, easing: "out-cubic" },
@@ -244,6 +271,7 @@ const winxp = defineTheme({
     },
     button: {
       corner: { sm: 3, md: 3, lg: 3 },
+      outline: { edge: { light: "#003c74", dark: "#6b7a92" } },
       pressed: {
         face: {
           light: "oklch(0.8394 0.0102 87.5)",
@@ -259,12 +287,12 @@ const winxp = defineTheme({
     choice: {
       size: { pointer: 14 },
       box: { pointer: 14 },
-      corner: { pointer: 3, touch: 3 },
-      face: { dark: "oklch(0.2410 0.0242 256.4)" },
-      edge: {
-        color: { light: "oklch(0.4279 0.0958 248.9)", dark: "oklch(0.7723 0.1154 263.8)" },
-        disabled: "input",
-      },
+      corner: { pointer: 0, touch: 0 },
+      face: BOX,
+      edge: { color: BOX_EDGE, disabled: "input" },
+      // A chosen box stays white; only the green mark tells.
+      checked: { face: BOX, edge: BOX_EDGE, ink: MARK },
+      radio: { checked: { face: BOX, edge: BOX_EDGE, ink: MARK } },
     },
     switch: {
       corner: 3,
@@ -282,8 +310,17 @@ const winxp = defineTheme({
         },
       },
     },
+    track: {
+      face: "card",
+      shade: "none",
+      edge: { color: { light: "#686868", dark: "#8996ab" } },
+      corner: 4,
+    },
     fill: {
-      gradient: { light: PROGRESS_GRAD_LIGHT, dark: PROGRESS_GRAD_DARK },
+      gradient: {
+        light: luna(PROGRESS_GRAD_LIGHT, "#686868"),
+        dark: luna(PROGRESS_GRAD_DARK, "#8996ab"),
+      },
       edge: "none",
       highlight: "none",
     },
@@ -292,7 +329,9 @@ const winxp = defineTheme({
     slider: {
       height: { pointer: 4, touch: 4 },
       band: { pointer: 24 },
+      range: "transparent",
       thumb: {
+        corner: 2,
         size: { pointer: [11, 21], touch: [15, 28] },
         dragging: { pointer: [11, 21], touch: [15, 28] },
         face: "secondary",
@@ -312,7 +351,7 @@ const winxp = defineTheme({
         corner: 3,
       },
       indicator: {
-        borderTop: "#e68b2c",
+        shadow: "inset 0 1px #e68b2c, inset 0 3px #ffc73c",
         light: { background: "oklch(0.9916 0.0026 286.4)", border: "#919b9c" },
         dark: { background: "oklch(0.3216 0.0308 256.3)", border: "#6b7a92" },
       },

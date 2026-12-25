@@ -274,7 +274,7 @@ describe("init --theme", () => {
     }
 
     expect(String(error)).toContain(
-      'Unknown theme "solarized". Choose one of: nsh-gallery, shadcn, apple, material, winui, native, heroui, coss, solid-glass, bisel, win98, winxp, arwes, system-css, retroui, webtui, omarchy, glisse.',
+      'Unknown theme "solarized". Choose one of: nsh-gallery, shadcn, apple, material, winui, native, heroui, coss, solid-glass, bisel, win98, winxp, arwes, system-css, retroui, webtui, omarchy, glisse, aqua.',
     );
     expect(current.exists("nsh-ui.json")).toBe(false);
     expect(current.exists("theme.json")).toBe(false);
@@ -290,7 +290,7 @@ describe("init --theme", () => {
     }
 
     expect(String(error)).toContain(
-      'Unknown theme "default". Choose one of: nsh-gallery, shadcn, apple, material, winui, native, heroui, coss, solid-glass, bisel, win98, winxp, arwes, system-css, retroui, webtui, omarchy, glisse.',
+      'Unknown theme "default". Choose one of: nsh-gallery, shadcn, apple, material, winui, native, heroui, coss, solid-glass, bisel, win98, winxp, arwes, system-css, retroui, webtui, omarchy, glisse, aqua.',
     );
     expect(current.exists("nsh-ui.json")).toBe(false);
   });

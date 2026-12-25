@@ -508,6 +508,15 @@ export interface MotionSpec {
 }
 
 export type SlotCorner = number | "control" | "container" | "full";
+/** A checkbox or radio while it is chosen. */
+export interface ChoiceCheckedSpec {
+  readonly face: ModeOrFlat<FaceExpr | "none">;
+  /** The box's edge on that face; omitted, the face's own, or the face itself. */
+  readonly edge?: ModeOrFlat<ColorExpr>;
+  /** The check's or the dot's ink; omitted, the primary face's own. */
+  readonly ink?: ModeOrFlat<ColorExpr>;
+}
+
 export type SlotSize = number | readonly [number, number] | "same";
 
 /**
@@ -639,9 +648,9 @@ export interface ControlsSpec {
       /** A disabled box's edge; omitted, it is the enabled one. `"none"` draws none. */
       readonly disabled?: ModeOrFlat<ColorExpr | "none">;
     };
-    readonly checked: { readonly face: FaceExpr | "none" };
-    /** The checked radio's face, mirroring `checked`; `"none"` leaves the ring alone. */
-    readonly radio: { readonly checked: { readonly face: FaceExpr | "none" } };
+    readonly checked: ChoiceCheckedSpec;
+    /** The checked radio, mirroring `checked`; a face of `"none"` leaves the ring alone. */
+    readonly radio: { readonly checked: ChoiceCheckedSpec };
   };
   /**
    * The ring a checked radio, a progress step and a slider thumb leave between their container and
@@ -717,6 +726,8 @@ export interface ControlsSpec {
     /** The surface whose shadow the groove rests in; `"none"` draws none. */
     readonly shade: ShadeExpr;
     readonly edge: EdgeSpec;
+    /** The groove's corner, at most half its thickness, so `"full"` is a capsule. Its fill takes the same. */
+    readonly corner: SlotCorner;
   };
   /**
    * The run a slider's range and a progress bar's fill draw, shared by both: the fill's gradient,
@@ -732,7 +743,11 @@ export interface ControlsSpec {
     /** The groove's thickness. */
     readonly height: TieredOrFlat<number>;
     readonly band: TieredOrFlat<number>;
+    /** The chosen part's flat color, in place of `fill` (`"transparent"`: only the thumb marks the value); omitted, `fill`. */
+    readonly range?: ModeOrFlat<ColorExpr>;
     readonly thumb: {
+      /** The thumb's corner, at most half its shorter side, so `"full"` is a disc or a capsule. */
+      readonly corner: SlotCorner;
       readonly size: TieredOrFlat<SlotSize>;
       readonly dragging: TieredOrFlat<SlotSize>;
       /** The thumb's opacity while dragged, as `switch.thumb.pressOpacity`; omitted, 1. */

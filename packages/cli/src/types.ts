@@ -150,6 +150,7 @@ export const THEMES = {
   webtui: "theme-webtui",
   omarchy: "theme-omarchy",
   glisse: "theme-glisse",
+  aqua: "theme-aqua",
 } as const;
 
 export type ThemeName = keyof typeof THEMES;

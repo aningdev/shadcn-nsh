@@ -178,7 +178,7 @@ export const webtui = defineTheme({
     },
     button: {
       pressed: { face: "primary", ink: "primary-foreground" },
-      tinted: { face: "none", edge: "transparent" },
+      tinted: { face: { color: "foreground", alpha: 0.15 }, edge: "foreground" },
       outline: {
         face: "none",
         edge: "foreground",
@@ -226,6 +226,7 @@ export const webtui = defineTheme({
       },
     },
     track: {
+      corner: 0,
       face: "muted",
       shade: "none",
       edge: { color: "none" },

@@ -237,6 +237,7 @@ export function inkClass(color: TextStyle["color"], state?: LookState): string {
  * `rest` as its style, or the part of the look a class could not say (shadows, transforms,
  * materials, layout) is lost. For a state call, `rest` is that state's remainder: the keys of
  * `style` that did not become a class under the state, to be applied as that state's own style.
+ * Several gradients over each other stay in `rest` too: a `bg-[…]` class takes one.
  * An app's `class` comes after a component's classes and wins over them, as a later class does;
  * `rest` as style would win over every class, so a look keeps in it only what a class cannot say.
  */
@@ -251,7 +252,8 @@ export function lookClasses<T extends ViewStyle | TextStyle | ImageStyle>(
   for (const [key, value] of Object.entries(style)) {
     // `hasOwn`, so a style key such as `constructor` is never read off the object's prototype.
     const prefix = Object.hasOwn(CLASS_KEYS, key) ? CLASS_KEYS[key as ClassKey] : undefined;
-    if (prefix === undefined || value === undefined || value === null) {
+    const layered = key === "backgroundImage" && typeof value === "string" && isLayered(value);
+    if (prefix === undefined || layered || value === undefined || value === null) {
       if (value !== undefined) {
         rest[key] = value;
         restCount++;
@@ -278,6 +280,9 @@ export function lookClasses<T extends ViewStyle | TextStyle | ImageStyle>(
     rest: restCount ? (rest as T) : undefined,
   };
 }
+
+/** Whether a background image is several gradients, one over the other. */
+const isLayered = (image: string): boolean => image.split("-gradient(").length > 2;
 
 /** The sides a stroke class names: the two logical ones mirror, the four physical ones do not. */
 type StrokeSide = "all" | "top" | "right" | "bottom" | "left" | "start" | "end";

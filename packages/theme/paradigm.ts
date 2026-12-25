@@ -321,6 +321,8 @@ function cornerPatch(corner: ParadigmCorner): ParadigmPatch {
         ...corners(0),
         choice: { corner: { pointer: 0, touch: 0 } },
         switch: { corner: 0, thumb: { corner: 0 } },
+        track: { corner: 0 },
+        slider: { thumb: { corner: 0 } },
         popup: { corner: 0 },
       },
     };

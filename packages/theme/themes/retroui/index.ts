@@ -238,6 +238,7 @@ export const retroui = defineTheme({
       },
     },
     track: {
+      corner: 0,
       face: "background",
       shade: "none",
       edge: { width: 2 },
@@ -246,6 +247,7 @@ export const retroui = defineTheme({
     slider: {
       height: { pointer: 12, touch: 12 },
       thumb: {
+        corner: 0,
         size: { pointer: 18 },
         dragging: { pointer: 18, touch: 20 },
         face: "background",

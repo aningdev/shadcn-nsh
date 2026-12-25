@@ -2139,6 +2139,35 @@ describe("state slots", () => {
     selectTheme(null);
   });
 
+  test("a chosen box, a groove and a slider's run take the theme's own values", () => {
+    const boxed = defineTheme({
+      id: "boxed",
+      label: "Boxed",
+      extends: shadcn.spec,
+      controls: {
+        choice: {
+          checked: { face: "background", edge: "foreground", ink: "destructive" },
+          radio: { checked: { face: "background", ink: "destructive" } },
+        },
+        track: { corner: 0 },
+        slider: { range: "transparent", thumb: { corner: 2 } },
+      },
+    });
+    selectTheme(nshGallery);
+    expect(control("choice").checkedInk).toBe(controlFace("primary").ink);
+    expect(control("choice").radioInk).toBeNull();
+    expect(control("track").corner).toBe(999);
+    expect(control("slider").range).toBeNull();
+    selectTheme(boxed);
+    expect(control("choice").checkedStyle?.borderColor).toBe(colors.foreground);
+    expect(control("choice").checkedInk).toBe(colors.destructive);
+    expect(control("choice").radioInk).toBe(colors.destructive);
+    expect(control("track").corner).toBe(0);
+    expect(control("slider").range).toBe("transparent");
+    expect(control("slider").thumbCorner).toBe(2);
+    selectTheme(null);
+  });
+
   test("a palette may state its chart series; the rest follow the ramp", () => {
     const ours = nshGallery.theme.cssVars.light;
     expect(ours["chart-2"]).toBe("var(--info)");

@@ -411,6 +411,7 @@ export const baseSpec: ThemeSpec = {
       },
       shade: "inset",
       edge: { color: "border", width: 1 },
+      corner: "full",
     },
     // The official gallery's finish.fill: the citrus run's gradient, its edge and its inner highlight.
     fill: {
@@ -433,6 +434,7 @@ export const baseSpec: ThemeSpec = {
       height: { pointer: 6, touch: 8 },
       band: { pointer: 20, touch: 32 },
       thumb: {
+        corner: "full",
         size: { pointer: 14, touch: 20 },
         dragging: { pointer: 16, touch: 32 },
         face: {

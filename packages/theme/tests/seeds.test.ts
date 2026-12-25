@@ -23,10 +23,12 @@ const CORNER_SITES = [
   "choice.corner.pointer",
   "choice.corner.touch",
   "popup.corner",
+  "slider.thumb.corner",
   "switch.corner",
   "switch.thumb.corner",
   "tabs.track.corner",
   "toolbar.track.corner",
+  "track.corner",
 ] as const;
 
 function cornerSites(node: unknown, path: string[] = [], out: string[] = []): string[] {

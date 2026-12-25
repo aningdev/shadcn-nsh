@@ -41,6 +41,7 @@ import { hasModalRoot, registerLayer } from "./lib/layer";
 import { joinClass, lookClasses } from "./lib/look";
 import { motionClass, pressTransition } from "./lib/motion";
 import { tabularNumerals } from "./lib/numerals";
+import { grooveRadius } from "./lib/progress-look";
 import { titleBarInset } from "./lib/surface-look";
 import { partTestID, pointer } from "./lib/utils";
 import { Spinner } from "./spinner";
@@ -956,7 +957,7 @@ function toastProgressTrack(): ViewStyle {
   return {
     height: h,
     marginTop: 6,
-    borderRadius: h / 2,
+    borderRadius: grooveRadius(h),
     overflow: "hidden",
     backgroundColor: control("track").face,
   };
@@ -967,7 +968,7 @@ function toastProgressFill(type: ToastType | undefined): ViewStyle {
   const h = control("progress").thinHeight;
   return {
     height: h,
-    borderRadius: h / 2,
+    borderRadius: grooveRadius(h),
     backgroundColor: type === "success" ? colors.success : colors.primary,
   };
 }
