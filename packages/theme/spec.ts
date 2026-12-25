@@ -550,11 +550,6 @@ export interface ControlsSpec {
       readonly face: ModeOrFlat<FaceExpr>;
       readonly hover: ModeOrFlat<ColorExpr | "none">;
       readonly press: ModeOrFlat<ColorExpr | "none">;
-      /**
-       * The fill while disabled in a theme that replaces a disabled face
-       * (`feedback.disabled.replaceFace`); `"none"` takes `feedback.disabled.surface`'s fill.
-       */
-      readonly disabled: ModeOrFlat<ColorExpr | "none">;
     };
     /**
      * The outline control: always an edge, over a light fill or none. `face`, `hover` and `press`
@@ -765,18 +760,6 @@ export interface ControlsSpec {
   readonly scrollbar: {
     readonly thickness: TieredOrFlat<number>;
   };
-  /** A resize handle's grip; the handle's length is its own geometry. */
-  readonly splitter: {
-    readonly handleWidth: number;
-  };
-  /**
-   * A plot's marks: the hover dot's size and the ring that cuts it out of its line, and the
-   * legend's swatch. Values a chart family shares, not one plot's look.
-   */
-  readonly chart: {
-    readonly mark: { readonly size: number; readonly ring: number };
-    readonly legend: { readonly size: number; readonly corner: SlotCorner };
-  };
   readonly spinner: {
     readonly trackOpacity: number;
     /** The spinner's drawn shape: a ring, one arc, or twelve fading petals. */
@@ -795,7 +778,6 @@ export interface ControlsSpec {
       readonly selectedHover: ModeOrFlat<ColorExpr>;
       /** Pointer-over row: in the built-in themes a state layer of `foreground`, a step below `selected`. */
       readonly hover: ModeOrFlat<ColorExpr>;
-      readonly edge: ColorExpr | "none";
       /** How a chosen row marks itself: a trailing check, or a leading 3×16 accent pill. */
       readonly selectedMark: "check" | "pill";
       /** A chosen row's title weight (shadcn's active sidebar item is a step heavier); omitted, the rows' own. */
@@ -805,7 +787,7 @@ export interface ControlsSpec {
       /** A row's least height, alone (`title`) and with a second line (`detail`), per input tier. */
       readonly rowHeight: Tiered<{ readonly title: number; readonly detail: number }>;
     };
-    /** Popup rows (Select, Combobox, Command, menus): the current row's wash and edge, the chosen one's. */
+    /** Popup rows (Select, Combobox, Command, menus): the current row's wash, the chosen one's. */
     readonly option: {
       /** The row the pointer or the keys are on, in every popup (Select, Combobox, Command, menus). A
        * popup's ground is often glass, so a neutral here is a translucent wash: an opaque one
@@ -817,7 +799,6 @@ export interface ControlsSpec {
       readonly ink?: ModeOrFlat<ColorExpr>;
       /** The chosen option at rest, a step below `highlight`; its mark is `item.selectedMark`. */
       readonly selected: ModeOrFlat<ColorExpr>;
-      readonly edge: ColorExpr | "none";
     };
   };
   readonly tabs: {

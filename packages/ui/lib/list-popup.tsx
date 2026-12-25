@@ -172,7 +172,7 @@ export function listPopupProps(o?: ListboxPopupOptions) {
       const row =
         read(o?.highlight) === false
           ? base
-          : `${base} ${option.highlightClass(true)} ${fillInkClass(option.highlightInk, "focus")}`;
+          : `${base} ${option.highlightClass} ${fillInkClass(option.highlightInk, "focus")}`;
       return `${row} ${lookClasses(rounded(itemRadius())).class}`;
     },
     get itemStyle(): ViewStyle {

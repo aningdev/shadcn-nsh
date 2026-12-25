@@ -10,7 +10,7 @@ import {
 } from "nsh/base";
 import { t } from "nsh/i18n";
 
-import { colors, control, feedback, stroke } from "../theme";
+import { colors, feedback, stroke } from "../theme";
 import { focusRingClass } from "./lib/feedback";
 import { joinClass, lookClasses } from "./lib/look";
 import { motionClass } from "./lib/motion";
@@ -63,13 +63,13 @@ export function ResizablePanel(props: ResizablePanelProps) {
  * The thumb of a resize handle (`handleThumbClass`), as gpui-component
  * draws it: none at rest, so the hairlines stay quiet; a quiet pill grows
  * in under the pointer, and a long solid one while pressed or dragged. Its
- * width reads `splitter.handleWidth` (`handleThumbStyle`).
+ * width is `handleThumbStyle`'s.
  */
 export const handleThumb = (): string =>
   `h-11 rounded-full bg-muted-foreground opacity-0 scale-y-0 ${motionClass(["opacity", "transform"])} group-hover:opacity-[${feedback.passive.restOpacity}] group-hover:scale-y-[0.45] group-active:opacity-[${feedback.passive.pressedOpacity}] group-active:scale-y-[1]`;
 
-/** The thumb's width: the theme's `splitter` slot. */
-export const handleThumbStyle = (): ViewStyle => ({ width: control("splitter").handleWidth });
+/** The thumb's width: three points, wide enough to see and thin enough to read as a line. */
+export const handleThumbStyle: ViewStyle = { width: 3 };
 
 /**
  * A divider between panes, `Separator`'s line: `stroke.hairline` on the `thickness` axis in the
@@ -111,7 +111,7 @@ function resizableHandleLook(axis: () => "horizontal" | "vertical") {
       return handleThumb();
     },
     get handleThumbStyle(): ViewStyle {
-      return handleThumbStyle();
+      return handleThumbStyle;
     },
   };
 }

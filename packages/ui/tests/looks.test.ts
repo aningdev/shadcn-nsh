@@ -551,7 +551,7 @@ test("a resize handle's thumb is a quiet pill that grows under the pointer and h
   const thumb = handleThumb();
   expect(thumb).toContain("h-11 rounded-full");
   expect(thumb).not.toContain("w-[3px]");
-  expect(handleThumbStyle().width).toBe(base.controls.splitter.handleWidth);
+  expect(handleThumbStyle.width).toBe(3);
   expect(thumb).toContain("opacity-0");
   expect(thumb).toContain("scale-y-0");
   expect(thumb).toContain(`group-hover:opacity-[${feedback.passive.restOpacity}]`);

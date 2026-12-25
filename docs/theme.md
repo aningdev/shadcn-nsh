@@ -44,7 +44,7 @@ flowchart TB
     S_Tok["tokens\n19 调色板键 + 派生前景与图表 + 圆角 + 字体"]
     S_Met["metrics & elevation\n双端尺寸刻度 + 投影表"]
     S_Surf["surfaces（7 个结构面）\n填充 + 材质通道"]
-    S_Ctrl["controls（19 组槽位）\n支持 { surface } 引用材质"]
+    S_Ctrl["controls（17 组控件槽）\n支持 { surface } 引用材质"]
     S_Mot["feedback & motion\n光影动力学 + 弹簧 + 转场预设"]
   end
 
@@ -125,7 +125,7 @@ flowchart TB
 | `surfaces`  | 7 个结构面（`card`、`chrome`、`inset`、`overlay`、`modal`、`hint`、`dock`；`chrome` 是页面旁的窗口框层：侧边栏与它上方的标题栏带，无投影）        |
 | `feedback`  | `hover` / `press` / `focus` / `disabled` / `passive`                                                                                              |
 | `motion`    | 四档时长、弹簧、入场与主题切换预设                                                                                                                |
-| `controls`  | 19 组控件槽                                                                                                                                       |
+| `controls`  | 17 组控件槽                                                                                                                                       |
 | `meta`      | 给人读的概述、对比度豁免 `contrastWaivers`、不上格尺寸的 `scaleCitations`                                                                         |
 
 **系统强调色。**
@@ -221,8 +221,8 @@ flowchart TB
 | 状态                                                   | 取自                                                                             |
 | ------------------------------------------------------ | -------------------------------------------------------------------------------- |
 | 悬停                                                   | `list.item.hover`（前景色状态层，不用 `accent`）                                 |
-| 临时高亮（键盘或指针在持久列表、树、表格与日历）       | `list.item.highlight` + `list.item.edge`                                         |
-| 临时高亮（键盘或指针在弹出选项、Command 行与菜单行）   | `list.option.highlight` + `list.option.edge`                                     |
+| 临时高亮（键盘或指针在持久列表、树、表格与日历）       | `list.item.highlight`                                                            |
+| 临时高亮（键盘或指针在弹出选项、Command 行与菜单行）   | `list.option.highlight`                                                          |
 | 弹出选项的已选行                                       | `list.option.selected`，加 `list.item.selectedMark` 的标记                       |
 | 持续选中（Listbox、Tree、表格行、侧栏项）              | `list.item.selected`；行内文字保持 `foreground`；键盘焦点用 `ring` 的内描边      |
 | 持续选中在指针下                                       | `list.item.selectedHover`（比 `selected` 更重一档）；行内文字仍保持 `foreground` |
@@ -233,7 +233,7 @@ flowchart TB
 - 弹出选项的持久选中铺 `list.option.selected`（比高亮轻一档；触屏 sheet 不铺，只留标记），按 `list.item.selectedMark` 留标记（`check` 尾随对勾，`pill` 前置 3×16 强调竖条，WinUI 用后者）；Command 行只报语义；弹出选项（含 Combobox）最小行高取 `list.item.rowHeight` 的 `title` / `detail`。
 - 临时高亮铺 `list.option.highlight`，菜单行也读它；官方画廊是品牌着色 wash；Apple 是实心 `primary`（AppKit 菜单当前行），行内标题、备注、图标、标记与危险色一并换成 `primary-foreground`（`control("list").option.contentInk`，组件经 `currentRowInk` 取）；其余主题是前景色透明叠加。只想换文字颜色时写 `list.option.ink`（Omarchy 用 `primary-ink`）；不写时实心 `primary` 高亮自动用 `primary-foreground`，其余保持行自己的墨色。
 - 持续列表的悬停、临时高亮与选中都是前景色中性状态层，不用 `accent` 或 `primary` 着色，行内文字保持 `foreground`；要彩色选中由应用在行上设置。
-- 各主题的 `list.item.edge` 与 `list.option.edge` 都是 `none`：行不描边。
+- 行不描边：高亮与选中只用填充，主题没有行边的槽。
 
 **系统选中材质（`list.item.selectedMaterial`）。** Apple 写 `"system"`：macOS 上 Listbox 行（侧栏导航也是它）与 Tree 的默认行选中时，用系统的 `selection` 材质（`withinWindow`）代替 `list.item.selected` 填充，悬停在材质上叠 `list.item.hover`。组件读 `control("list").selectedRow` 的 `class` 与 `platformProps`；只收 class 的行（`DataTable`、应用自绘的树行）读 `selectedClass`，保持填充。其他平台与主题、弹出选项、日历格、分页都用填充。
 
@@ -529,7 +529,7 @@ flowchart LR
 - **组件作者**：按视觉语义读 `resolveSurface({ layer })` / `popupHost(resolveSurface({ layer, host: "popup" }))`（浮层与外部层级）或 `resolveSurface({ role })`（页面里的 in-flow 面），槽读 `control(name)`；容器用 `<SurfaceFrame>`，不点名材质或主题 ID，也不在组件 Props 上暴露材质名。能按的玻璃（`Carousel` 的悬浮钮）传 `interactive: true`，系统玻璃自己回应按压；没有玻璃时不起作用。
 - **应用开发者**：标准组件零材质 prop 开箱即用；区块用 `Card`，挂在自己的 `Overlay` 或编辑器气泡里的面板用 `PopoverPanel`；不传材质名、不 import `SurfaceFrame`。确有自绘表面时用 `resolveSurface(...)` 的 `platformProps` 与 `materialStyle` 铺在 `View` 上，并在绘制时读取。
 
-### 19 组控件槽位
+### 17 组控件槽位
 
 面（`face`、`trackOffFace`、`track.face`、`switch.thumb.{face,checked.face}`、`slider.thumb.{face,draggingFace}` 等）可以写 `{ surface: <role> }`，取该层角色的解析结果（`resolveFaceExpr` 完整保留 `style` 与 `platformProps`）；轨道、关态开关与选择框的井这样复用 `{ surface: "inset" }`，旋钮与玻璃按钮复用 `{ surface: "glass" }` 或 `{ face: "raised" }`，一个主题改一处即全局生效。`"full"` 是胶囊；旋钮按下尺寸与静止相同则没有形变，不同则绕中心变大（`expand`）；按下不让旋钮离开原位，桌面端松开时按下态先于新值结束，偏移的旋钮会先回弹再滑走。
 
@@ -546,11 +546,9 @@ flowchart LR
 | `slider`    | 轨高（`height`）、带宽、进度段自己的平色（`range`，省略取 `fill`，`"transparent"` 不画）、旋钮圆角（`thumb.corner`）、旋钮静止与拖动的尺寸（`thumb.size` / `thumb.dragging`）及面（`thumb.face` / `thumb.draggingFace`，`FaceExpr`）、拖动时的不透明度（`thumb.draggingOpacity`）；盘内的强调点读 `dot`（WinUI）                                                                               |
 | `progress`  | 标准条高（`height`）与卡片内容里的细条（`thinHeight`，toast）；步骤点读 `dot`；不确定进度的扫动 `sweep`（`"single"`：单条；`"dual"`：一长一短两条，WinUI）                                                                                                                                                                                                                                     |
 | `scrollbar` | 拇指的粗细（指针 6 点 / 触屏 3 点）；角固定为胶囊                                                                                                                                                                                                                                                                                                                                              |
-| `splitter`  | 手柄的宽度；长度是手柄自身的几何                                                                                                                                                                                                                                                                                                                                                               |
-| `chart`     | 图表标记的尺寸与切出线外的环宽（`mark.size` / `mark.ring`）；图例色块的边长与圆角（`legend.size` / `legend.corner`）                                                                                                                                                                                                                                                                           |
 | `spinner`   | 槽的不透明度（`0` 是无槽；Apple、Material、WinUI）与形状 `shape`（`"ring"`：环；`"arc"`：缺口弧，WinUI；`"petals"`：十二辐花瓣，Apple）                                                                                                                                                                                                                                                        |
 | `popup`     | 弹出层圆角                                                                                                                                                                                                                                                                                                                                                                                     |
-| `list`      | 行（`item`）的聚焦高亮、持久选中、指针悬停与行边；弹出选项与 Command 行（`option`）的聚焦高亮与边，在官方画廊与持久列表分开                                                                                                                                                                                                                                                                    |
+| `list`      | 行（`item`）的聚焦高亮、持久选中与指针悬停；弹出选项与 Command 行（`option`）的聚焦高亮，在官方画廊与持久列表分开                                                                                                                                                                                                                                                                              |
 | `tabs`      | 轨道的面、边、圆角；选中标签字重；选中的那块面 `indicator`（自己的边、影与材质，与表面一样写；它的 `foreground` 是选中标签与图标的墨色，分段控件同用）                                                                                                                                                                                                                                         |
 | `toolbar`   | `ToggleGroup` 用的那条轨道的面、边与圆角                                                                                                                                                                                                                                                                                                                                                       |
 | `well`      | 井的边，或 `"none"`                                                                                                                                                                                                                                                                                                                                                                            |
@@ -598,7 +596,7 @@ flowchart LR
 
 新槽按它服务的层或角色命名，不按组件命名。过不了第 1 条、只属于一个组件的差异，留在该组件的 look 里，从已有的值推出来。门槛只管新键，不回溯已有键：已有键按现行契约为准。
 
-控件组按控件命名（`slider`、`progress`），两件以上控件共用的按角色命名：轨道叫 `track`，指示点叫 `dot`。没有控件的角色组也按角色命名（`chart`）。组内的值按角色命名（`face`、`shade`、`edge`、`ink`、`height`），不为某个组件的部位另起一套。
+控件组按控件命名（`slider`、`progress`），两件以上控件共用的按角色命名：轨道叫 `track`，指示点叫 `dot`。组内的值按角色命名（`face`、`shade`、`edge`、`ink`、`height`），不为某个组件的部位另起一套。
 
 [`theme-values.md`](theme-values.md) 列出五套核心主题（NSH Gallery、shadcn/ui、Apple、Material、WinUI 3）解析后的值。平台主题的依据与有意不做的原生差异写在 `themes/apple`、`themes/material`、`themes/winui` 的 README，不在组件里加分支；风格预设的取值来源与取舍写在各自目录的 README。
 

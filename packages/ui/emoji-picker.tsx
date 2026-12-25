@@ -133,7 +133,7 @@ export function EmojiTabs(props: {
             onPress={() => props.onPress(g().id)}
             accessibilityLabel={g().label()}
             tooltip={tooltipBubble(g().label())}
-            class={`${control("list").hoverClass} ${control("list").highlightClass(false)} items-center justify-center rounded-(--radius-md) ${focusRingClass()} ${platform.desktop ? "h-8 w-8 shrink" : "h-11 flex-1"}`}
+            class={`${control("list").hoverClass} ${control("list").highlightClass} items-center justify-center rounded-(--radius-md) ${focusRingClass()} ${platform.desktop ? "h-8 w-8 shrink" : "h-11 flex-1"}`}
           >
             <Icon
               icon={g().icon}
@@ -497,9 +497,9 @@ function emojiItemLook(): string {
   );
   return platform.desktop
     ? // font: an emoji is a glyph sized to its cell, not text.
-      `h-9 flex-1 items-center justify-center ${corner} text-[22px] ${motionClass(["colors", "transform"], motion.pressTiming)} ${control("list").hoverClass} ${control("list").highlightClass(false)} ${compactSinkClass()}`
+      `h-9 flex-1 items-center justify-center ${corner} text-[22px] ${motionClass(["colors", "transform"], motion.pressTiming)} ${control("list").hoverClass} ${control("list").highlightClass} ${compactSinkClass()}`
     : // font: an emoji is a glyph sized to its cell, not text.
-      `h-12 flex-1 items-center justify-center ${corner} text-[28px] ${activeHover} ${control("list").highlightClass(false)}`;
+      `h-12 flex-1 items-center justify-center ${corner} text-[28px] ${activeHover} ${control("list").highlightClass}`;
 }
 
 /** A label's first letter up: the emoji's name as a sentence. */

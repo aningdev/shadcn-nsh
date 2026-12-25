@@ -18,7 +18,6 @@ const CORNER_SITES = [
   "button.corner.sm",
   "button.corner.md",
   "button.corner.lg",
-  "chart.legend.corner",
   "choice.cell",
   "choice.corner.pointer",
   "choice.corner.touch",
@@ -77,7 +76,6 @@ describe("seeds.radius", () => {
     const resting = numericCorners(base.controls);
     const corners = numericCorners(theme.spec.controls);
     expect([...resting.keys()].toSorted()).toEqual([
-      "chart.legend.corner",
       "choice.corner.pointer",
       "choice.corner.touch",
     ]);
@@ -90,7 +88,6 @@ describe("seeds.radius", () => {
       curve: base.tokens.radius.curve,
     });
     expect(theme.spec.controls.choice.corner).toEqual({ pointer: 9, touch: 11 });
-    expect(theme.spec.controls.chart.legend.corner).toBe(6.5);
   });
 
   test("finds every corner field, with none left for a future rename to skip", () => {
@@ -117,7 +114,6 @@ describe("seeds.radius", () => {
       curve: base.tokens.radius.curve,
     });
     expect(theme.spec.controls.choice.corner).toEqual({ pointer: 0, touch: 1 });
-    expect(theme.spec.controls.chart.legend.corner).toBe(0);
     expect(validateThemeInvariants(theme)).toEqual([]);
   });
 
