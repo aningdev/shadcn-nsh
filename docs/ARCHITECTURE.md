@@ -19,16 +19,17 @@ _Avoid_: 把组件做成 npm 包、为旧 registry id 留别名
 
 ## 产品与应用
 
-一个产品和三个用它的应用，依赖只从应用指向产品：
+一个产品和四个用它的应用，依赖只从应用指向产品：
 
-| 是什么       | 路径                                                                                     | 给谁                             |
-| ------------ | ---------------------------------------------------------------------------------------- | -------------------------------- |
-| **产品**     | `packages/ui`（含 `lib/`、`locales/ui.yml`）、`packages/theme`、`packages/cli`、registry | 装进自己应用的用户               |
-| **文档演示** | `apps/website/demos`                                                                     | 文档站的每页演示                 |
-| **Showcase** | `apps/showcase`                                                                          | 首页 “See it running” 的整个应用 |
-| **Gallery**  | `apps/gallery`                                                                           | 原生行为测试与冒烟               |
+| 是什么       | 路径                                                                                     | 给谁                               |
+| ------------ | ---------------------------------------------------------------------------------------- | ---------------------------------- |
+| **产品**     | `packages/ui`（含 `lib/`、`locales/ui.yml`）、`packages/theme`、`packages/cli`、registry | 装进自己应用的用户                 |
+| **文档演示** | `apps/website/demos`                                                                     | 文档站的每页演示                   |
+| **Showcase** | `apps/showcase`                                                                          | 首页 “See it running” 的整个应用   |
+| **Gallery**  | `apps/gallery`                                                                           | 原生行为测试与冒烟                 |
+| **Studio**   | `apps/studio`                                                                            | 文档站 `/studio` 页的 Theme Studio |
 
-三个应用与用户的应用地位相同：只用产品公开的东西。产品里没有只给某个应用用的导出、props、模块或桩，没有写死的测试 id，`ui.yml` 里没有应用的话，注释也不拿某个应用解释一个导出为什么在。
+四个应用与用户的应用地位相同：只用产品公开的东西。产品里没有只给某个应用用的导出、props、模块或桩，没有写死的测试 id，`ui.yml` 里没有应用的话，注释也不拿某个应用解释一个导出为什么在。
 
 - **测试 id 由应用给**：`<testID>-<part>`，应用没给就没有。见 [`component-authoring.md`](component-authoring.md#测试-id)。
 - **译文各管各**：`ui.yml` 只有组件自己说的话，应用的话放自己的文件，键不用 `ui.`。见 [`component-authoring.md`](component-authoring.md#文案)。
