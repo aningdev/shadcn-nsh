@@ -108,7 +108,7 @@ exports[`resolved looks stay put nshGallery light 1`] = `
       },
       "shadow": "inset 0 1px 0 oklch(1 0 0), inset 0 2px 0 oklch(1 0 0 / 0.6), 0 1px 0 oklch(0.1686 0.02256 263.693 / 0.05)",
       "tinted": {
-        "edge": "color-mix(in srgb, oklch(0.536 0.15368 133.676) 45%, transparent)",
+        "edge": "color-mix(in srgb, var(--primary-ink) 45%, transparent)",
         "face": {
           "color": "color-mix(in srgb, oklch(0.84755 0.18012 124.318) 12%, transparent)",
           "kind": "color",
@@ -120,7 +120,7 @@ exports[`resolved looks stay put nshGallery light 1`] = `
         },
         "style": {
           "backgroundColor": "color-mix(in srgb, oklch(0.84755 0.18012 124.318) 12%, transparent)",
-          "borderColor": "color-mix(in srgb, oklch(0.536 0.15368 133.676) 45%, transparent)",
+          "borderColor": "color-mix(in srgb, var(--primary-ink) 45%, transparent)",
         },
       },
     },
@@ -4013,7 +4013,7 @@ exports[`resolved looks stay put winui light 1`] = `
       },
       "shadow": "none",
       "tinted": {
-        "edge": "color-mix(in srgb, oklch(0.38687 0.14996 259) 45%, transparent)",
+        "edge": "color-mix(in srgb, var(--primary) 45%, transparent)",
         "face": {
           "color": "color-mix(in srgb, oklch(0.49147 0.15959 254.594) 12%, transparent)",
           "kind": "color",
@@ -4025,7 +4025,7 @@ exports[`resolved looks stay put winui light 1`] = `
         },
         "style": {
           "backgroundColor": "color-mix(in srgb, oklch(0.49147 0.15959 254.594) 12%, transparent)",
-          "borderColor": "color-mix(in srgb, oklch(0.38687 0.14996 259) 45%, transparent)",
+          "borderColor": "color-mix(in srgb, var(--primary) 45%, transparent)",
         },
       },
     },
@@ -4717,7 +4717,7 @@ exports[`resolved looks stay put winui dark 1`] = `
       },
       "shadow": "none",
       "tinted": {
-        "edge": "color-mix(in srgb, oklch(0.8943 0.08425 214.859) 45%, transparent)",
+        "edge": "color-mix(in srgb, var(--primary) 45%, transparent)",
         "face": {
           "color": "color-mix(in srgb, oklch(0.80403 0.12199 230.822) 12%, transparent)",
           "kind": "color",
@@ -4729,7 +4729,7 @@ exports[`resolved looks stay put winui dark 1`] = `
         },
         "style": {
           "backgroundColor": "color-mix(in srgb, oklch(0.80403 0.12199 230.822) 12%, transparent)",
-          "borderColor": "color-mix(in srgb, oklch(0.8943 0.08425 214.859) 45%, transparent)",
+          "borderColor": "color-mix(in srgb, var(--primary) 45%, transparent)",
         },
       },
     },

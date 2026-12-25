@@ -24,6 +24,7 @@ colors:
     warning: "#a85500"
     destructive: "#d90007"
     primary-ink: "#161616"
+    primary-line: "#161616"
     card-foreground: "#0d0d0d"
     popover-foreground: "#0d0d0d"
     secondary-foreground: "#0d0d0d"
@@ -53,6 +54,7 @@ colors:
     warning: "#f79c40"
     destructive: "#ff6467"
     primary-ink: "#ebebeb"
+    primary-line: "#ebebeb"
     card-foreground: "#fafafa"
     popover-foreground: "#fafafa"
     secondary-foreground: "#fafafa"
@@ -223,6 +225,7 @@ Solid Glass: near-solid panes told apart by a lit top rim, a thin edge and their
 - **`warning`**: light `#a85500`, dark `#f79c40`
 - **`destructive`**: light `#d90007`, dark `#ff6467`
 - **`primary-ink`**: light `#161616`, dark `#ebebeb`
+- **`primary-line`**: light `#161616`, dark `#ebebeb`
 - **`card-foreground`**: light `#0d0d0d`, dark `#fafafa`
 - **`popover-foreground`**: light `#0d0d0d`, dark `#fafafa`
 - **`secondary-foreground`**: light `#0d0d0d`, dark `#fafafa`

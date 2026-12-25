@@ -103,7 +103,7 @@ function paintClass(
   variant: "bg" | "border",
   state?: "focus" | "hover" | "selected" | "selected:hover",
 ): string {
-  const resolved = resolveColor(color) ?? colors.primaryInk;
+  const resolved = resolveColor(color) ?? colors.primaryLine;
   return `${state ? `${state}:` : ""}${variant}-[color:${resolved.replaceAll(/\s+/g, "_")}]`;
 }
 
@@ -162,7 +162,7 @@ const RESOLVERS: ResolverMap = {
     const outlineEdge = resolveColor(readMode(b.outline.edge)) ?? colors.border;
     const pressFace = resolveFaceExpr(readMode(b.pressed.face));
     const tintFace = resolveFaceExpr(readMode(b.tinted.face));
-    const tintEdge = resolveColor(readMode(b.tinted.edge)) ?? colors.primaryInk;
+    const tintEdge = resolveColor(readMode(b.tinted.edge)) ?? colors.primaryLine;
     const desEdge = b.destructive.edge === "none" ? null : resolveColor(b.destructive.edge);
     return {
       corner: buttonCorner,
@@ -604,7 +604,7 @@ export interface ResolvedControlMap {
     readonly shadow: ViewStyle["boxShadow"];
     readonly focusLine: boolean;
     readonly focusWidth: number;
-    /** The keys show as the theme's focus ring (in `primary-ink`), not the two-stroke edge. */
+    /** The keys show as the theme's focus ring (in `primary-line`), not the two-stroke edge. */
     readonly focusRing: boolean;
   };
   choice: {

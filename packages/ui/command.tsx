@@ -170,7 +170,7 @@ export function CommandRow(props: {
         <CommandKeys label={props.entry.shortcutLabel} />
       ) : null}
       {props.entry.checked ? (
-        <Icon icon={Check} size={14} tint={colors.primaryInk} class={currentRowInk("tintColor")} />
+        <Icon icon={Check} size={14} tint={colors.primaryLine} class={currentRowInk("tintColor")} />
       ) : null}
     </View>
   );

@@ -270,7 +270,7 @@ export function CodeBlockCopyButton(props: CodeBlockCopyButtonProps) {
               label={t("ui.copied")}
               icon={Check}
               size={glyph.size}
-              tint={colors.primaryInk}
+              tint={colors.primaryLine}
             />
           ),
         }}

@@ -20,9 +20,7 @@ function tokenGetters<K extends string>(
       get: () => {
         const value = readToken(names[key]);
         const fallback = fallbacks[key];
-        return (
-          value === undefined && fallback !== undefined ? readToken(names[fallback]) : value
-        ) as string;
+        return value === undefined && fallback !== undefined ? out[fallback] : (value as string);
       },
     });
   }
@@ -41,6 +39,7 @@ export interface Palette {
   primary: string;
   primaryForeground: string;
   primaryInk: string;
+  primaryLine: string;
   secondary: string;
   secondaryForeground: string;
   accent: string;
@@ -75,6 +74,7 @@ const COLOR_TOKENS = {
   primary: "primary",
   primaryForeground: "primary-foreground",
   primaryInk: "primary-ink",
+  primaryLine: "primary-line",
   secondary: "secondary",
   secondaryForeground: "secondary-foreground",
   accent: "accent",
@@ -96,6 +96,7 @@ const COLOR_TOKENS = {
  */
 const INK_FALLBACKS: Partial<Record<ColorRole, ColorRole>> = {
   primaryInk: "primary",
+  primaryLine: "primaryInk",
   cardForeground: "foreground",
   popoverForeground: "foreground",
   secondaryForeground: "foreground",
@@ -261,7 +262,16 @@ export const toneTint = (tone: Tone): string =>
     ? alpha(colors.mutedForeground, activeSpec().tokens.tintAlpha[isDark() ? "dark" : "light"])
     : tints[tone];
 
-const THEME_COLOR_TOKENS = new Set<string>(Object.values(COLOR_TOKENS));
+/** Token name → palette role, so a named colour falls back the way `colors` does. */
+const ROLE_OF_TOKEN = new Map<string, ColorRole>(
+  (Object.keys(COLOR_TOKENS) as ColorRole[]).map((role) => [COLOR_TOKENS[role], role]),
+);
+
+/** A colour a spec names: a palette role's value, else a literal or an alias resolved. */
+function namedColor(name: string): string {
+  const role = ROLE_OF_TOKEN.get(name);
+  return role === undefined ? resolveTokenAliases(name) : colors[role];
+}
 
 /** Resolve any `ColorExpr` (or mode-wrapped color) to a CSS color string, or `null` for `"none"`. */
 export function resolveColor(
@@ -290,21 +300,13 @@ function resolveColor0(expr: ModeOrFlat<ColorExpr | "none" | null> | undefined):
   const unwrapped = readMode(expr);
   if (unwrapped === null || unwrapped === "none") return null;
   if (typeof unwrapped === "string") {
-    if (unwrapped === "primary-ink")
-      return (readToken(unwrapped) ?? readToken("primary")) as string;
-    if (THEME_COLOR_TOKENS.has(unwrapped)) return readToken(unwrapped) as string;
-    return resolveTokenAliases(unwrapped);
+    return namedColor(unwrapped);
   }
   if ("tint" in unwrapped) {
     return resolveTintValue(unwrapped.tint, unwrapped.alpha);
   }
   if ("color" in unwrapped) {
-    const base =
-      unwrapped.color === "primary-ink"
-        ? ((readToken("primary-ink") ?? readToken("primary")) as string)
-        : THEME_COLOR_TOKENS.has(unwrapped.color)
-          ? (readToken(unwrapped.color) as string)
-          : resolveTokenAliases(unwrapped.color);
+    const base = namedColor(unwrapped.color);
     return unwrapped.alpha === undefined ? base : alpha(base, unwrapped.alpha);
   }
   return null;

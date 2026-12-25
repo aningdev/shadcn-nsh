@@ -24,6 +24,7 @@ colors:
     warning: "#bb4d00"
     destructive: "#c10007"
     primary-ink: "#262626"
+    primary-line: "#262626"
     card-foreground: "#262626"
     popover-foreground: "#262626"
     secondary-foreground: "#262626"
@@ -53,6 +54,7 @@ colors:
     warning: "#ffb900"
     destructive: "#ff6467"
     primary-ink: "#f5f5f5"
+    primary-line: "#f5f5f5"
     card-foreground: "#f5f5f5"
     popover-foreground: "#f5f5f5"
     secondary-foreground: "#f5f5f5"
@@ -223,6 +225,7 @@ coss ui's default look: white and near-black neutrals, 10-point controls, 16-poi
 - **`warning`**: light `#bb4d00`, dark `#ffb900`
 - **`destructive`**: light `#c10007`, dark `#ff6467`
 - **`primary-ink`**: light `#262626`, dark `#f5f5f5`
+- **`primary-line`**: light `#262626`, dark `#f5f5f5`
 - **`card-foreground`**: light `#262626`, dark `#f5f5f5`
 - **`popover-foreground`**: light `#262626`, dark `#f5f5f5`
 - **`secondary-foreground`**: light `#262626`, dark `#f5f5f5`

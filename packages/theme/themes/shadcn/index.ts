@@ -203,7 +203,7 @@ export const shadcn = defineTheme({
         size: { pointer: 16 },
         face: { light: "background", dark: "foreground" },
         gradient: null,
-        edge: "primary-ink",
+        edge: "primary-line",
       },
     },
     popup: { corner: "control" },

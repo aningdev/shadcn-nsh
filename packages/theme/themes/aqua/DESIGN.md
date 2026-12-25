@@ -24,6 +24,7 @@ colors:
     warning: "#8a5a00"
     destructive: "#c42b22"
     primary-ink: "#1c5fb8"
+    primary-line: "#2a6fd0"
     card-foreground: "#000000"
     popover-foreground: "#000000"
     secondary-foreground: "#000000"
@@ -53,6 +54,7 @@ colors:
     warning: "#f0bd5a"
     destructive: "#ff8a7e"
     primary-ink: "#8dc0f8"
+    primary-line: "#8dc0f8"
     card-foreground: "#ffffff"
     popover-foreground: "#ffffff"
     secondary-foreground: "#ffffff"
@@ -223,6 +225,7 @@ Mac OS X Aqua: gel buttons lit from above, a pinstriped sidebar, white beads on 
 - **`warning`**: light `#8a5a00`, dark `#f0bd5a`
 - **`destructive`**: light `#c42b22`, dark `#ff8a7e`
 - **`primary-ink`**: light `#1c5fb8`, dark `#8dc0f8`
+- **`primary-line`**: light `#2a6fd0`, dark `#8dc0f8`
 - **`card-foreground`**: light `#000000`, dark `#ffffff`
 - **`popover-foreground`**: light `#000000`, dark `#ffffff`
 - **`secondary-foreground`**: light `#000000`, dark `#ffffff`

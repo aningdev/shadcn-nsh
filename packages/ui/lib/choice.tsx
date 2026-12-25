@@ -248,7 +248,7 @@ export function choiceTileLook(on: Live<boolean>, o?: ChoiceTileOptions): Choice
         !read(o?.disabled) && read(o?.invalid)
           ? colors.destructive
           : isOn
-            ? colors.primaryInk
+            ? colors.primaryLine
             : colors.border,
       backgroundColor: isOn ? tints.primary : colors.secondary,
       boxShadow: isOn ? "none" : controlFace("raised").style.boxShadow,

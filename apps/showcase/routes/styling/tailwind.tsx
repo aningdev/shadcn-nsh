@@ -510,7 +510,7 @@ function Inputs() {
     <Card icon={Circle} title="Inputs" subtitle="focus: placeholder: caret-*">
       <Input
         placeholder="Focus me"
-        class="border-border bg-card text-foreground caret-primary-ink focus:border-primary-ink focus:ring-primary-ink/40 h-11 rounded-[10px] border px-3.5 text-[15px] focus:ring-2"
+        class="border-border bg-card text-foreground caret-primary-line focus:border-primary-line focus:ring-primary-line/40 h-11 rounded-[10px] border px-3.5 text-[15px] focus:ring-2"
       />
       <Label>
         Focus adds a border and a ring; the placeholder and caret colors are classes too.

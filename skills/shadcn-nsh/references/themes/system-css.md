@@ -43,7 +43,7 @@ Every token the theme sets, in `theme.json`'s order, for light and dark. A `var(
 
 ### The appearance roles
 
-shadcn's slots and this library's own, 28 of them, turning with the appearance.
+shadcn's slots and this library's own, 29 of them, turning with the appearance.
 
 | Token                  | Light                            | Dark                             |
 | ---------------------- | -------------------------------- | -------------------------------- |
@@ -75,6 +75,7 @@ shadcn's slots and this library's own, 28 of them, turning with the appearance.
 | `success`              | `oklch(0 0 0)`                   | `oklch(1 0 0)`                   |
 | `warning`              | `oklch(0 0 0)`                   | `oklch(1 0 0)`                   |
 | `primary-ink`          | `oklch(0 0 0)`                   | `oklch(1 0 0)`                   |
+| `primary-line`         | `→ primary`                      | `→ primary`                      |
 
 ### The shared values
 

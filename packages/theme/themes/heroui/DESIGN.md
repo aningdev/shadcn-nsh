@@ -24,6 +24,7 @@ colors:
     warning: "#855f2e"
     destructive: "#a43433"
     primary-ink: "#1e63ae"
+    primary-line: "#0485f7"
     card-foreground: "#18181b"
     popover-foreground: "#18181b"
     secondary-foreground: "#1e63ae"
@@ -53,6 +54,7 @@ colors:
     warning: "#f9cb86"
     destructive: "#eb7872"
     primary-ink: "#62a8fb"
+    primary-line: "#0485f7"
     card-foreground: "#fcfcfc"
     popover-foreground: "#fcfcfc"
     secondary-foreground: "#62a8fb"
@@ -223,6 +225,7 @@ HeroUI v3's default look: neutral grounds, one blue accent, capsule buttons, bor
 - **`warning`**: light `#855f2e`, dark `#f9cb86`
 - **`destructive`**: light `#a43433`, dark `#eb7872`
 - **`primary-ink`**: light `#1e63ae`, dark `#62a8fb`
+- **`primary-line`**: light `#0485f7`, dark `#0485f7`
 - **`card-foreground`**: light `#18181b`, dark `#fcfcfc`
 - **`popover-foreground`**: light `#18181b`, dark `#fcfcfc`
 - **`secondary-foreground`**: light `#1e63ae`, dark `#62a8fb`

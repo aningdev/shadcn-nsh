@@ -24,6 +24,7 @@ colors:
     warning: "#855b00"
     destructive: "#af3029"
     primary-ink: "#205ea6"
+    primary-line: "#205ea6"
     card-foreground: "#100f0f"
     popover-foreground: "#100f0f"
     secondary-foreground: "#100f0f"
@@ -53,6 +54,7 @@ colors:
     warning: "#e0af68"
     destructive: "#f7768e"
     primary-ink: "#7aa2f7"
+    primary-line: "#7aa2f7"
     card-foreground: "#a9b1d6"
     popover-foreground: "#a9b1d6"
     secondary-foreground: "#a9b1d6"
@@ -223,6 +225,7 @@ Omarchy's square, single-accent system: Flexoki light and Tokyo Night dark palet
 - **`warning`**: light `#855b00`, dark `#e0af68`
 - **`destructive`**: light `#af3029`, dark `#f7768e`
 - **`primary-ink`**: light `#205ea6`, dark `#7aa2f7`
+- **`primary-line`**: light `#205ea6`, dark `#7aa2f7`
 - **`card-foreground`**: light `#100f0f`, dark `#a9b1d6`
 - **`popover-foreground`**: light `#100f0f`, dark `#a9b1d6`
 - **`secondary-foreground`**: light `#100f0f`, dark `#a9b1d6`

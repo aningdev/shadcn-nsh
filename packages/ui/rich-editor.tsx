@@ -101,8 +101,8 @@ const richEditorClasses: RichEditorClasses = {
   },
   selectedCell: "bg-primary/10",
   tableGrip: "rounded-full bg-muted-foreground/60",
-  tableResizeHandle: "bg-primary-ink",
-  tableDropIndicator: "bg-primary-ink",
+  tableResizeHandle: "bg-primary-line",
+  tableDropIndicator: "bg-primary-line",
   nodes: {
     paragraph: "leading-relaxed",
     // font: a document's heading is content, not the UI's type.
