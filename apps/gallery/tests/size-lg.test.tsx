@@ -29,6 +29,22 @@ test("lg is a step above md on every component with a size axis", async () => {
   expect(box(app, "page-lg").height).toBeGreaterThan(box(app, "page-md").height);
 });
 
+// The icon's room is what it adds to the same label: the two controls draw one segment.
+test("a tab's icon grows at lg as a segment's does", async () => {
+  const app = await openGallery("./size-lg.fixture.tsx", {
+    width: 800,
+    height: 3000,
+    platform: "macos",
+  });
+  const room = (control: string, size: string) =>
+    box(app, `${control}-icon-${size}`).width - box(app, `${control}-plain-${size}`).width;
+  for (const size of ["sm", "md", "lg"]) {
+    expect(Math.abs(room("tab", size) - room("seg", size))).toBeLessThan(0.5);
+  }
+  expect(Math.abs(room("tab", "md") - room("tab", "sm"))).toBeLessThan(0.5);
+  expect(room("tab", "lg")).toBeGreaterThan(room("tab", "md") + 1);
+});
+
 test("sm and md keep their existing geometry", async () => {
   const app = await openGallery("./size-lg.fixture.tsx", { width: 800, height: 3000 });
   // The two smaller sizes stay where they were: badge 18/20, segmented 24/28, and the switch keeps

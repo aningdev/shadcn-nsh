@@ -789,6 +789,7 @@ describe("the lib layer list in docs/ARCHITECTURE.md", () => {
     "disclosure",
     "calendar-look",
     "table-look",
+    "segment-look",
     "press-stretch",
     "message",
   ];

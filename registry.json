@@ -1020,6 +1020,20 @@
       ]
     },
     {
+      "name": "segment-look",
+      "type": "registry:lib",
+      "title": "Segment look",
+      "description": "The segmented track, its sliding plate and its segments, shared by `Tabs` and `SegmentedControl`.",
+      "registryDependencies": ["theme", "feedback", "look", "sizes", "utils"],
+      "files": [
+        {
+          "path": "packages/ui/lib/segment-look.ts",
+          "type": "registry:lib",
+          "target": "lib/ui/segment-look.ts"
+        }
+      ]
+    },
+    {
       "name": "calendar-look",
       "type": "registry:lib",
       "title": "Calendar look",
@@ -1669,7 +1683,6 @@
       "title": "Tabs",
       "description": "A pill track or underlined row with a traveling indicator.",
       "registryDependencies": [
-        "feedback",
         "haptics",
         "icons",
         "motion",
@@ -1677,7 +1690,8 @@
         "state",
         "theme",
         "utils",
-        "look"
+        "look",
+        "segment-look"
       ],
       "files": [
         {
@@ -2793,7 +2807,6 @@
       "title": "SegmentedControl",
       "description": "A track of segments with the theme's plate sliding under the chosen one.",
       "registryDependencies": [
-        "feedback",
         "field-state",
         "haptics",
         "icons",
@@ -2802,7 +2815,8 @@
         "state",
         "theme",
         "utils",
-        "look"
+        "look",
+        "segment-look"
       ],
       "files": [
         {
