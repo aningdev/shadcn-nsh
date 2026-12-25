@@ -980,7 +980,6 @@ function secondaryDisabledStyle(): ViewStyle {
   if (control("button").secondary.raised) return face;
   return {
     ...face,
-    backgroundColor: control("button").secondary.disabled ?? face.backgroundColor,
     borderColor: "transparent",
     boxShadow: "none",
   };

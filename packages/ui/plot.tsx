@@ -71,8 +71,8 @@ export type PlotProps<T = any> = BasePlotProps<T> & {
 
 /**
  * A plot (`nsh/base`'s `Plot`) wearing this library's hover parts: the cross line under the pointer
- * (a hairline by default, a band over bars; `crossLine`) and the hover's dot, sized and ringed by
- * `chart.mark`.
+ * (a hairline by default, a band over bars; `crossLine`) and the hover's dot, sized and ringed
+ * the same under every theme.
  * Every base prop passes through, so an app sizes it and gives it its marks; a mark whose dot needs
  * its series' color styles it (`hoverDotStyle={plotHoverDot(color)}`).
  */
@@ -86,7 +86,7 @@ export function Plot<T = any>(props: PlotProps<T>) {
   ]);
   const line = () => plotCrossLineLook(own.crossLine);
   const dotStyle =
-    own.dotClass === undefined ? [plotDotStyle(), own.dotStyle ?? null] : (own.dotStyle ?? null);
+    own.dotClass === undefined ? [plotDotStyle, own.dotStyle ?? null] : (own.dotStyle ?? null);
   return (
     <BasePlot
       {...rest}
@@ -122,9 +122,7 @@ export function Legend(props: {
     >
       <View
         style={{
-          width: control("chart").legendSize,
-          height: control("chart").legendSize,
-          borderRadius: control("chart").legendCorner,
+          ...legendSwatch,
           backgroundColor: props.color,
         }}
       />
@@ -221,14 +219,18 @@ function plotCrossLine(o?: { band?: boolean }) {
 const plotCrossLineLook = (crossLine: PlotCrossLine | undefined) =>
   crossLine === false ? undefined : plotCrossLine({ band: crossLine === "band" });
 
-/** The hover's dot (a `Plot`'s `dotClass`): round, sized and ringed by `chart.mark`. */
+/** The hover's dot (a `Plot`'s `dotClass`). */
 const plotDotClass = "rounded-full";
 
-/** The dot's geometry: `chart.mark`'s size and the ring that cuts it out of its line. */
-function plotDotStyle(): ViewStyle {
-  const c = control("chart");
-  return { width: c.markSize, height: c.markSize, borderWidth: c.markRing };
-}
+/** The dot's geometry: its size, and the ring that cuts it out of its line. */
+const plotDotStyle: ViewStyle = {
+  width: 10,
+  height: 10,
+  borderWidth: 2, // fixed: a gap cut around the dot, not a control's edge.
+};
+
+/** A legend's swatch: smaller than the hover's dot, its corners just eased. */
+const legendSwatch: ViewStyle = { width: 9, height: 9, borderRadius: 2.5 };
 
 /** The hover's dot on a line (`hoverDotStyle`): its series' color, ringed in
  * the inset's, so it cuts out of the line. */

@@ -309,11 +309,10 @@ function Day(props: { item: CalendarEntry; firstDayOfWeek?: number }) {
       : "border-transparent group-disabled:bg-transparent";
     const hoverCls = props.item.today ? "" : quietHover();
     const focusFill = listHighlightFill("group-focus-visible");
-    const focusEdge = listHighlightEdge("group-focus-visible");
     const disabledFocusFill = props.item.today
       ? `group-disabled:group-focus-visible:${todayFace}`
       : "group-disabled:group-focus-visible:bg-transparent";
-    return `${restBase} ${disabledClass("group-disabled")} ${colorsMotion} ${hoverCls} group-selected:bg-primary group-selected:group-hover:bg-primary group-selected:border-transparent group-selected:group-disabled:bg-primary group-selected:group-disabled:border-transparent group-selected:group-focus-visible:bg-primary ${focusEdge} ${focusFill} group-data-range-middle:${focusFill} group-data-range-middle:bg-transparent group-data-range-preview-middle:bg-transparent group-data-range-preview-middle:${focusFill} ${disabledFocusFill} group-disabled:group-data-range-middle:group-focus-visible:bg-transparent group-disabled:group-data-range-preview-middle:group-focus-visible:bg-transparent group-disabled:group-focus-visible:border-transparent`;
+    return `${restBase} ${disabledClass("group-disabled")} ${colorsMotion} ${hoverCls} group-selected:bg-primary group-selected:group-hover:bg-primary group-selected:border-transparent group-selected:group-disabled:bg-primary group-selected:group-disabled:border-transparent group-selected:group-focus-visible:bg-primary ${focusFill} group-data-range-middle:${focusFill} group-data-range-middle:bg-transparent group-data-range-preview-middle:bg-transparent group-data-range-preview-middle:${focusFill} ${disabledFocusFill} group-disabled:group-data-range-middle:group-focus-visible:bg-transparent group-disabled:group-data-range-preview-middle:group-focus-visible:bg-transparent group-disabled:group-focus-visible:border-transparent`;
   };
   const textClass = () =>
     // A range's middle days are selected too but sit on the band, not `primary`: they keep their own ink.
@@ -420,12 +419,6 @@ const quietFill = "bg-foreground/8";
 /** The list's transient highlight fill under a variant, for a day whose group has the keys. */
 const listHighlightFill = (variant: LookVariant): string =>
   stateClass(control("list").fillClass, variant);
-
-/** The list highlight's edge under a variant; empty where the theme draws none. */
-const listHighlightEdge = (variant: LookVariant): string => {
-  const edge = control("list").edgeClass;
-  return edge === null ? "" : stateClass(edge, variant);
-};
 
 /** The quiet fill under the pointer, where the pointer is over a group. */
 const quietHover = (): string => listHoverClass("group-hover");

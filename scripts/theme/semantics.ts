@@ -475,8 +475,6 @@ const DESCRIPTIONS: Record<string, string> = {
     "次要按钮悬停时的底面；none 走 feedback 的状态层（凸起面走 feedback.hover.surface）",
   "controls.button.secondary.press":
     "次要按钮按下时的底面；none 走 feedback 的状态层（凸起面走 feedback.press.surface）",
-  "controls.button.secondary.disabled":
-    "主题替换禁用面时次要按钮的底面；none 取 feedback.disabled.surface 的底",
   "controls.button.outline.face": "描边按钮的浅底；none 为无底",
   "controls.button.outline.edge": "描边按钮的边；所有主题都有",
   "controls.button.outline.hover": "描边按钮悬停时的底；none 走 feedback 的状态层",
@@ -558,11 +556,6 @@ const DESCRIPTIONS: Record<string, string> = {
   "controls.progress.thinHeight": "卡片内容里的细进度条高度（toast）",
   "controls.progress.sweep": "不确定进度条扫动方式：单条或双条",
   "controls.scrollbar.thickness": "滚动条拇指粗细（指针 / 触屏）",
-  "controls.splitter.handleWidth": "分隔条手柄宽度",
-  "controls.chart.mark.size": "图表标记（悬停点）的尺寸",
-  "controls.chart.mark.ring": "图表标记切出线外的环宽",
-  "controls.chart.legend.size": "图例色块边长",
-  "controls.chart.legend.corner": "图例色块圆角策略",
   "controls.track.corner": "轨道及其填充的圆角，至多一半高；`full` 是胶囊，0 是方形",
   "controls.slider.range":
     "滑杆进度段自己的平色，代替 `fill`；`transparent` 为不画，省略则与进度条同取 `fill`",
@@ -589,7 +582,6 @@ const DESCRIPTIONS: Record<string, string> = {
     "列表持久选中项材质：system 在 macOS 上让列表行与树行用系统选中材质代替选中底色；省略用选中底色",
   "controls.list.item.selectedHover": "列表选中项在指针下的底色",
   "controls.list.item.hover": "列表行指针悬停底色",
-  "controls.list.item.edge": "列表高亮项描边色",
   "controls.list.item.selectedMark":
     "列表选中行标记形态：尾随对勾（check）或前置 3×16 强调竖条（pill）",
   "controls.list.item.selectedWeight": "列表选中行标题字重（缺省为行自身字重）",
@@ -598,7 +590,6 @@ const DESCRIPTIONS: Record<string, string> = {
   "controls.list.option.highlight": "弹出选项与 Command 行聚焦高亮底色",
   "controls.list.option.selected": "弹出选项已选行底色，比高亮轻一档",
   "controls.list.option.ink": "弹出选项与 Command 当前行的墨色（标题、备注、图标、标记）",
-  "controls.list.option.edge": "弹出选项与 Command 行高亮描边色；none 不描边",
   "controls.tabs.track.face": "标签栏轨道底色",
   "controls.tabs.track.edge.color": "标签栏轨道边色",
   "controls.tabs.track.edge.width": "标签栏轨道边宽",

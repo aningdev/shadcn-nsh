@@ -306,7 +306,7 @@ export const base = defineTheme({
         edge: { color: "primary-ink", alpha: 0.45 },
       },
       // The gallery's raised finish: a light fill in an edge, lit at the top, with a line of shadow.
-      secondary: { face: { face: "raised" }, hover: "none", press: "none", disabled: "none" },
+      secondary: { face: { face: "raised" }, hover: "none", press: "none" },
       // A flat light fill inside the edge: `secondary` is the raised face, with its shadow.
       outline: {
         face: { light: "card", dark: { color: "input", alpha: 0.3 } },
@@ -458,8 +458,6 @@ export const base = defineTheme({
       sweep: "single",
     },
     scrollbar: { thickness: { pointer: 6, touch: 3 } },
-    splitter: { handleWidth: 3 },
-    chart: { mark: { size: 10, ring: 2 }, legend: { size: 9, corner: 2.5 } },
     spinner: { trackOpacity: 0.25, shape: "ring" },
     popup: { corner: "container" },
     list: {
@@ -477,7 +475,6 @@ export const base = defineTheme({
         selected: { color: "foreground", alpha: 0.08 },
         selectedHover: { color: "foreground", alpha: 0.1 },
         hover: { color: "foreground", alpha: 0.04 },
-        edge: "none",
         selectedMark: "check",
         rowHeight: {
           pointer: { title: 32, detail: 40 },
@@ -488,7 +485,6 @@ export const base = defineTheme({
       option: {
         highlight: { tint: "primary" },
         selected: { color: "foreground", alpha: 0.04 },
-        edge: "none",
       },
     },
     // The official gallery's flat strip: a bare capsule track and a borderless pill on it. The

@@ -1,5 +1,5 @@
 /**
- * The 19 control recipes, resolved from the active spec by a typed resolver per slot.
+ * The 17 control recipes, resolved from the active spec by a typed resolver per slot.
  */
 import { platform, type ViewStyle } from "nsh";
 
@@ -195,7 +195,6 @@ const RESOLVERS: ResolverMap = {
         raised: secondaryRaised,
         hover: resolveColor(readMode(b.secondary.hover)),
         press: resolveColor(readMode(b.secondary.press)),
-        disabled: resolveColor(readMode(b.secondary.disabled)),
         /** A raised face's own ink, the pair the theme names for a `secondary` fill, or the text's. */
         ink:
           (secondaryRaised ? secondaryFace.ink : pairedInk(secondaryFill, "secondary")) ??
@@ -448,17 +447,6 @@ const RESOLVERS: ResolverMap = {
   scrollbar(c) {
     return { thickness: readTiered(c.scrollbar.thickness) };
   },
-  splitter(c) {
-    return { handleWidth: c.splitter.handleWidth };
-  },
-  chart(c) {
-    return {
-      markSize: c.chart.mark.size,
-      markRing: c.chart.mark.ring,
-      legendSize: c.chart.legend.size,
-      legendCorner: resolveCorner(c.chart.legend.corner),
-    };
-  },
   spinner(c) {
     return { trackOpacity: c.spinner.trackOpacity, shape: c.spinner.shape };
   },
@@ -469,9 +457,6 @@ const RESOLVERS: ResolverMap = {
     const highlight = c.list.item.highlight;
     const selected = c.list.item.selected;
     const bgCls = paintClass(highlight, "bg", "focus");
-    const edge = c.list.item.edge;
-    const edgeFill = edge === "none" ? null : paintClass(edge, "border");
-    const edgeCls = edgeFill === null ? null : `focus:${edgeFill}`;
     const hover = resolveColor(c.list.item.hover) ?? "transparent";
     const selectedColor = resolveColor(selected) ?? "transparent";
     const selectedHoverColor = resolveColor(c.list.item.selectedHover) ?? selectedColor;
@@ -487,11 +472,8 @@ const RESOLVERS: ResolverMap = {
       optionSolidInk ??
       null;
     const optionBgCls = paintClass(optionHighlight, "bg", "focus");
-    const optionEdge = c.list.option.edge;
-    const optionEdgeFill = optionEdge === "none" ? null : paintClass(optionEdge, "border");
-    const optionEdgeCls = optionEdgeFill === null ? null : `focus:${optionEdgeFill}`;
     return {
-      highlightClass: (withEdge = true) => (withEdge && edgeCls ? `${edgeCls} ` : "") + bgCls,
+      highlightClass: bgCls,
       // `selected:` ranks below `hover:` in the variant order, so the chosen fill is restated under
       // the pointer: a chosen row takes `selectedHover`, a step above its resting selected fill.
       selectedClass,
@@ -505,11 +487,6 @@ const RESOLVERS: ResolverMap = {
           }
         : { class: selectedClass, platformProps: {} },
       fillClass: paintClass(highlight, "bg"),
-      /**
-       * The highlight's edge with no state prefix, for a component that composes its own variant
-       * around it (`group-focus-visible:` over a calendar day); `null` where the theme draws none.
-       */
-      edgeClass: edgeFill,
       hoverClass: paintClass(c.list.item.hover, "bg", "hover"),
       hover,
       selected: selectedColor,
@@ -521,12 +498,10 @@ const RESOLVERS: ResolverMap = {
         c.list.item.selectedWeight === undefined ? null : readTiered(c.list.item.selectedWeight),
       rowHeight,
       option: {
-        highlightClass: (withEdge = true) =>
-          (withEdge && optionEdgeCls ? `${optionEdgeCls} ` : "") + optionBgCls,
+        highlightClass: optionBgCls,
         fillClass: paintClass(optionHighlight, "bg"),
         highlight: resolveColor(optionHighlight) ?? "transparent",
         selectedClass: paintClass(c.list.option.selected, "bg", "selected"),
-        edgeClass: optionEdgeFill,
         highlightInk:
           optionContentInk ??
           pairedInk(resolveColor(optionHighlight), "accent") ??
@@ -575,8 +550,6 @@ export interface ResolvedControlMap {
       readonly hover: string | null;
       /** Its fill while pressed; `null` where `feedback`'s state layer lies over it instead. */
       readonly press: string | null;
-      /** Its disabled fill where the theme replaces the face; `null` takes the disabled surface's. */
-      readonly disabled: string | null;
       /** Its content's ink: the raised face's, the `secondary-foreground` pair, or the text's. */
       readonly ink: string;
     };
@@ -750,24 +723,17 @@ export interface ResolvedControlMap {
     readonly sweep: "single" | "dual";
   };
   scrollbar: { readonly thickness: number };
-  splitter: { readonly handleWidth: number };
-  chart: {
-    readonly markSize: number;
-    readonly markRing: number;
-    readonly legendSize: number;
-    readonly legendCorner: number;
-  };
   spinner: {
     readonly trackOpacity: number;
     readonly shape: "ring" | "arc" | "petals";
   };
   popup: { readonly corner: number };
   list: {
-    readonly highlightClass: (withEdge?: boolean) => string;
+    readonly highlightClass: string;
     /**
      * The selected fill under `selected:` and `selected:hover:` (a chosen row keeps it under the
      * pointer), for a persistent selection (a listbox row, a tree's row, a table's row, a pagination
-     * page). No edge: the edge marks the transient highlight only.
+     * page).
      */
     readonly selectedClass: string;
     /**
@@ -780,9 +746,6 @@ export interface ResolvedControlMap {
      * variant around it (a calendar day with the keys): the highlight is not a selection.
      */
     readonly fillClass: string;
-    /** The highlight's edge with no state prefix, for a component that composes its own variant
-     * around it; `null` where the theme draws none. */
-    readonly edgeClass: string | null;
     /** Pointer-over wash (`list.item.hover`). */
     readonly hoverClass: string;
     /** The same wash as a color, for a row that paints it inline. */
@@ -813,15 +776,14 @@ export interface ResolvedControlMap {
     readonly selectedWeight: number | null;
     /** A popup row's least height, alone and with a second line. */
     readonly rowHeight: { readonly title: number; readonly detail: number };
-    /** Popup rows (Select, Combobox, Command, menus): the current row's wash and edge, the chosen one's. */
+    /** Popup rows (Select, Combobox, Command, menus): the current row's wash, the chosen one's. */
     readonly option: {
-      readonly highlightClass: (withEdge?: boolean) => string;
+      readonly highlightClass: string;
       readonly fillClass: string;
       /** The highlight wash as a color, for a row that paints it on a state of its own (a menu's). */
       readonly highlight: string;
       /** The chosen option's fill under `selected:`, a step below the highlight. */
       readonly selectedClass: string;
-      readonly edgeClass: string | null;
       /** The label's ink on the highlight: the theme's `option.ink`, the pair of a solid `primary` or `accent`, else the text's own. */
       readonly highlightInk: string;
       /**

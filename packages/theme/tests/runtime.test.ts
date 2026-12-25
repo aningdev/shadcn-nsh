@@ -1585,8 +1585,6 @@ describe("resolved looks stay put", () => {
     "progress",
     "fill",
     "scrollbar",
-    "splitter",
-    "chart",
     "spinner",
     "popup",
     "list",

@@ -552,10 +552,10 @@ function groupLook() {
 
 /**
  * A row's classes: the list's wash under a pointer and under a press, the selected fill while chosen
- * (`selected:`), the transient highlight fill and edge while the keys are on it, and what a
+ * (`selected:`), the transient highlight fill while the keys are on it, and what a
  * disabled row keeps. The highlight (and the focus ring `ListboxItem` adds) is drawn directly: the
  * row under the keys is not the focused one (the list keeps the focus), so no `focus:` variant can
- * say it. A chosen row keeps its selected fill when highlighted; the highlight only adds its edge.
+ * say it. A chosen row keeps its selected fill when highlighted.
  */
 function rowClass(highlighted: boolean, chosen: boolean): string {
   const row = control("list");
@@ -567,7 +567,6 @@ function rowClass(highlighted: boolean, chosen: boolean): string {
     disabledClass(),
     row.selectedRow.class,
     highlighted && !chosen ? row.fillClass : "",
-    highlighted ? row.edgeClass : "",
   ]
     .filter(Boolean)
     .join(" ");

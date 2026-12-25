@@ -290,7 +290,6 @@
 | `controls.button.secondary.face` | 次要按钮的底面；颜色是平的填充，{ face: raised } 是带边与投影的凸起面 | `{"face":"raised"}` | `secondary` | `secondary` | `secondary` | `{"face":"raised"}` |
 | `controls.button.secondary.hover` | 次要按钮悬停时的底面；none 走 feedback 的状态层（凸起面走 feedback.hover.surface） | `none` | `oklch(0.943 0 0)` / `oklch(0.31 0 0)` | `oklch(0.915 0.002 286.3)` / `oklch(0.375 0.007 286)` | `none` | `none` |
 | `controls.button.secondary.press` | 次要按钮按下时的底面；none 走 feedback 的状态层（凸起面走 feedback.press.surface） | `none` | `border` / `oklch(0.34846 0 0)` | `oklch(0.87 0.002 286.3)` / `oklch(0.43 0.007 286)` | `none` | `none` |
-| `controls.button.secondary.disabled` | 主题替换禁用面时次要按钮的底面；none 取 feedback.disabled.surface 的底 | `none` | `none` | `none` | `none` | `none` |
 | `controls.button.outline.face` | 描边按钮的浅底；none 为无底 | `card` / `input/30` | `card` / `input/30` | `oklch(1 0 0)` / `oklch(0.36 0.004 286.1)` | `none` | `none` |
 | `controls.button.outline.edge` | 描边按钮的边；所有主题都有 | `border` / `foreground/18` | `border` / `input` | `foreground/14` | `input` | `line` / `foreground/18` |
 | `controls.button.outline.hover` | 描边按钮悬停时的底；none 走 feedback 的状态层 | `muted` / `input/50` | `accent` / `input/50` | `oklch(0.962 0.0013 286.4)` / `oklch(0.4 0.005 286.1)` | `none` | `none` |
@@ -368,11 +367,6 @@
 | `controls.progress.thinHeight` | 卡片内容里的细进度条高度（toast） | 4 | 4 | 4 | 4 | 4 |
 | `controls.progress.sweep` | 不确定进度条扫动方式：单条或双条 | `single` | `single` | `single` | `single` | `dual` |
 | `controls.scrollbar.thickness` | 滚动条拇指粗细（指针 / 触屏） | 6 / 3 | 6 / 3 | 6 / 3 | 6 / 3 | 6 / 3 |
-| `controls.splitter.handleWidth` | 分隔条手柄宽度 | 3 | 3 | 3 | 3 | 3 |
-| `controls.chart.mark.size` | 图表标记（悬停点）的尺寸 | 10 | 10 | 10 | 10 | 10 |
-| `controls.chart.mark.ring` | 图表标记切出线外的环宽 | 2 | 2 | 2 | 2 | 2 |
-| `controls.chart.legend.size` | 图例色块边长 | 9 | 9 | 9 | 9 | 9 |
-| `controls.chart.legend.corner` | 图例色块圆角策略 | 2.5 | 2.5 | 2.5 | 2.5 | 2.5 |
 | `controls.spinner.trackOpacity` | 环形加载器底环透明度 | 0.25 | 0.25 | 0 | 0 | 0 |
 | `controls.spinner.shape` | 加载器形状：环、缺口弧或十二辐花瓣 | `ring` | `ring` | `petals` | `ring` | `arc` |
 | `controls.popup.corner` | 弹出层圆角策略 | `container` | `control` | `container` | `control` | `container` |
@@ -380,13 +374,11 @@
 | `controls.list.item.selected` | 列表持久选中项底色 | `foreground/8` | `foreground/8` | `foreground/8` | `foreground/12` | `foreground/8` |
 | `controls.list.item.selectedHover` | 列表选中项在指针下的底色 | `foreground/10` | `foreground/10` | `foreground/10` | `foreground/14` | `foreground/10` |
 | `controls.list.item.hover` | 列表行指针悬停底色 | `foreground/4` | `foreground/4` | `foreground/4` | `foreground/8` | `foreground/4` |
-| `controls.list.item.edge` | 列表高亮项描边色 | `none` | `none` | `none` | `none` | `none` |
 | `controls.list.item.selectedMark` | 列表选中行标记形态：尾随对勾（check）或前置 3×16 强调竖条（pill） | `check` | `check` | `check` | `check` | `pill` |
 | `controls.list.item.rowHeight.title` | 列表单行行的最小高度（指针 / 触屏） | 32 / 44 | 32 / 44 | 32 / 44 | 32 / 44 | 36 / 44 |
 | `controls.list.item.rowHeight.detail` | 列表双行行的最小高度（指针 / 触屏） | 40 / 52 | 40 / 52 | 40 / 52 | 40 / 52 | 40 / 52 |
 | `controls.list.option.highlight` | 弹出选项与 Command 行聚焦高亮底色 | `tint(primary)` | `foreground/8` | `primary` | `foreground/12` | `foreground/8` |
 | `controls.list.option.selected` | 弹出选项已选行底色，比高亮轻一档 | `foreground/4` | `foreground/4` | `foreground/4` | `foreground/8` | `foreground/4` |
-| `controls.list.option.edge` | 弹出选项与 Command 行高亮描边色；none 不描边 | `none` | `none` | `none` | `none` | `none` |
 | `controls.tabs.track.face` | 标签栏轨道底色 | `accent` / `secondary` | `muted` | `oklch(0.56919 0.01523 285.906 / 0.12)` / `oklch(0.56919 0.01523 285.906 / 0.24)` | `none` | `{"surface":"inset"}` |
 | `controls.tabs.track.edge.color` | 标签栏轨道边色 | `none` | `none` | `none` | `border` | `line` |
 | `controls.tabs.track.edge.width` | 标签栏轨道边宽 | 1 | 1 | 1 | 1 | 1 |
