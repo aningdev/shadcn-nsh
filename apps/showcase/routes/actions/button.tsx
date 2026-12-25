@@ -1,6 +1,7 @@
 // Button: NSH Gallery's scene
 // with this library's parts, card by card in its order — the kinds and a link that opens outside the
-// app, every variant of the three buttons (this library's own card), a split button with a menu
+// app, every variant of the three buttons and the groups they join into (this library's own cards), a
+// split button with a menu
 // (busy, then done), work that takes a while (a spinner, an upload's progress
 // fill), icon buttons named to a screen reader (the favorite also showing its shortcut), a hold to
 // confirm, copy buttons, the sizes, a button disabled with its reason, and the last event.
@@ -9,6 +10,9 @@
 // `Button` with a run of color filling it. The upstream's sounds are not played.
 
 import {
+  AlignCenter,
+  AlignLeft,
+  AlignRight,
   ArrowUp,
   Check,
   ChevronDown,
@@ -54,7 +58,12 @@ import {
   RoundButton,
   type RoundButtonVariant,
 } from "@/components/ui/button";
-import { ButtonGroup, buttonGroupItem, ButtonGroupSeparator } from "@/components/ui/button-group";
+import {
+  ButtonGroup,
+  buttonGroupItem,
+  ButtonGroupSeparator,
+  ButtonGroupText,
+} from "@/components/ui/button-group";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
 import { Link } from "@/components/ui/link";
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "@/components/ui/menu";
@@ -349,6 +358,94 @@ function Variants(props: Ctx) {
             />
           )}
         </Each>
+      </View>
+    </Card>
+  );
+}
+
+function Groups(props: Ctx) {
+  const { last } = props;
+  const press = (name: string) => () => last.set(`pressed ${name}`);
+  return (
+    <Card title="Button group" subtitle="Buttons that do one job, joined into one control">
+      <View style={wrap}>
+        <VariantName>outline</VariantName>
+        <ButtonGroup accessibilityLabel="Mail actions">
+          <Button variant="outline" onPress={press("Reply")} {...buttonGroupItem("first")}>
+            Reply
+          </Button>
+          <Button variant="outline" onPress={press("Forward")} {...buttonGroupItem("middle")}>
+            Forward
+          </Button>
+          <Button variant="outline" onPress={press("Snooze")} {...buttonGroupItem("last")}>
+            Snooze
+          </Button>
+        </ButtonGroup>
+      </View>
+      <View style={wrap}>
+        <VariantName>secondary</VariantName>
+        <ButtonGroup accessibilityLabel="Clipboard">
+          <Button variant="secondary" onPress={press("Cut")} {...buttonGroupItem("first")}>
+            Cut
+          </Button>
+          <ButtonGroupSeparator />
+          <Button variant="secondary" onPress={press("Copy")} {...buttonGroupItem("middle")}>
+            Copy
+          </Button>
+          <ButtonGroupSeparator />
+          <Button variant="secondary" onPress={press("Paste")} {...buttonGroupItem("last")}>
+            Paste
+          </Button>
+        </ButtonGroup>
+      </View>
+      <View style={wrap}>
+        <VariantName>icons</VariantName>
+        <ButtonGroup accessibilityLabel="Text alignment">
+          <IconButton
+            variant="outline"
+            icon={AlignLeft}
+            accessibilityLabel="Align left"
+            onPress={press("Align left")}
+            {...buttonGroupItem("first")}
+          />
+          <IconButton
+            variant="outline"
+            icon={AlignCenter}
+            accessibilityLabel="Align center"
+            onPress={press("Align center")}
+            {...buttonGroupItem("middle")}
+          />
+          <IconButton
+            variant="outline"
+            icon={AlignRight}
+            accessibilityLabel="Align right"
+            onPress={press("Align right")}
+            {...buttonGroupItem("last")}
+          />
+        </ButtonGroup>
+      </View>
+      <View style={wrap}>
+        <VariantName>with text</VariantName>
+        <ButtonGroup accessibilityLabel="Branch">
+          <ButtonGroupText {...buttonGroupItem("first")}>main</ButtonGroupText>
+          <Button variant="outline" onPress={press("Switch branch")} {...buttonGroupItem("last")}>
+            Switch
+          </Button>
+        </ButtonGroup>
+      </View>
+      <View style={wrap}>
+        <VariantName>vertical</VariantName>
+        <ButtonGroup orientation="vertical" accessibilityLabel="File actions">
+          <Button variant="outline" onPress={press("Rename")} {...buttonGroupItem("first")}>
+            Rename
+          </Button>
+          <Button variant="outline" onPress={press("Share")} {...buttonGroupItem("middle")}>
+            Share
+          </Button>
+          <Button variant="outline" onPress={press("Move")} {...buttonGroupItem("last")}>
+            Move to folder
+          </Button>
+        </ButtonGroup>
       </View>
     </Card>
   );
@@ -905,7 +1002,7 @@ type Ctx = { last: Signal<string>; after: ReturnType<typeof timers> };
 
 /**
  * Button: the kinds a decision area uses and their sizes, icon buttons named to a screen reader (a
- * favorite showing its shortcut), a split button with a menu, work that
+ * favorite showing its shortcut), buttons joined into groups, a split button with a menu, work that
  * takes a while (a spinner, a progress fill, a check when done), a copy button, a destructive action
  * held to confirm, and a button disabled with its reason shown.
  */
@@ -916,6 +1013,7 @@ export function ButtonDemo() {
       <SystemNote />
       <Kinds {...ctx} />
       <Variants {...ctx} />
+      <Groups {...ctx} />
       <Split {...ctx} />
       <Loading {...ctx} />
       <SpinnerSizes />
