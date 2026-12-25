@@ -11,14 +11,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
   Combobox,
@@ -36,12 +29,7 @@ import {
   FieldGroup,
   FieldLabel,
 } from "@/components/ui/field";
-import {
-  FileInput,
-  FileInputDropzone,
-  FileInputList,
-  FileInputTrigger,
-} from "@/components/ui/file-input";
+import { FileInput, FileInputList, FileInputTrigger } from "@/components/ui/file-input";
 import { Input } from "@/components/ui/input";
 import { NumberInput } from "@/components/ui/number-input";
 import { Select, SelectContent, SelectItem, SelectTrigger } from "@/components/ui/select";
@@ -93,10 +81,9 @@ export function ProductFormCard() {
     <Card>
       <CardHeader>
         <CardTitle>Edit product</CardTitle>
-        <CardDescription>Update the listing, stock and merchandising details.</CardDescription>
       </CardHeader>
       <CardContent>
-        <FieldGroup>
+        <FieldGroup style={{ gap: 12 }}>
           <Field>
             <FieldLabel htmlFor="product-name">Name</FieldLabel>
             <Input
@@ -123,12 +110,12 @@ export function ProductFormCard() {
               value={description()}
               onValueChange={(value) => description.set(value)}
               multiline
-              style={{ minHeight: 76 }}
+              style={{ minHeight: 56 }}
               placeholder="What makes this product worth buying?"
             />
           </Field>
           <View style={row}>
-            <View style={{ flexGrow: 1, flexBasis: 180, minWidth: 0 }}>
+            <View style={{ flexGrow: 1, flexBasis: 130, minWidth: 0 }}>
               <Field>
                 <FieldLabel htmlFor="product-category">Category</FieldLabel>
                 <Select
@@ -146,7 +133,7 @@ export function ProductFormCard() {
                 </Select>
               </Field>
             </View>
-            <View style={{ flexGrow: 1, flexBasis: 140, minWidth: 0 }}>
+            <View style={{ flexGrow: 1, flexBasis: 100, minWidth: 0 }}>
               <Field>
                 <FieldLabel htmlFor="product-stock">Stock</FieldLabel>
                 <NumberInput
@@ -197,7 +184,6 @@ export function ProductFormCard() {
             <FieldLabel htmlFor="product-image">Image</FieldLabel>
             <FileInput accept="image/*" maxSize={5 * 1024 * 1024} size="sm">
               <FileInputTrigger />
-              <FileInputDropzone />
               <FileInputList />
             </FileInput>
           </Field>
@@ -208,18 +194,18 @@ export function ProductFormCard() {
             </FieldContent>
             <Switch checked={published()} onCheckedChange={(checked) => published.set(checked)} />
           </Field>
-          <View style={{ gap: 8 }}>
+          <View style={{ ...row, rowGap: 8 }}>
             <Checkbox
               checked={emailAlerts()}
               onCheckedChange={(checked) => emailAlerts.set(checked)}
             >
-              Send me email updates for this product
+              Email me
             </Checkbox>
             <Checkbox checked={smsAlerts()} onCheckedChange={(checked) => smsAlerts.set(checked)}>
-              Send me SMS updates for this product
+              Text me
             </Checkbox>
             <Checkbox checked disabled>
-              Auto-reorder when stock runs out
+              Auto-reorder
             </Checkbox>
           </View>
         </FieldGroup>

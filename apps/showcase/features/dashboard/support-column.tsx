@@ -1,9 +1,21 @@
-import { PackageX, Send } from "lucide";
+import {
+  Archive,
+  Bold,
+  Copy,
+  Italic,
+  PackageX,
+  Printer,
+  Send,
+  Star,
+  Trash2,
+  Truck,
+  Underline,
+} from "lucide";
 import { signal, Text, View } from "nsh";
 
 import { Badge } from "@/components/ui/badge";
 import { Bubble, BubbleContent } from "@/components/ui/bubble";
-import { IconButton } from "@/components/ui/button";
+import { Button, IconButton } from "@/components/ui/button";
 import {
   Card,
   CardAction,
@@ -20,6 +32,7 @@ import { Rating } from "@/components/ui/rating";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
 import { Switch } from "@/components/ui/switch";
+import { toast } from "@/components/ui/toast";
 import { Toggle, ToggleGroup } from "@/components/ui/toggle";
 import { colors } from "@/lib/ui/theme";
 
@@ -122,6 +135,88 @@ export function ChatCard() {
   );
 }
 
+/** What is done to the order on the desk: every kind of button in one place. */
+export function OrderActionsCard() {
+  const starred = signal(true);
+  const note = signal<string[]>(["bold"]);
+  const done = (title: string) => toast(title, { description: "Order NW-2045" });
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Order NW-2045</CardTitle>
+        <CardAction>
+          <Badge tone="warning" size="sm">
+            Packing
+          </Badge>
+        </CardAction>
+      </CardHeader>
+      <CardContent style={{ gap: 10 }}>
+        <View class="flex-row flex-wrap gap-2">
+          <Button icon={Truck} onPress={() => done("Order fulfilled")}>
+            Fulfil
+          </Button>
+          <Button variant="secondary" icon={Printer} onPress={() => done("Label printed")}>
+            Print label
+          </Button>
+          <Button variant="outline" onPress={() => done("Invoice sent")}>
+            Invoice
+          </Button>
+          <Button variant="destructive" onPress={() => done("Refund started")}>
+            Refund
+          </Button>
+          <Button variant="ghost" onPress={() => done("Order on hold")}>
+            Hold
+          </Button>
+          <Button variant="outline" disabled>
+            Return
+          </Button>
+        </View>
+        <View class="flex-row flex-wrap items-center gap-2">
+          <ToggleGroup
+            multiple
+            value={note()}
+            onValueChange={(value) => note.set(value)}
+            accessibilityLabel="Note style"
+          >
+            <Toggle value="bold" size="sm" icon={Bold} accessibilityLabel="Bold" />
+            <Toggle value="italic" size="sm" icon={Italic} accessibilityLabel="Italic" />
+            <Toggle value="underline" size="sm" icon={Underline} accessibilityLabel="Underline" />
+          </ToggleGroup>
+          <Toggle
+            variant="outline"
+            size="sm"
+            icon={Star}
+            pressed={starred()}
+            onPressedChange={(pressed) => starred.set(pressed)}
+            accessibilityLabel="Star order"
+          />
+          <IconButton
+            variant="outline"
+            size="sm"
+            icon={Copy}
+            accessibilityLabel="Copy order link"
+            onPress={() => done("Link copied")}
+          />
+          <IconButton
+            variant="secondary"
+            size="sm"
+            icon={Archive}
+            accessibilityLabel="Archive order"
+            onPress={() => done("Order archived")}
+          />
+          <IconButton
+            variant="destructive"
+            size="sm"
+            icon={Trash2}
+            accessibilityLabel="Delete order"
+            onPress={() => done("Order deleted")}
+          />
+        </View>
+      </CardContent>
+    </Card>
+  );
+}
+
 export function NotificationPrefsCard() {
   const enabled = signal<Record<string, boolean>>({
     [NOTIFICATIONS[0].id]: true,
@@ -135,10 +230,10 @@ export function NotificationPrefsCard() {
         <CardTitle>Notification preferences</CardTitle>
       </CardHeader>
       <CardContent style={{ gap: 10 }}>
-        <ItemGroup>
+        <ItemGroup style={{ gap: 0 }}>
           <Each of={NOTIFICATIONS.slice(0, 3)} key={(item) => item.id}>
             {(item, index) => (
-              <Item variant="outline" size="sm">
+              <Item size="sm" style={{ paddingHorizontal: 0 }}>
                 <ItemContent>
                   <ItemTitle>{item().title}</ItemTitle>
                 </ItemContent>
@@ -157,7 +252,7 @@ export function NotificationPrefsCard() {
           </Each>
         </ItemGroup>
         <View class="flex-row items-center justify-between gap-2">
-          <Text style={muted}>Summary frequency</Text>
+          <Text style={muted}>Summary</Text>
           <ToggleGroup
             value={frequency()}
             onValueChange={(value) => frequency.set(value)}
@@ -217,7 +312,7 @@ export function SyncCard() {
       <CardContent style={{ gap: 8 }}>
         <View class="flex-row items-center gap-2">
           <Spinner size="sm" tint={colors.primary} accessibilityLabel="Syncing catalog" />
-          <Text style={muted}>Syncing inventory…</Text>
+          <Text style={muted}>Inventory…</Text>
         </View>
         <View style={{ gap: 8 }}>
           <Skeleton style={{ width: "82%", height: 14 }} />

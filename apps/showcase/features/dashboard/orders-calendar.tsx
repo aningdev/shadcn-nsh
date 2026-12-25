@@ -23,7 +23,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
   Combobox,
@@ -120,6 +120,8 @@ export function OrdersSection() {
   const sheetOrder = signal<Order | null>(null);
   const cancelOpen = signal(false);
   const compact = () => paneWidth() < 720;
+  // Beside the calendar the channel gives its room to the customer, on a pane of a common width.
+  const showChannel = () => paneWidth() < 880 || paneWidth() >= 1200;
 
   const filtered = () => {
     const search = query().trim().toLowerCase();
@@ -278,7 +280,6 @@ export function OrdersSection() {
       <Card style={{ flexGrow: 1, minWidth: 0 }}>
         <CardHeader>
           <CardTitle>Recent orders</CardTitle>
-          <CardDescription>Search, filter and manage orders across every channel.</CardDescription>
         </CardHeader>
         <CardContent>
           <View style={{ gap: 12 }}>
@@ -437,7 +438,9 @@ export function OrdersSection() {
                     <TableHead style={{ width: widths.order }}>Order</TableHead>
                     <TableHead style={flexCell}>Customer</TableHead>
                     <TableHead style={{ width: widths.status }}>Status</TableHead>
-                    <TableHead style={{ width: widths.channel }}>Channel</TableHead>
+                    <If when={showChannel()}>
+                      <TableHead style={{ width: widths.channel }}>Channel</TableHead>
+                    </If>
                     <TableHead style={{ width: widths.amount }}>
                       <Text style={{ textAlign: "right" }}>Amount</Text>
                     </TableHead>
@@ -470,11 +473,13 @@ export function OrdersSection() {
                             {STATUS_LOOK[order().status].label}
                           </Badge>
                         </TableCell>
-                        <TableCell style={{ width: widths.channel, alignItems: "flex-start" }}>
-                          <Badge tone={CHANNEL_TONE[order().channel]} variant="outline" size="sm">
-                            {CHANNEL_LABEL[order().channel]}
-                          </Badge>
-                        </TableCell>
+                        <If when={showChannel()}>
+                          <TableCell style={{ width: widths.channel, alignItems: "flex-start" }}>
+                            <Badge tone={CHANNEL_TONE[order().channel]} variant="outline" size="sm">
+                              {CHANNEL_LABEL[order().channel]}
+                            </Badge>
+                          </TableCell>
+                        </If>
                         <TableCell style={{ width: widths.amount, alignItems: "flex-end" }}>
                           <Text style={{ textAlign: "right" }}>{money(order().amount)}</Text>
                         </TableCell>
@@ -497,7 +502,9 @@ export function OrdersSection() {
                       >{`${filtered().length} ${filtered().length === 1 ? "order" : "orders"}`}</Text>
                     </TableCell>
                     <TableCell style={{ width: widths.status }} />
-                    <TableCell style={{ width: widths.channel }} />
+                    <If when={showChannel()}>
+                      <TableCell style={{ width: widths.channel }} />
+                    </If>
                     <TableCell style={{ width: widths.amount, alignItems: "flex-end" }}>
                       <Text style={{ textAlign: "right" }}>{money(totalAmount())}</Text>
                     </TableCell>

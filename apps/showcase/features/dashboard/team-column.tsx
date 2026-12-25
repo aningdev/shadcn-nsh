@@ -8,14 +8,7 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardAction,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Item,
   ItemActions,
@@ -43,7 +36,6 @@ export function TeamCard() {
     <Card>
       <CardHeader>
         <CardTitle>Team</CardTitle>
-        <CardDescription>Who is on shift today.</CardDescription>
         <CardAction>
           <Button
             variant="secondary"
@@ -57,16 +49,16 @@ export function TeamCard() {
         </CardAction>
       </CardHeader>
       <CardContent>
-        <ItemGroup>
+        <ItemGroup style={{ gap: 4 }}>
           <Each of={TEAM} key={(member) => member.name}>
             {(member) => (
-              <Item variant="outline" size="sm">
+              <Item size="sm" style={{ paddingHorizontal: 0 }}>
                 <ItemMedia>
                   <Face name={member().name} />
                 </ItemMedia>
                 <ItemContent>
                   <ItemTitle>{member().name}</ItemTitle>
-                  <ItemDescription>{member().email}</ItemDescription>
+                  <ItemDescription style={{ numberOfLines: 1 }}>{member().email}</ItemDescription>
                 </ItemContent>
                 <ItemActions>
                   <Select
@@ -78,7 +70,7 @@ export function TeamCard() {
                     <SelectTrigger
                       size="sm"
                       accessibilityLabel={`Role for ${member().name}`}
-                      style={{ width: 124 }}
+                      style={{ width: 120 }}
                     />
                     <SelectContent>
                       <Each of={ROLES} key={(role) => role}>
@@ -104,7 +96,6 @@ export function DeliveryCard() {
     <Card>
       <CardHeader>
         <CardTitle>Delivery method</CardTitle>
-        <CardDescription>How this order reaches the customer.</CardDescription>
       </CardHeader>
       <CardContent>
         <RadioGroup
@@ -145,7 +136,6 @@ export function FaqCard() {
     <Card>
       <CardHeader>
         <CardTitle>Frequently asked questions</CardTitle>
-        <CardDescription>Answers the support team shares most often.</CardDescription>
       </CardHeader>
       <CardContent>
         <Accordion value={open()} onValueChange={(value) => open.set(value)}>

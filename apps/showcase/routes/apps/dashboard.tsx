@@ -11,6 +11,7 @@ import { ProductFormCard } from "../../features/dashboard/product-column";
 import {
   ChatCard,
   NotificationPrefsCard,
+  OrderActionsCard,
   ReturnsEmptyCard,
   ReviewCard,
   SyncCard,
@@ -18,14 +19,14 @@ import {
 import { DeliveryCard, FaqCard, TeamCard } from "../../features/dashboard/team-column";
 import { paneWidth } from "../../lib/layout";
 
-const row = { flexDirection: "row" as const, alignItems: "flex-start" as const, gap: 16 };
-const column = { flexGrow: 1, flexBasis: 0, minWidth: 0, gap: 16 };
+const row = { flexDirection: "row" as const, alignItems: "flex-start" as const, gap: 12 };
+const column = { flexGrow: 1, flexBasis: 0, minWidth: 0, gap: 12 };
 
 /** The page, basic controls first: the forms and the settings, then the figures and the charts,
  * and the wide table and the calendar at the end. */
 export function DashboardDemo() {
   const period = signal<Period>("30d");
-  const wide = () => paneWidth() >= 1080;
+  const wide = () => paneWidth() >= 880;
   return (
     <View style={{ flex: 1 }} accessibilityLabel="Northwind dashboard">
       <Scroll style={{ flex: 1 }} testID="page">
@@ -33,17 +34,17 @@ export function DashboardDemo() {
           style={{
             width: "100%",
             alignItems: "center",
-            paddingHorizontal: paneWidth() < 720 ? 12 : 20,
-            paddingTop: 16,
+            paddingHorizontal: paneWidth() < 720 ? 12 : 16,
+            paddingTop: 12,
             paddingBottom: 32,
           }}
         >
-          <View style={{ width: "100%", maxWidth: 1440, gap: 16 }}>
+          <View style={{ width: "100%", maxWidth: 1680, gap: 12 }}>
             <DashboardHeader period={period} onPeriodChange={(next) => period.set(next)} />
             <ControlCards />
             <MetricsSection period={period} />
             <View
-              style={{ flexDirection: wide() ? "row" : "column", alignItems: "stretch", gap: 16 }}
+              style={{ flexDirection: wide() ? "row" : "column", alignItems: "stretch", gap: 12 }}
             >
               <View style={wide() ? { ...column, flexGrow: 2 } : { minWidth: 0 }}>
                 <OrdersSection />
@@ -60,17 +61,11 @@ export function DashboardDemo() {
   );
 }
 
-/** The cards of forms, choices and messages: three columns, two, or one by the pane's width. */
+/** The cards of forms, choices and messages, packed in as many columns as the pane has room for:
+ * each column stacks its own cards, so a short card leaves no gap beside a tall one. */
 function ControlCards() {
-  const choices = () => (
-    <>
-      <DeliveryCard />
-      <NotificationPrefsCard />
-      <TeamCard />
-    </>
-  );
   const status = () => (
-    <View style={row}>
+    <View style={{ ...row, alignItems: "stretch" }}>
       <View style={column}>
         <SyncCard />
       </View>
@@ -81,47 +76,71 @@ function ControlCards() {
   );
   return (
     <>
-      {paneWidth() >= 1080 ? (
+      {paneWidth() >= 1280 ? (
         <View style={row}>
           <View style={column}>
             <ProductFormCard />
           </View>
-          <View style={column}>{choices()}</View>
+          <View style={column}>
+            <OrderActionsCard />
+            <DeliveryCard />
+            <NotificationPrefsCard />
+          </View>
+          <View style={column}>
+            <TeamCard />
+            <ChatCard />
+          </View>
           <View style={column}>
             <ReviewCard />
-            <ChatCard />
             <FaqCard />
             {status()}
           </View>
         </View>
-      ) : paneWidth() >= 720 ? (
-        <>
-          <View style={row}>
-            <View style={column}>
-              <ProductFormCard />
-            </View>
-            <View style={column}>{choices()}</View>
+      ) : paneWidth() >= 880 ? (
+        <View style={row}>
+          <View style={column}>
+            <ProductFormCard />
+            <ReviewCard />
           </View>
-          <View style={row}>
-            <View style={column}>
-              <ChatCard />
-            </View>
-            <View style={column}>
-              <ReviewCard />
-              <FaqCard />
-              {status()}
-            </View>
+          <View style={column}>
+            <OrderActionsCard />
+            <DeliveryCard />
+            <NotificationPrefsCard />
+            {status()}
           </View>
-        </>
+          <View style={column}>
+            <TeamCard />
+            <ChatCard />
+            <FaqCard />
+          </View>
+        </View>
+      ) : paneWidth() >= 640 ? (
+        <View style={row}>
+          <View style={column}>
+            <ProductFormCard />
+            <ReviewCard />
+            <FaqCard />
+          </View>
+          <View style={column}>
+            <OrderActionsCard />
+            <DeliveryCard />
+            <NotificationPrefsCard />
+            <TeamCard />
+            <ChatCard />
+            {status()}
+          </View>
+        </View>
       ) : (
         <>
+          <OrderActionsCard />
           <ProductFormCard />
-          {choices()}
+          <DeliveryCard />
+          <NotificationPrefsCard />
+          <TeamCard />
           <ReviewCard />
           <ChatCard />
           <FaqCard />
-          <SyncCard />
-          <ReturnsEmptyCard />
+          {status()}
         </>
       )}
     </>

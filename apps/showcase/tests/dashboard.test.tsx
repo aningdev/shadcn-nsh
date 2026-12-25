@@ -14,6 +14,7 @@ test("Dashboard opens with every card", async () => {
   const app = await open("../App.tsx", desktop);
   await show(app);
   for (const title of [
+    "Order NW-2045",
     "Revenue trend",
     "Monthly goals",
     "Recent orders",

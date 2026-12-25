@@ -3,7 +3,7 @@ import { signal, Text, View } from "nsh";
 
 import { Badge } from "@/components/ui/badge";
 import { Calendar } from "@/components/ui/calendar";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Item,
   ItemActions,
@@ -52,16 +52,13 @@ export function ShippingCalendarCard() {
     <Card style={{ flexGrow: 1, minWidth: 0 }}>
       <CardHeader>
         <CardTitle>Shipping calendar</CardTitle>
-        <CardDescription>Pick a day to see the shipments leaving the warehouse.</CardDescription>
       </CardHeader>
-      <CardContent style={{ gap: 16 }}>
-        <View style={{ alignItems: "center" }}>
-          <Calendar
-            value={day()}
-            defaultMonth="2026-12-01"
-            onValueChange={(value) => day.set(typeof value === "string" ? value : null)}
-          />
-        </View>
+      <CardContent style={{ gap: 12 }}>
+        <Calendar
+          value={day()}
+          defaultMonth="2026-12-01"
+          onValueChange={(value) => day.set(typeof value === "string" ? value : null)}
+        />
         <View style={{ gap: 8 }}>
           <Text style={{ color: colors.mutedForeground }}>
             {day()
@@ -69,10 +66,10 @@ export function ShippingCalendarCard() {
               : "Select a day"}
           </Text>
           {events().length > 0 ? (
-            <ItemGroup>
+            <ItemGroup style={{ gap: 4 }}>
               <Each of={events()} key={(event) => event.id}>
                 {(event) => (
-                  <Item variant="outline" size="sm">
+                  <Item size="sm" style={{ paddingHorizontal: 0 }}>
                     <ItemMedia variant="icon">
                       <Icon icon={Truck} size={18} tint={colors.mutedForeground} />
                     </ItemMedia>

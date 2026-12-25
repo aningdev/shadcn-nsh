@@ -4,7 +4,7 @@ import { signal, Text, View } from "nsh";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Area,
   Grid,
@@ -56,39 +56,30 @@ const rowWrap = {
   alignItems: "center" as const,
   gap: 12,
 };
-const rowGap = { flexDirection: "row" as const, alignItems: "center" as const, gap: 8 };
 
 export function MetricsSection(props: { period: () => Period }) {
-  const count = () => (paneWidth() >= 1200 ? 4 : paneWidth() >= 720 ? 2 : 1);
+  const count = () => (paneWidth() >= 880 ? 4 : 2);
   const twoColumns = () => paneWidth() >= 900;
   return (
-    <View style={{ gap: 16 }}>
+    <View style={{ gap: 12 }}>
       <View
         style={{
-          flexDirection: count() > 1 ? "row" : "column",
+          flexDirection: "row",
           flexWrap: count() === 2 ? "wrap" : "nowrap",
           alignItems: "stretch",
-          gap: 16,
+          gap: 12,
         }}
       >
         <Each of={metricsFor(props.period())} key={(metric) => metric.label}>
           {(metric) => (
-            <View
-              style={
-                count() === 1
-                  ? cardColumn
-                  : count() === 4
-                    ? cardFill
-                    : { flexGrow: 1, flexBasis: "46%", minWidth: 0 }
-              }
-            >
+            <View style={count() === 4 ? cardFill : { flexGrow: 1, flexBasis: "46%", minWidth: 0 }}>
               <MetricCard metric={metric} />
             </View>
           )}
         </Each>
       </View>
       <View
-        style={{ flexDirection: twoColumns() ? "row" : "column", alignItems: "stretch", gap: 16 }}
+        style={{ flexDirection: twoColumns() ? "row" : "column", alignItems: "stretch", gap: 12 }}
       >
         <View style={twoColumns() ? { flexGrow: 2, flexBasis: 0, minWidth: 0 } : cardColumn}>
           <RevenueCard period={props.period} />
@@ -114,21 +105,22 @@ function MetricCard(props: { metric: () => ReturnType<typeof metricsFor>[number]
   return (
     <Card style={{ flexGrow: 1, height: "100%" }}>
       <CardContent style={{ gap: 10 }}>
-        <Stat label={metric().label} value={metric().value} valueClass="text-2xl font-semibold" />
-        <View style={rowGap}>
+        <View
+          style={{ ...rowWrap, alignItems: "flex-end", justifyContent: "space-between", gap: 6 }}
+        >
+          <Stat label={metric().label} value={metric().value} valueClass="text-xl font-semibold" />
           <Badge tone={metric().changeTone} size="sm">
             {metric().change}
           </Badge>
-          <Text style={{ color: colors.mutedForeground }}>vs previous period</Text>
         </View>
-        <View style={{ height: 38 }}>
+        <View style={{ height: 28 }}>
           <Plot
             data={spark()}
             x="index"
             y="value"
             yScale={{ type: "linear", domain: domain() }}
             interactive={false}
-            style={{ height: 38 }}
+            style={{ height: 28 }}
           >
             <Line curve="natural" style={{ stroke: toneColor(metric().tone), strokeWidth: 2 }} />
           </Plot>
@@ -182,9 +174,8 @@ function RevenueCard(props: { period: () => Period }) {
     <Card style={{ flexGrow: 1, height: "100%" }}>
       <CardHeader>
         <CardTitle>Revenue trend</CardTitle>
-        <CardDescription>Compare sales, order volume and visitors over time</CardDescription>
       </CardHeader>
-      <CardContent style={{ gap: 16, flexGrow: 1 }}>
+      <CardContent style={{ gap: 12, flexGrow: 1 }}>
         <View style={{ ...rowWrap, justifyContent: "space-between" }}>
           <Tabs value={tab()} onValueChange={(value) => tab.set(value as ChartTab)}>
             <TabsList size="sm">
@@ -217,13 +208,13 @@ function RevenueCard(props: { period: () => Period }) {
             />
           ) : null}
         </View>
-        <View style={{ height: 224 }}>
+        <View style={{ height: 184 }}>
           <Plot
             data={rows()}
             x="label"
             y="value"
             yScale={{ type: "linear", domain: [0, top()] }}
-            style={{ height: 200, marginRight: 44, marginBottom: 24 }}
+            style={{ height: 160, marginRight: 44, marginBottom: 24 }}
           >
             <Grid y={yTicks()} style={plotGrid()} />
             <Grid y={[0]} style={plotBaseline()} />
@@ -272,7 +263,6 @@ function GoalsCard(props: { period: () => Period }) {
     <Card style={{ flexGrow: 1, height: "100%" }}>
       <CardHeader>
         <CardTitle>Monthly goals</CardTitle>
-        <CardDescription>Run-rate against this month's targets</CardDescription>
       </CardHeader>
       <CardContent style={{ gap: 18, flexGrow: 1, justifyContent: "space-between" }}>
         <View style={{ gap: 14 }}>
