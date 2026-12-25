@@ -1,7 +1,7 @@
 // A small static table composed from its parts.
 
 import type { JSX, TextStyle } from "nsh";
-import { split } from "nsh";
+import { context, split } from "nsh";
 import {
   Table as BaseTable,
   TableBody as BaseTableBody,
@@ -71,7 +71,8 @@ export function Table(props: TableProps) {
   return (
     <BaseTable
       {...rest}
-      class={joinClass(`${tableFrame().class} ${selectionClass}`, props.class)}
+      // The bands end at the frame's corners.
+      class={joinClass(`${tableFrame().class} ${selectionClass} overflow-hidden`, props.class)}
       classList={props.classList}
       style={[tableFrame().style, props.style ?? null]}
     />
@@ -82,12 +83,14 @@ export function Table(props: TableProps) {
 export function TableHeader(props: TableHeaderProps) {
   const [, rest] = split(props, ["class", "classList", "style"]);
   return (
-    <BaseTableHeader
-      {...rest}
-      class={joinClass(dataTableClasses.header, props.class)}
-      classList={props.classList}
-      style={props.style}
-    />
+    <HeaderContext.Provider value={true}>
+      <BaseTableHeader
+        {...rest}
+        class={joinClass(dataTableClasses.header, props.class)}
+        classList={props.classList}
+        style={props.style}
+      />
+    </HeaderContext.Provider>
   );
 }
 
@@ -121,10 +124,14 @@ export function TableFooter(props: TableFooterProps) {
  * the app wants to call out takes its own `class`. */
 export function TableRow(props: TableRowProps) {
   const [, rest] = split(props, ["class", "classList", "style"]);
+  const inHeader = HeaderContext();
   return (
     <BaseTableRow
       {...rest}
-      class={joinClass(`${motionClass("colors")} ${tableRowClass}`, props.class)}
+      class={joinClass(
+        `${motionClass("colors")} ${ruleClass}${inHeader ? " first:border-t-0" : ""}`,
+        props.class,
+      )}
       classList={props.classList}
       style={props.style}
     />
@@ -173,7 +180,7 @@ export function TableCaption(props: TableCaptionProps) {
   return (
     <BaseTableCaption
       {...rest}
-      class={joinClass(`px-2 py-2 ${textClass.caption}`, props.class)}
+      class={joinClass(`${ruleClass} px-2 py-2 ${textClass.caption}`, props.class)}
       classList={props.classList}
       style={props.style}
     >
@@ -215,5 +222,10 @@ const textSize = {
 /** A head and a cell share it: the look's cell padding, and the same vertical padding so a column's two rows line up. */
 const cellClass = `${dataTableClasses.cell} py-2`;
 
-/** A composition row's rule: the header's line and every body line sit on the row's bottom edge. */
-const tableRowClass = `${strokeWidthClass("bottom", stroke.hairline)} border-line`;
+/** A rule on the top edge of a row or the caption, as `DataTable`'s rows have: the first body row
+ * closes the header, the next closes the row above it, and the frame's edge closes the last, so no
+ * rule doubles the frame. The header's first row has none. */
+const ruleClass = `${strokeWidthClass("top", stroke.hairline)} border-line`;
+
+/** Whether a row stands in the header, whose first row meets the frame's edge. */
+const HeaderContext = context(false);
