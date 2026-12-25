@@ -128,7 +128,7 @@ export const retroui = defineTheme({
     },
     modal: { background: "background" },
     hint: { background: "popover" },
-    glass: {
+    dock: {
       material: null,
       shadow: "lg",
       light: { border: "border" },
@@ -262,12 +262,11 @@ export const retroui = defineTheme({
     tabs: {
       track: { face: "none", corner: 0 },
       selectedWeight: 600,
-      // Selected tab labels wear the page foreground; dark gets a grey plate with the yellow
-      // edge rather than white text on yellow.
       indicator: {
+        foreground: "primary-foreground",
         shadow: null,
         light: { background: "primary", border: "border" },
-        dark: { background: "muted", border: "primary" },
+        dark: { background: "primary", border: "border" },
       },
     },
   },

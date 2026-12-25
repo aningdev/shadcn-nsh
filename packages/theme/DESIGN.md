@@ -250,7 +250,7 @@ NSH Gallery: graphite dark and paper light surfaces with a lime primary (`#b4e04
 
 ## Elevation & Depth
 
-Tactile layered elevation: inner top-edge highlights (`inset`), 1px hairline borders, contact + cast drop shadows (`card`, `overlay`, `modal`, `hint`), and translucent glass (`glass`).
+Tactile layered elevation: inner top-edge highlights (`inset`), 1px hairline borders, contact + cast drop shadows (`card`, `overlay`, `modal`, `hint`), and translucent glass (`dock`).
 
 ## Shapes
 

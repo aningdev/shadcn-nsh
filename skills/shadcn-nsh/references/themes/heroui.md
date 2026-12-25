@@ -187,8 +187,8 @@ The surfaces this theme draws, in the schema's order: the tokens are the ones it
 | `overlay` | A floating panel above the page: the popover ground with the largest lift.                           | `Popover`, `DropdownMenu`, `Select`, `Toast` | `popover`, `foreground`                   |
 | `modal`   | The heaviest floating ground: a dialog, a sheet, an alert.                                           | `Dialog`, `AlertDialog`, `Sheet`             | `popover`, `foreground`                   |
 | `hint`    | A small note's ground: the strip that has to stand apart from the page.                              | `Tooltip`, a caption over media              | `popover`, `foreground`                   |
-| `glass`   | A translucent pane over content: blurred, tinted, lit along its top edge.                            | A title bar, a floating toolbar              | `foreground`, `border`, `popover`, `card` |
+| `dock`    | A control's ground over a photo or other media: the one that may be system glass.                    | `Carousel` arrows, `ImageViewer` toolbar     | `foreground`, `border`, `popover`, `card` |
 
 ## Materials
 
-The HeroUI theme uses no material. Every surface, including `glass`, is an opaque token from the HeroUI palette.
+The HeroUI theme uses no material. Every surface, including `dock`, is an opaque token from the HeroUI palette.

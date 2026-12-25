@@ -187,8 +187,8 @@ The surfaces this theme draws, in the schema's order: the tokens are the ones it
 | `overlay` | A floating panel above the page: the popover ground with the largest lift.                           | `Popover`, `DropdownMenu`, `Select`, `Toast` | `card`, `foreground`            |
 | `modal`   | The heaviest floating ground: a dialog, a sheet, an alert.                                           | `Dialog`, `AlertDialog`, `Sheet`             | `card`, `foreground`            |
 | `hint`    | A small note's ground: the strip that has to stand apart from the page.                              | `Tooltip`, a caption over media              | `card`, `foreground`            |
-| `glass`   | A translucent pane over content: blurred, tinted, lit along its top edge.                            | A title bar, a floating toolbar              | `foreground`, `popover`, `card` |
+| `dock`    | A control's ground over a photo or other media: the one that may be system glass.                    | `Carousel` arrows, `ImageViewer` toolbar     | `foreground`, `popover`, `card` |
 
 ## Materials
 
-The Bisel theme uses no material. Every surface, including `glass`, is an opaque token from its palette.
+The Bisel theme uses no material. Every surface, including `dock`, is an opaque token from its palette.

@@ -31,7 +31,7 @@ export type {
   GradientSpec,
   GradientStop,
   GlassEffectName,
-  GlassRole,
+  MaterialRole,
   RoleSurfaceSpec,
   MetricsSpec,
   Mode,
@@ -106,18 +106,12 @@ export { chooseSystemAccent, withSystemAccent } from "./theme";
 export { MEDIA_GROUND, MEDIA_INK } from "./theme";
 export {
   GLASS_EDGE,
-  defineMaterials,
-  hasMaterial,
   materialOf,
   materials,
-  tintOf,
+  resolveMaterialIntensity,
   type Material,
-  type MaterialDefinition,
-  type MaterialFields,
   type MaterialName,
   type MaterialOverride,
-  type MaterialTint,
-  type TintExpr,
 } from "./theme";
 
 export {
@@ -157,6 +151,7 @@ export {
   PART_MATERIALS,
   layerHost,
   layerRole,
+  materialIntensity,
   materialMode,
   metrics,
   motion,
@@ -167,6 +162,7 @@ export {
   resolveSurface,
   rounded,
   selectTheme,
+  setMaterialIntensity,
   shape,
   stroke,
   surfaceBorderBottom,

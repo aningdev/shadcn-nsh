@@ -4,7 +4,6 @@
 import {
   control,
   type MaterialHost,
-  type MaterialName,
   resolveSurface,
   rounded,
   shape,
@@ -19,10 +18,10 @@ import { cardSurface, SurfaceFrame } from "../../../packages/ui/lib/surface-look
 type FrameOptions = {
   readonly role?: ViewSurfaceRole;
   readonly layer?: SurfaceLayerName;
-  readonly material?: MaterialName | null;
   readonly popup?: boolean;
   readonly interactive?: boolean;
   readonly elevation?: boolean;
+  readonly intensity?: number;
   readonly host?: MaterialHost;
 };
 
@@ -37,7 +36,7 @@ export function surfaceFrameProps(options: FrameOptions): {
           layer: options.layer,
           elevation: options.elevation,
           interactive: options.interactive,
-          material: options.material,
+          intensity: options.intensity,
           host: options.host ?? (options.popup && platform.desktop ? "popup" : "view"),
         });
   const skin =

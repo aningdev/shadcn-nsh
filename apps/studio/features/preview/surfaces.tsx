@@ -10,17 +10,16 @@ import {
 } from "@shadcn-nsh/theme";
 import { type JSX, Text, View } from "nsh";
 
-import { effectiveMaterialOf, type GlassRole } from "../../lib/config";
-import { config } from "../../lib/state";
+import type { MaterialRole } from "../../lib/config";
 
 const ROLES: { name: ViewSurfaceRole; use: string }[] = [
   { name: "card", use: "Holds content" },
   { name: "inset", use: "A well sunk into a card" },
 ];
 
-const LAYERS: { name: SurfaceLayerName; role: GlassRole; use: string }[] = [
+const LAYERS: { name: SurfaceLayerName; role: MaterialRole; use: string }[] = [
   { name: "chrome", role: "chrome", use: "The window's frame" },
-  { name: "dock", role: "glass", use: "Controls over a picture" },
+  { name: "dock", role: "dock", use: "Controls over a picture" },
   { name: "modal", role: "modal", use: "Dialogs and sheets" },
   { name: "popover", role: "overlay", use: "Menus and popovers" },
   { name: "toast", role: "overlay", use: "Notices" },
@@ -70,21 +69,14 @@ function TileLabel(props: { name: string; note: string; ink?: string }) {
 }
 
 export function SurfacesPreview() {
-  const layerLook = (layer: (typeof LAYERS)[number]) => {
-    const material = effectiveMaterialOf(config(), layer.role);
-    const look = resolveSurface({
-      layer: layer.name,
-      material: material ?? undefined,
-      host: "view",
-    });
-    return { material, look };
-  };
+  const layerLook = (layer: (typeof LAYERS)[number]) =>
+    resolveSurface({ layer: layer.name, host: "view" });
   // Why every layer is an opaque fill, when it is: the theme asks for no material, or it does and
   // this platform draws none.
   const opaqueNote = (): string | null => {
-    const layers = LAYERS.map(layerLook);
-    if (layers.some(({ look }) => look.materialMode !== "opaque")) return null;
-    return layers.every(({ material }) => material === null)
+    const layers = LAYERS.map((layer) => layerLook(layer));
+    if (layers.some((look) => look.materialMode !== "opaque")) return null;
+    return layers.every((look) => look.material === null)
       ? "This theme uses no material, so every surface is Solid. Choose one under Surfaces."
       : "This platform draws no material, so every surface is Solid.";
   };
@@ -116,13 +108,13 @@ export function SurfacesPreview() {
         <Picture>
           <Each of={LAYERS}>
             {(layer) => {
-              const info = () => layerLook(layer());
+              const look = () => layerLook(layer());
               return (
-                <View {...info().look.platformProps} style={[info().look.materialStyle, TILE]}>
+                <View {...look().platformProps} style={[look().materialStyle, TILE]}>
                   <TileLabel
                     name={layer().name}
-                    note={`${layer().use} · ${drawn(info().look)}`}
-                    ink={info().look.ink}
+                    note={`${layer().use} · ${drawn(look())}`}
+                    ink={look().ink}
                   />
                 </View>
               );

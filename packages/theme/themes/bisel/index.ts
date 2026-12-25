@@ -174,7 +174,7 @@ const bisel = defineTheme({
     overlay: { background: "card", border: "transparent", shadow: "md" },
     modal: { border: "transparent", shadow: "md" },
     hint: { border: "transparent", shadow: "md" },
-    glass: {
+    dock: {
       material: null,
       border: "transparent",
       shadow: "md",

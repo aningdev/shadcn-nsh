@@ -23,8 +23,8 @@ test("Windows views draw the chrome role through the CSS rung in light and dark"
   await app.waitUntil(() => fill(app, "id:sidebar") !== lightSidebar);
   const darkSidebar = fill(app, "id:sidebar");
   const darkThemed = fill(app, "id:themed-chrome");
-  expect(Math.abs(alpha(darkSidebar) - 0.92)).toBeLessThan(0.01);
-  expect(Math.abs(alpha(darkThemed) - 0.92)).toBeLessThan(0.01);
+  expect(Math.abs(alpha(darkSidebar) - 0.912)).toBeLessThan(0.01);
+  expect(Math.abs(alpha(darkThemed) - 0.912)).toBeLessThan(0.01);
   expect(rgb(darkSidebar)).not.toBe(rgb(lightSidebar));
   expect(rgb(darkThemed)).not.toBe(rgb(lightThemed));
 });

@@ -43,7 +43,7 @@ _Avoid_: 把组件做成 npm 包、为旧 registry id 留别名
   - 真源是 `themes/<id>/index.ts`：`nsh-gallery` 为完整 `base`，其余 `defineTheme()` 稀疏覆写。
   - 运行时经 `theme.ts` 读 `AppTheme`（`selectTheme` / `currentTheme`）：`theme.ts` 是唯一出口（应用装到的 `lib/ui/theme.ts`；包入口 `index.ts` 只从它转出），各节在 `runtime/{state,colors,metrics,surfaces,motion,feedback,controls,platform-chrome}.ts`。
   - `bun run theme:build` 单向导出 `theme.json`、W3C DTCG `{light,dark}.tokens.json` 与 `DESIGN.md`（生成，不手改）。`theme.json` 的 `cssVars.theme` 含颜色、字体、圆角，以及 `metrics` / 字号 / `stroke` / `focus` / `motion` 时长的 85 个数值变量；运行时先读 token、缺省回落 spec。
-  - 契约与材质见 [`theme.md`](theme.md)。词汇：**Surface** 是主题解析出的一个表面（`materialStyle` / `style` / `platformProps`）；**Layer** 是堆叠层级（`LAYERS` 决定角色、host、windowLevel 与嵌套）；**Material** 是 `materials.ts` 的 7 个内置材质（`clear` / `glass` / `mist` / `frosted` / `acrylic` / `smoked` / `mica`，可带 `tint`）；**CSS** 档是 `materialMode === "css"`（半透明填充 + `backdropFilter: blur/saturate`，Linux 无 `backdropFilter`，玻璃类加高光）；**Solid** 是落到 `opaque` 的表面（`material: null`、嵌套、终端与无平台材质的路径），只画角色不透明底。chrome 不写死 Solid，按 `window → glass → native → css → opaque` 五档与其他层同一阶梯。
+  - 契约与材质见 [`theme.md`](theme.md)。词汇：**Surface** 是主题解析出的一个表面（`materialStyle` / `style` / `platformProps`）；**Layer** 是堆叠层级（`LAYERS` 决定角色、host、windowLevel 与嵌套）；**Material** 是 `materials.ts` 的 3 种材质（`glass-regular` / `glass-clear` / `acrylic`），每一面另有强度（`intensity`，0..1）；**CSS** 档是 `materialMode === "css"`（半透明填充 + `backdropFilter: blur/saturate`，Linux 无 `backdropFilter`，玻璃类加高光）；**Solid** 是落到 `opaque` 的表面（`material: null`、嵌套、终端与无平台材质的路径），只画角色不透明底。chrome 不写死 Solid，按 `window → glass → native → css → opaque` 五档与其他层同一阶梯。
 - `packages/ui/<id>.tsx`：一个组件 = 私有 Look + 外壳，一个 registry 条目一个文件。起源于 NSH gallery 的文件列在根 `NOTICE`，代码归本库。
 - `packages/ui/lib/`：没有所属控件、且至少两个组件复用的原语（零层 `utils`、`look`、`state`、`collection`、`selection`、`measure`、`haptics`、`numerals`、`date-format`；一层 `number-format`、`feedback`、`motion`、`sizes`、`layer`、`surface-look`、`popup`、`icons`、`kbd-look`、`typography`、`reorder`、`outline-look`、`preferences`；二层 `choice`、`field-edge`、`field-look`、`field-state`、`list-popup`、`rows`、`disclosure`、`calendar-look`、`table-look`、`progress-look`、`press-stretch`、`message`），作为 `registry:lib` 分发。只被一个控件用的收回该控件。一个模块一件事，边界不显然的几个：
   - `look`：`lookClasses`、`joinClass` / `mergeClasses`、`lookStateClass` / `inkClass` / `tintClass` / `weightClass`、`arbitraryValue`、部件映射、`stateProps`
@@ -149,10 +149,11 @@ flowchart TD
 | **AppTheme**   | `{ id, label, theme, spec }`                             | `theme-<name>` 条目；`add theme-<name>` 多装一套到 `themes/<name>/` |
 
 - `selectTheme(theme)` 换一整套，`selectTheme(null)` 回到构建时主题；第二个参数是用户选的强调色（`"theme"`、`"system"` 或颜色），不传时按主题的 `accent`。
+- `setMaterialIntensity(value)` 以各面自己的强度为中点调整整个应用的材质（0..1，缺省 0.5 即主题原样，换主题不重置）；`materialIntensity()` 读当前值（[`theme.md`](theme.md#材质)）。
 - 圆角经 `shape.*` 与 `rounded()`，线宽读 `stroke`（按屏幕密度取整到设备像素），字体读 `font.sans` / `font.mono`；尺寸、字号、焦点与时长读 `metrics` / `font` / `feedback` / `motion`，数值先读 `theme.json` token、缺失或非有限数字时回落 spec。编辑 `theme.json` 只改构建时主题（`selectTheme` 整套替换且不经过 `defineTheme` 的 4pt / 触屏≥指针检查）。
 - `resolveSurface({ role })` / `resolveSurface({ layer })` / `popupHost(...)` / `control()` 在 JSX 里读；存进模块级常量后切换不会跟着变。
 - 层级面由 `LAYERS` 决定角色、宿主与材质，组件读 `resolveSurface({ layer })` / `popupHost(...)`，不读旧层级 role（[`theme.md`](theme.md#层级与材质)、[`component-authoring.md`](component-authoring.md#层级)）。
-- 派生值（token、颜色、surface、control 配方、过渡）按主题记忆一次，`selectTheme`、明暗、减弱动态或屏幕密度变化时整表作废；新增派生值同样走这张表，不在 getter 里重算。
+- 派生值（token、颜色、surface、control 配方、过渡）按主题记忆一次，`selectTheme`、`setMaterialIntensity`、明暗、减弱动态或屏幕密度变化时整表作废；新增派生值同样走这张表，不在 getter 里重算。
 - 键与角色见 [`theme.md`](theme.md)。
 
 ### 终端

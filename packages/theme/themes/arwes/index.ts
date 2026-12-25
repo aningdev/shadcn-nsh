@@ -101,8 +101,7 @@ export const arwes = defineTheme({
   // Both built-in CSS fills fall just under body-ink AA over pure black at the default opacity;
   // a slightly denser fill keeps the dark-teal ink readable on any ground, as coss does.
   materials: {
-    clear: { opacity: { light: 0.56, dark: 0.75 } },
-    smoked: { opacity: { light: 0.7, dark: 0.72 } },
+    "glass-clear": { opacity: { light: 0.56, dark: 0.75 } },
   },
   surfaces: {
     chrome: {
@@ -113,7 +112,7 @@ export const arwes = defineTheme({
     },
     inset: { background: "muted", shadow: null },
     modal: { background: "popover" },
-    glass: {
+    dock: {
       material: null,
       background: "popover",
       shadow: "lg",

@@ -1,6 +1,6 @@
-// Materials: the theme's seven materials over one picture, in the layer chosen, each saying what this
-// platform draws for it; then the system's own material behind a whole window, in two small windows
-// the app opens: a focus timer (`hud`) and a quick note (`popover`).
+// Materials: the current theme's layers over one picture, each saying what this platform draws for
+// it, and the dock layer at intensities of its own; then the system's own material behind a whole
+// window, in two small windows the app opens: a focus timer (`hud`) and a quick note (`popover`).
 
 import { Pause, Play, RotateCcw } from "lucide";
 import { cleanup, effect, type JSX, platform, signal, Text, View } from "nsh";
@@ -9,14 +9,14 @@ import { currentWindow, isAvailable, Window } from "nsh/desktop";
 import { Button, IconButton } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Progress } from "@/components/ui/progress";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Slider } from "@/components/ui/slider";
 import { TitleBar } from "@/components/ui/title-bar";
 import {
   colors,
   font,
-  type MaterialName,
-  materials,
+  materialIntensity,
   resolveSurface,
+  setMaterialIntensity,
   shape,
   type SurfaceLayerName,
 } from "@/lib/ui/theme";
@@ -25,15 +25,17 @@ import { DemoCard, DemoPage, DemoRow } from "../../components/kit";
 import { materialLines, PatternBackdrop } from "../../components/surfaces";
 import { drawsWindowMaterial } from "../../lib/window-backdrop";
 
-const MATERIALS = Object.keys(materials) as MaterialName[];
-
-/** The layers an app lays over its content. System glass is for `dock`; the others blur. */
+/** The layers an app lays over its content. */
 const LAYERS: { value: SurfaceLayerName; label: string }[] = [
   { value: "dock", label: "Dock" },
   { value: "modal", label: "Modal" },
   { value: "popover", label: "Popover" },
   { value: "toast", label: "Toast" },
+  { value: "tooltip", label: "Tooltip" },
 ];
+
+/** The dock layer at the intensities an app may ask a surface for itself. */
+const DOCK_INTENSITIES = [0, 0.25, 0.5, 0.75, 1] as const;
 
 /** Windows of the app's own: macOS, Windows and Linux. */
 const supported = isAvailable && platform.desktop;
@@ -41,38 +43,68 @@ const supported = isAvailable && platform.desktop;
 /** A focus session, in seconds. */
 const SESSION = 25 * 60;
 
-/** One material on the layer: its name, and what this platform draws for it. */
-function MaterialTile(props: { name: MaterialName; layer: SurfaceLayerName }) {
-  const look = () => resolveSurface({ layer: props.layer, material: props.name, host: "view" });
+const TILE = { flexGrow: 1, flexBasis: 170, minHeight: 84, padding: 14, gap: 4 } as const;
+const INTENSITY_TILE = { flexGrow: 1, flexBasis: 110, minWidth: 0, padding: 12, gap: 3 } as const;
+
+/** One layer tile: its name, its material and what this platform draws for it. */
+function LayerTile(props: { layer: SurfaceLayerName; label: string; intensity?: number }) {
+  const look = () =>
+    resolveSurface({
+      layer: props.layer,
+      host: "view",
+      ...(props.intensity === undefined ? {} : { intensity: props.intensity }),
+    });
   return (
     <View
       {...look().platformProps}
-      style={[
-        look().materialStyle,
-        { flexGrow: 1, flexBasis: 170, minHeight: 84, padding: 14, gap: 4 },
-      ]}
+      style={[look().materialStyle, props.intensity === undefined ? TILE : INTENSITY_TILE]}
     >
-      <Text style={{ fontSize: 14, fontWeight: "600", color: look().ink }}>{props.name}</Text>
-      <Text style={{ fontSize: 12, color: look().ink }}>{materialLines(look())[1]}</Text>
+      <Text style={{ fontSize: 14, fontWeight: "600", color: look().ink }}>{props.label}</Text>
+      <Each of={materialLines(look())}>
+        {(line) => <Text style={{ fontSize: 12, color: look().ink }}>{line()}</Text>}
+      </Each>
     </View>
   );
 }
 
 function MaterialsCard() {
-  const layer = signal<SurfaceLayerName>("dock");
+  // The intensity is the whole app's: leaving the page gives it back to its default.
+  cleanup(() => setMaterialIntensity(0.5));
   return (
-    <DemoCard title="Materials" subtitle="One picture, seven materials, in the layer you choose">
-      <Tabs value={layer()} onValueChange={(value) => layer.set(value as SurfaceLayerName)}>
-        <TabsList accessibilityLabel="Layer">
-          <Each of={LAYERS}>
-            {(item) => <TabsTrigger value={item().value}>{item().label}</TabsTrigger>}
-          </Each>
-        </TabsList>
-      </Tabs>
+    <DemoCard title="Materials" subtitle="The current theme's layers over one picture">
+      <DemoRow>
+        <Text style={{ fontSize: 13, color: colors.mutedForeground }}>
+          {`Material intensity ${materialIntensity().toFixed(2)}`}
+        </Text>
+        <Slider
+          value={materialIntensity()}
+          min={0}
+          max={1}
+          step={0.05}
+          onValueChange={(value) => setMaterialIntensity(value as number)}
+          accessibilityLabel="Material intensity"
+          style={{ flexGrow: 1, flexBasis: 200 }}
+        />
+      </DemoRow>
       <View style={{ borderRadius: shape.container, overflow: "hidden", padding: 16 }}>
         <PatternBackdrop />
         <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 12 }}>
-          <Each of={MATERIALS}>{(name) => <MaterialTile name={name()} layer={layer()} />}</Each>
+          <Each of={LAYERS}>
+            {(item) => <LayerTile layer={item().value} label={item().label} />}
+          </Each>
+        </View>
+      </View>
+      <Text style={{ fontSize: 13, color: colors.mutedForeground }}>
+        The dock layer at an intensity of its own
+      </Text>
+      <View style={{ borderRadius: shape.container, overflow: "hidden", padding: 16 }}>
+        <PatternBackdrop />
+        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 10 }}>
+          <Each of={DOCK_INTENSITIES}>
+            {(value) => (
+              <LayerTile layer="dock" label={`Dock · intensity ${value()}`} intensity={value()} />
+            )}
+          </Each>
         </View>
       </View>
     </DemoCard>

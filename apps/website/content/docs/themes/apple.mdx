@@ -35,7 +35,7 @@ import {
 
 ## Materials
 
-Apple names the shared material table: `chrome`, `overlay` and `hint` use `acrylic`, `modal` uses `mica`, and the `glass` role keeps `glass`. Every role keeps an opaque fill. `materialMode` resolves it: system Liquid Glass via `glassEffect` on iOS 26+ and macOS 26+ for `chrome` and `glass`; platform backdrops on iOS and macOS (`chrome` → `sidebar`, `overlay` → `popover` in views / `menu` in popups, `modal` → `sheet`, `hint` → `toolTip`, `glass` → `hudWindow`); the CSS rung (blur, saturation, tint and glass highlight) on web, Windows views, Android 31+ views and Linux; and Solid — the role's own opaque fill — where the platform cannot draw material, inside nested material, and on iOS popups. Material edges use the light `GLASS_EDGE` hairline. Reading panels carry no refraction shader.
+Apple names the shared material table: `chrome`, `overlay` and `hint` use `acrylic`, `modal` uses `acrylic` at intensity `1`, and `dock` uses `glass-regular`. Every role keeps an opaque fill. `materialMode` resolves it: system Liquid Glass via `glassEffect` on iOS 26+ and macOS 26+ for `dock`; platform backdrops on iOS and macOS (`chrome` → `sidebar`, `overlay` → `popover` in views / `menu` in popups, `modal` → `sheet`, `hint` → `toolTip`, `dock` → `hudWindow`); the CSS rung (blur, saturation, and a highlight on glass) on web, Windows views, Android 31+ views and Linux; and Solid — the role's own opaque fill — where the platform cannot draw material, inside nested material, and on iOS popups. Material edges use the light `GLASS_EDGE` hairline. Reading panels carry no refraction shader.
 
 ## Design notes and trade-offs
 

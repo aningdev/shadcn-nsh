@@ -4,7 +4,7 @@ import { find } from "./kit";
 
 /**
  * `nativeTheme()` is Apple's on macOS (and iOS); selecting it puts glass on the roles Apple
- * finishes with glass (`chrome`, `overlay`, …) and the system's Liquid Glass on `glass`, leaves a
+ * finishes with glass (`chrome`, `overlay`, …) and the system's Liquid Glass on `dock`, leaves a
  * card flat, and `selectTheme(null)` takes it back.
  */
 test("nativeTheme() is apple on macOS, and its glass reaches a popover's finish", async () => {
@@ -18,7 +18,7 @@ test("nativeTheme() is apple on macOS, and its glass reaches a popover's finish"
   expect(find(app.texts(), "menuMode=")).toBe("opaque");
 
   await app.press("text:Native");
-  // A reading panel wears Apple's glass, with no refraction; only the decorative `glass` layer
+  // A reading panel wears Apple's acrylic, with no refraction; only the decorative `dock` layer
   // asks for the system's Liquid Glass (`docs/theme.md`).
   expect(find(app.texts(), "menu=")).toBe("acrylic");
   expect(find(app.texts(), "menuMode=")).toBe("native");

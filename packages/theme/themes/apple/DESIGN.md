@@ -1,7 +1,7 @@
 ---
 version: alpha
 name: Apple
-description: "Apple Human Interface Guidelines / UIKit system palette (`systemBlue`, `systemBackground`, `label`) with Retina 0.5px hairlines, continuous corners, and the material ladder on the chrome, reading panels and glass layer: native platform backdrops on iOS and macOS, system glass on iOS 26+ and macOS 26+, CSS fill where the platform has no system material, and Solid last."
+description: "Apple Human Interface Guidelines / UIKit system palette (`systemBlue`, `systemBackground`, `label`) with Retina 0.5px hairlines, continuous corners, and the material ladder on the chrome, reading panels and dock layer: native platform backdrops on iOS and macOS, system glass on iOS 26+ and macOS 26+, CSS fill where the platform has no system material, and Solid last."
 colors:
   scrim: "#00000066"
   light:
@@ -200,7 +200,7 @@ components:
 
 ## Overview
 
-Apple Human Interface Guidelines / UIKit system palette (`systemBlue`, `systemBackground`, `label`) with Retina 0.5px hairlines, continuous corners, and the material ladder on the chrome, reading panels and glass layer: native platform backdrops on iOS and macOS, system glass on iOS 26+ and macOS 26+, CSS fill where the platform has no system material, and Solid last.
+Apple Human Interface Guidelines / UIKit system palette (`systemBlue`, `systemBackground`, `label`) with Retina 0.5px hairlines, continuous corners, and the material ladder on the chrome, reading panels and dock layer: native platform backdrops on iOS and macOS, system glass on iOS 26+ and macOS 26+, CSS fill where the platform has no system material, and Solid last.
 
 ## Colors
 
@@ -250,7 +250,7 @@ Apple Human Interface Guidelines / UIKit system palette (`systemBlue`, `systemBa
 
 ## Elevation & Depth
 
-Apple names the shared material table: `chrome`, `overlay` and `hint` use `acrylic`, `modal` uses `mica`, and `glass` stays on the glass layer. Native views draw the system material, the CSS rung draws the material's tint, opacity and filter where the platform cannot, and Solid paints the layer's own opaque fill last; macOS chrome still blends behind the window. Motion uses snappy, smooth, and bouncy springs.
+Apple names the shared material table: `chrome`, `overlay` and `hint` use `acrylic`, `modal` uses `acrylic` at intensity 1, and `dock` stays on regular glass. Native views draw the system material, the CSS rung draws the material's opacity and filter where the platform cannot, and Solid paints the layer's own opaque fill last; macOS chrome still blends behind the window. Motion uses snappy, smooth, and bouncy springs.
 
 ## Shapes
 

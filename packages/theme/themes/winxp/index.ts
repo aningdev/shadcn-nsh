@@ -107,13 +107,9 @@ const winxp = defineTheme({
     },
   },
   materials: {
-    clear: { opacity: { light: 1, dark: 1 } },
-    glass: { opacity: { light: 1, dark: 1 } },
-    mist: { opacity: { light: 1, dark: 1 } },
-    frosted: { opacity: { light: 1, dark: 1 } },
+    "glass-clear": { opacity: { light: 1, dark: 1 } },
+    "glass-regular": { opacity: { light: 1, dark: 1 } },
     acrylic: { opacity: { light: 1, dark: 1 } },
-    smoked: { opacity: { light: 1, dark: 1 } },
-    mica: { opacity: { light: 1, dark: 1 } },
   },
   metrics: {
     height: { touch: { sm: 36, md: 44 } },
@@ -157,7 +153,7 @@ const winxp = defineTheme({
     overlay: { shadow: "md" },
     modal: { background: "background" },
     hint: { shadow: "md" },
-    glass: {
+    dock: {
       material: null,
       shadow: "md",
       light: { border: "border" },

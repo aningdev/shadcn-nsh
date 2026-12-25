@@ -26,7 +26,7 @@ const versions: Record<string, string> = {
   linux: "1",
   web: "1",
 };
-const glassSpec = materials.glass;
+const glassSpec = { ...materials["glass-regular"], name: "glass-regular" as const, intensity: 0.5 };
 
 describe("layers", () => {
   test("keep the stacking order and structural invariants", () => {
@@ -47,7 +47,7 @@ describe("layers", () => {
       tooltip: "sm",
     });
 
-    const layerRoles: readonly SurfaceRole[] = ["chrome", "glass", "overlay", "modal", "hint"];
+    const layerRoles: readonly SurfaceRole[] = ["chrome", "dock", "overlay", "modal", "hint"];
     for (const [, spec] of layers) {
       for (const role of [spec.role, spec.touchRole]) {
         if (role !== null) expect(layerRoles).toContain(role);
@@ -155,26 +155,20 @@ describe("layers", () => {
       ["modal", "dialog"],
     ] as const) {
       const host = LAYERS[layer].host.desktop;
-      expect(macosMaterial(layer, host, false, glassSpec, part)).toEqual(
-        macosMaterial(layer, host, false, glassSpec),
-      );
+      expect(macosMaterial(layer, host, false, part)).toEqual(macosMaterial(layer, host, false));
     }
-    expect(macosMaterial("chrome", "view", false, glassSpec, "titlebar")?.material).toBe(
-      "titlebar",
-    );
-    expect(macosMaterial("chrome", "view", false, glassSpec, "header")).toEqual({
+    expect(macosMaterial("chrome", "view", false, "titlebar")?.material).toBe("titlebar");
+    expect(macosMaterial("chrome", "view", false, "header")).toEqual({
       material: "headerView",
       blending: "withinWindow",
     });
-    expect(macosMaterial("popover", "popup", false, glassSpec, "popover")).toMatchObject({
+    expect(macosMaterial("popover", "popup", false, "popover")).toMatchObject({
       material: "popover",
       blending: "behindWindow",
       state: "active",
     });
-    expect(macosMaterial("popover", "view", true, glassSpec, "popover")?.material).toBe("popover");
-    expect(macosMaterial("modal", "view", false, glassSpec, "fullscreen")?.material).toBe(
-      "fullScreenUI",
-    );
+    expect(macosMaterial("popover", "view", true, "popover")?.material).toBe("popover");
+    expect(macosMaterial("modal", "view", false, "fullscreen")?.material).toBe("fullScreenUI");
   });
 
   test("the header part never takes window material or system glass", () => {

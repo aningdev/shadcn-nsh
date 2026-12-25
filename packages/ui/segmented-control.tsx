@@ -336,7 +336,7 @@ function SegmentLabel(props: {
             <Icon icon={props.icon!} size={props.iconSide} tint={colors.mutedForeground} />
           </View>
           <View style={{ position: "absolute", opacity: on }}>
-            <Icon icon={props.icon!} size={props.iconSide} tint={colors.foreground} />
+            <Icon icon={props.icon!} size={props.iconSide} tint={control("tabs").indicator.ink} />
           </View>
         </View>
       </If>
@@ -455,7 +455,7 @@ function segmentedLook(size?: Live<SegmentedControlSize>, fill?: Live<boolean>) 
           return [
             lookClasses(face()).class,
             inkClass(colors.mutedForeground),
-            inkClass(colors.foreground, "checked"),
+            inkClass(control("tabs").indicator.ink, "checked"),
             weightClass(font.weight("label")),
             control("tabs").selectedWeight
               ? weightClass(control("tabs").selectedWeight, "checked")

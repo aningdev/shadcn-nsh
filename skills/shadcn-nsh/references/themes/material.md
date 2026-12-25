@@ -187,11 +187,11 @@ The surfaces this theme draws, in the schema's order: the tokens are the ones it
 | `overlay` | A floating panel above the page: the popover ground with the largest lift.                           | `Popover`, `DropdownMenu`, `Select`, `Toast` | `popover`, `foreground`, `border` |
 | `modal`   | The heaviest floating ground: a dialog, a sheet, an alert.                                           | `Dialog`, `AlertDialog`, `Sheet`             | `card`, `foreground`, `border`    |
 | `hint`    | A small note's ground: the strip that has to stand apart from the page.                              | `Tooltip`, a caption over media              | `card`, `foreground`, `border`    |
-| `glass`   | A translucent pane over content: blurred, tinted, lit along its top edge.                            | A title bar, a floating toolbar              | `foreground`, `border`, `popover` |
+| `dock`    | A control's ground over a photo or other media: the one that may be system glass.                    | `Carousel` arrows, `ImageViewer` toolbar     | `foreground`, `border`, `popover` |
 
 ## Materials
 
-Material 3 uses no glass and no blur: surfaces separate by tonal elevation (a tint of the primary over the page colour, stepped by level), shadow and Android elevation. Every role has an opaque fill; `glass` is not set anywhere, so Material draws opaque surfaces on every platform.
+Material 3 uses no glass and no blur: surfaces separate by tonal elevation (a tint of the primary over the page colour, stepped by level), shadow and Android elevation. Every role has an opaque fill; `dock` is not set anywhere, so Material draws opaque surfaces on every platform.
 
 ## Design notes and trade-offs
 
@@ -199,7 +199,7 @@ Maps Material 3 Expressive onto the shared control slots: tonal surfaces, circul
 
 **Color.** Light `background` is `#FEF7FF` (`oklch(0.98379 0.01284 321.894)`). Light `primary` is `#6750A4` (`oklch(0.49552 0.13046 293.709)`). Light `secondary` is `#E8DEF8`. Dark `primary` is `oklch(0.83493 0.09457 298.018)`. `scrim` is `oklch(0 0 0 / 0.32)`. Tints are solid tonal containers for `primary`, `info`, `success`, `warning` and `destructive`, not a `tintAlpha` wash. After the palette override, `primary` in `theme.json` is `var(--primary)`.
 
-**Surfaces.** Elevation is tonal steps plus the Material Web double shadow. Each surface role carries an opaque fill with Android elevation; `glass` has no `backdropFilter`. `meta.donts`: do not add blur or a border to a tonal container.
+**Surfaces.** Elevation is tonal steps plus the Material Web double shadow. Each surface role carries an opaque fill with Android elevation; `dock` has no `backdropFilter`. `meta.donts`: do not add blur or a border to a tonal container.
 
 **Radii and density.** `control` / `container` / `modal` are 4 / 12 / 28 (Corner Extra Small / Medium / Extra Large), with `curve: "circular"`. Buttons and badges are `"full"` at every size. A chip in a field is an M3 input chip: an 8-point corner and a `border` edge on no ground, since the field's ground is `muted`. Material 3 has no official desktop density. Pointer heights 24 / 32 / 40 are this library's tier. Touch heights are 32 / 40 / 56. `hit.touch` is 48.
 

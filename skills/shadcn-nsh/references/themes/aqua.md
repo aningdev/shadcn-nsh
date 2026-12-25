@@ -187,8 +187,8 @@ The surfaces this theme draws, in the schema's order: the tokens are the ones it
 | `overlay` | A floating panel above the page: the popover ground with the largest lift.                           | `Popover`, `DropdownMenu`, `Select`, `Toast` | `popover`, `foreground`, `border`               |
 | `modal`   | The heaviest floating ground: a dialog, a sheet, an alert.                                           | `Dialog`, `AlertDialog`, `Sheet`             | `background`, `foreground`, `border`            |
 | `hint`    | A small note's ground: the strip that has to stand apart from the page.                              | `Tooltip`, a caption over media              | `card`, `foreground`, `border`                  |
-| `glass`   | A translucent pane over content: blurred, tinted, lit along its top edge.                            | A title bar, a floating toolbar              | `foreground`, `border`, `popover`, `background` |
+| `dock`    | A control's ground over a photo or other media: the one that may be system glass.                    | `Carousel` arrows, `ImageViewer` toolbar     | `foreground`, `border`, `popover`, `background` |
 
 ## Materials
 
-Sidebars, toolbars, menus, dialogs and tooltips use the `glass` material. Toolbars and sidebars draw system glass on iOS 26, macOS 26 and Android 13, which bends what is behind it. Everywhere else the pane is a blurred, saturated fill with a lit rim and a faint colour split drawn at its sides; that part does not bend the backdrop.
+The Aqua theme uses no material. Every surface, including `dock`, is an opaque token from its palette.

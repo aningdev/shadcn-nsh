@@ -110,7 +110,7 @@ export const webtui = defineTheme({
     overlay: { shadow: null },
     modal: { shadow: null },
     hint: { shadow: null },
-    glass: {
+    dock: {
       material: null,
       shadow: null,
       light: { border: "border" },

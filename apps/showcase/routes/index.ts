@@ -491,7 +491,7 @@ export const styling: DemoEntry[] = [
   },
   {
     name: "Materials",
-    detail: "Eight materials over a picture, by layer, and two small windows made of the system's",
+    detail: "The theme's layers over a picture, with dock intensities, and two small windows",
     icon: Blend,
     screen: lazy(() => import("./styling/materials").then((m) => m.MaterialsDemo)),
   },

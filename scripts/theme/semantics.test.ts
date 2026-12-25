@@ -111,6 +111,28 @@ describe("tiered metrics, colours, surfaces, elevation", () => {
     expect(read.get("surfaces.card.elevation")).toBe("—");
   });
 
+  test("surfaceCells reports dock material and intensity with descriptions", () => {
+    const t = themeFixture();
+    const read = surfaceCells({
+      ...t,
+      spec: {
+        ...t.spec,
+        surfaces: {
+          ...t.spec.surfaces,
+          dock: {
+            ...t.spec.surfaces.dock,
+            material: "glass-clear" as const,
+            intensity: 0.8,
+          },
+        },
+      },
+    });
+    expect(read.get("surfaces.dock.material")).toBe("`glass-clear`");
+    expect(read.get("surfaces.dock.intensity")).toBe("0.8");
+    expect(meaning("surfaces.dock.material")).toContain("底栏面");
+    expect(meaning("surfaces.dock.intensity")).toContain("材质强度");
+  });
+
   test("elevationCells folds light/dark scales", () => {
     const t = themeFixture();
     const read = elevationCells({

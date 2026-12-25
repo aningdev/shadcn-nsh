@@ -7,36 +7,34 @@
 - **材质表**：`packages/theme/materials.ts` 的 `materials` 是唯一来源；主题与角色只写材质名，主题可在 `materials` 里按名字覆盖少量字段。
 - **两值折叠**：`a / b` 表示浅色与深色取值不同；一致时仅写一项。
 - **—**：表面不透明，或该材质没有这项参数。
-- **系统材质**：材质只描述 NSH 提供的系统材质；原生与系统玻璃路径不铺填充（显式 `tint` 按它自己的 alpha 铺底）。系统材质画不了时沿阶梯降级：`window` → `glass` → `native` → `css` → `opaque`，`css` 画不了才用对应 surface 的不透明 Solid 填充（结果与 role 写 `material: null` 相同）。
-- **可读性**：玻璃类材质的有 tint 版本叠在 glass role 的 background 上，角色墨色与 `muted-foreground` 都必须 ≥ 4.5；`css` 材质把 tint（若有）叠在该层 background 上再乘 opacity，叠在纯黑与纯白上，正文墨色 ≥ 4.5（`muted-foreground` 只记录最低值），玻璃类再叠加高光渐变/顶部内高光后算最亮处。阅读层（modal、popover、toast、tooltip）的 opacity 下限为浅 0.85 / 深 0.96；Linux 没有模糊，所有层的下限为浅 0.92 / 深 0.96。
+- **系统材质**：材质只描述 NSH 提供的三种系统材质（`glass-regular`、`glass-clear`、`acrylic`）；系统玻璃不铺填充也不着色。系统材质画不了时沿阶梯降级：`window` → `glass` → `native` → `css` → `opaque`，`css` 画不了才用对应 surface 的不透明 Solid 填充（结果与 role 写 `material: null` 相同）。
+- **强度**：每个表面可声明自己的 `intensity`（0..1，缺省 0.5），全局 `setMaterialIntensity(value)` 缺省 0.5，选主题不重置它。最终强度 `g <= 0.5 ? own * 2g : own + (1 - own) * (2g - 1)`（`own = 请求里的 intensity ?? 表面的 intensity ?? 0.5`）。强度改各材质自己的参数，不会让一种材质变成另一种；`saturate` 不随强度变化。表面格子里的 `name @ intensity` 只在强度不是 0.5 时写出。
+- **iOS 档位**：`ios` 按最终强度在 `["ultraThin","thin","regular","thick"]` 上移动：< 0.2 降两档，< 0.4 降一档，≤ 0.75 不动，> 0.75 升一档，两端夹住；阅读层（modal、popover、toast、tooltip）不低于 `regular`。
+- **可读性**：`css` 材质把 surface 的 background 乘上材质有效 opacity（含强度、阅读层与 Linux 下限），叠在纯黑与纯白上，正文墨色 ≥ 4.5（`muted-foreground` 只记录最低值），玻璃类再叠加高光渐变/顶部内高光后算最亮处。阅读层（modal、popover、toast、tooltip）的 opacity 下限为浅 0.85 / 深 0.96；Linux 没有模糊，所有层的下限为浅 0.92 / 深 0.96。
 
 ## 1 表面角色
 
-| 角色      | NSH Gallery | shadcn/ui | Apple   | Material | WinUI 3 |
-| --------- | ----------- | --------- | ------- | -------- | ------- |
-| `card`    | —           | —         | —       | —        | —       |
-| `chrome`  | —           | —         | acrylic | —        | mica    |
-| `inset`   | —           | —         | —       | —        | —       |
-| `overlay` | —           | —         | acrylic | —        | acrylic |
-| `modal`   | —           | —         | mica    | —        | mica    |
-| `hint`    | —           | —         | acrylic | —        | acrylic |
-| `glass`   | glass       | —         | glass   | —        | acrylic |
+| 角色      | NSH Gallery   | shadcn/ui | Apple         | Material | WinUI 3     |
+| --------- | ------------- | --------- | ------------- | -------- | ----------- |
+| `card`    | —             | —         | —             | —        | —           |
+| `chrome`  | —             | —         | acrylic       | —        | acrylic @ 1 |
+| `inset`   | —             | —         | —             | —        | —           |
+| `overlay` | —             | —         | acrylic       | —        | acrylic     |
+| `modal`   | —             | —         | acrylic @ 1   | —        | acrylic @ 1 |
+| `hint`    | —             | —         | acrylic       | —        | acrylic     |
+| `dock`    | glass-regular | —         | glass-regular | —        | acrylic     |
 
 ## 2 内置材质
 
-| 材质      | 用途                                       | glass   | ios       | macOS     | blur | saturate | opacity     | tint                                 |
-| --------- | ------------------------------------------ | ------- | --------- | --------- | ---- | -------- | ----------- | ------------------------------------ |
-| `clear`   | 最薄最透的玻璃，用于高亮与装饰层           | clear   | ultraThin | 按层级    | 4    | 1.25     | 0.5 / 0.75  | —                                    |
-| `glass`   | 默认系统玻璃，用于浮在内容上的控件与工具条 | regular | regular   | 按层级    | 12   | 1.33     | 0.62 / 0.75 | —                                    |
-| `mist`    | 带薄雾的玻璃，用于贴边的条带               | regular | chrome    | 按层级    | 18   | 1.31     | 0.66 / 0.75 | 本层底色 @ 0.452 / 本层底色 @ 0.484  |
-| `frosted` | 强遮挡磨砂玻璃，用于内容密集的低透光浮层   | regular | thick     | 按层级    | 22   | 1.35     | 0.74 / 0.8  | 本层底色 @ 0.493 / 本层底色 @ 0.527  |
-| `acrylic` | 亚克力，用于菜单、提示与侧栏               | —       | regular   | 按层级    | 24   | 1.36     | 0.7 / 0.78  | —                                    |
-| `smoked`  | 带烟熏色调的浮层，与底下的内容拉开明暗     | —       | thick     | hudWindow | 20   | 1.24     | 0.63 / 0.72 | foreground @ 0.14 / background @ 0.3 |
-| `mica`    | 云母强遮挡材质，用于 modal 等大面板        | —       | thick     | 按层级    | 36   | 1.2      | 0.88 / 0.92 | —                                    |
+| 材质            | 用途                                                                 | glass   | ios       | blur | saturate | opacity     |
+| --------------- | -------------------------------------------------------------------- | ------- | --------- | ---- | -------- | ----------- |
+| `glass-regular` | 默认系统玻璃，用于窗口边框、浮层与底栏                               | regular | regular   | 12   | 1.33     | 0.62 / 0.75 |
+| `glass-clear`   | 更薄更透的系统玻璃，用于图标与大字的底栏，忙乱画面上的小字可能读不清 | clear   | ultraThin | 4    | 1.25     | 0.5 / 0.75  |
+| `acrylic`       | 亚克力，用于菜单、提示、侧栏与对话框；强度 1 用于大面板              | —       | regular   | 24   | 1.36     | 0.7 / 0.78  |
 
 ## 3 层级 × 平台
 
-`materialMode(platformOs, version, place, nested = false, spec = null, options?)` 逐级往下决定材质怎么画：`window` 窗口材质（仅 macOS/Windows 同时声明窗口材质时），`glass` 系统玻璃，`native` 原生材质，`css` CSS 填充（`backdropFilter` 模糊与饱和、主题填充、玻璃高光；Linux 不写 `backdropFilter`），`opaque` 只画不透明底色；全都画不了就用对应 surface 的 Solid 填充。`place` 是 8 个堆叠层级 `Layer`；层级的 host、`windowLevel` 与是否允许系统玻璃都由 `LAYERS[place]` 推出（系统玻璃只给 `chrome` 与 `dock` 层的普通部件，平台支持 iOS/macOS 26+、Android 13+）。嵌套在另一层材质里、终端、material 为 null、Android 的 popup 与 API ≤ 30、iOS 的 popup 宿主是 `opaque`。Web 的 view/popup、Linux 的 view/popup、Windows 的 view、Android API 31+ 的 view 走 `css`。各档 CSS 填充的 opacity 下限：阅读层（modal、popover、toast、tooltip）浅色 0.85、深色 0.96；Linux 所有层浅色 0.92、深色 0.96。
+`materialMode(platformOs, version, place, nested = false, spec = null, options?)` 接收按主题覆盖与最终强度解析好的 `Material`（参数已含强度曲线），逐级往下决定材质怎么画：`window` 窗口材质（仅 macOS/Windows 同时声明窗口材质时），`glass` 系统玻璃，`native` 原生材质，`css` CSS 填充（`backdropFilter` 模糊与饱和、主题填充、玻璃高光；Linux 不写 `backdropFilter`），`opaque` 只画不透明底色；全都画不了就用对应 surface 的 Solid 填充。`place` 是 8 个堆叠层级 `Layer`；层级的 host、`windowLevel` 与是否允许系统玻璃都由 `LAYERS[place]` 推出（系统玻璃只给 `chrome` 与 `dock` 层的普通部件，平台支持 iOS/macOS 26+、Android 13+）。嵌套在另一层材质里、终端、material 为 null、Android 的 popup 与 API ≤ 30、iOS 的 popup 宿主是 `opaque`。Web 的 view/popup、Linux 的 view/popup、Windows 的 view、Android API 31+ 的 view 走 `css`。各档 CSS 填充的 opacity 下限：阅读层（modal、popover、toast、tooltip）浅色 0.85、深色 0.96；Linux 所有层浅色 0.92、深色 0.96。
 
 | 层级      | iOS    | macOS  | Windows | Android | Linux | Web | macOS backdrop material             |
 | --------- | ------ | ------ | ------- | ------- | ----- | --- | ----------------------------------- |

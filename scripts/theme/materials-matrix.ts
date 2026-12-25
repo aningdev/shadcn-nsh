@@ -5,6 +5,7 @@
  * `scripts/theme/materials.ts` writes it as `docs/theme-materials.md` (`bun run docs:materials`);
  * `check:theme` fails when that page is stale. The site's `ThemeMaterialMatrix` reads this module.
  */
+import { DEFAULT_MATERIAL_INTENSITY } from "../../packages/theme/materials";
 import { CORE_THEMES } from "../../packages/theme/themes";
 
 /** The columns: the core themes, in the order the docs list them. */
@@ -24,10 +25,10 @@ export const MATRIX_ROLES = [
   "overlay",
   "modal",
   "hint",
-  "glass",
+  "dock",
 ] as const;
 
-/** Shown where a theme has no glass on a role (an opaque surface). */
+/** Shown where a theme declares no material on a role (an opaque surface). */
 export const NONE = "—";
 
 type Json = Record<string, unknown>;
@@ -46,9 +47,12 @@ export interface MaterialMatrix {
   readonly surfaces: readonly MatrixRow[];
 }
 
-/** A material name as a cell, or `—` for an opaque surface. */
-export function materialLabel(material: unknown): string {
-  return typeof material === "string" ? material : NONE;
+/** A material name as a cell, or `—` for an opaque surface; omits the default intensity 0.5. */
+export function materialLabel(material: unknown, intensity?: unknown): string {
+  if (typeof material !== "string") return NONE;
+  return typeof intensity === "number" && intensity !== DEFAULT_MATERIAL_INTENSITY
+    ? `${material} @ ${intensity}`
+    : material;
 }
 
 /** Fold two appearance values into one cell: `a` if equal, `a / b` if not. */
@@ -81,7 +85,10 @@ export function materialMatrix(themes: typeof CORE_THEMES = CORE_THEMES): Materi
     name: role,
     cells: specs.map(({ surfaces: themeSurfaces }) => {
       const layers = layersOf(themeSurfaces[role]);
-      return foldModes(materialLabel(layers.light.material), materialLabel(layers.dark.material));
+      return foldModes(
+        materialLabel(layers.light.material, layers.light.intensity),
+        materialLabel(layers.dark.material, layers.dark.intensity),
+      );
     }),
   }));
 

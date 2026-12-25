@@ -115,8 +115,7 @@ export const coss = defineTheme({
   },
   materials: {
     // A softer ink than the base needs a little more fill to read over any ground.
-    clear: { opacity: { light: 0.53, dark: 0.75 } },
-    smoked: { opacity: { light: 0.65, dark: 0.72 } },
+    "glass-clear": { opacity: { light: 0.53, dark: 0.75 } },
   },
   surfaces: {
     chrome: {
@@ -126,7 +125,7 @@ export const coss = defineTheme({
     inset: { light: { background: "muted" }, dark: { background: "muted" } },
     modal: { background: "popover" },
     hint: { background: "popover" },
-    glass: {
+    dock: {
       material: null,
       light: { border: "border" },
       dark: { background: "popover", border: "border" },

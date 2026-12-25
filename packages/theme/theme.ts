@@ -18,6 +18,7 @@ export type {
   ControlFaceSpec,
   ControlsSpec,
   CoreColorKey,
+  MaterialRole,
   CorePalette,
   DeepPartial,
   EasingName,
@@ -27,7 +28,6 @@ export type {
   FeedbackSpec,
   FixedColorKey,
   GlassEffectName,
-  GlassRole,
   GradientSpec,
   GradientStop,
   MetricsSpec,
@@ -96,18 +96,12 @@ export type { ThemeSeeds } from "./seeds";
 export { MEDIA_GROUND, MEDIA_INK } from "./media";
 export {
   GLASS_EDGE,
-  defineMaterials,
-  hasMaterial,
   materialOf,
   materials,
-  tintOf,
+  resolveMaterialIntensity,
   type Material,
-  type MaterialDefinition,
-  type MaterialFields,
   type MaterialName,
   type MaterialOverride,
-  type MaterialTint,
-  type TintExpr,
 } from "./materials";
 
 export {
@@ -127,7 +121,9 @@ export {
   currentTheme,
   declareWindowBackdrop,
   isDark,
+  materialIntensity,
   selectTheme,
+  setMaterialIntensity,
   terminal,
   TERMINAL_COLUMN,
   TERMINAL_GAP,

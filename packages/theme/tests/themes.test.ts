@@ -18,7 +18,7 @@ const SURFACE_ROLES: readonly SurfaceRole[] = [
   "overlay",
   "modal",
   "hint",
-  "glass",
+  "dock",
 ];
 
 const TYPE_ROLES: readonly TypeRole[] = [

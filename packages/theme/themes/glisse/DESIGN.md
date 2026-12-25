@@ -272,6 +272,6 @@ Components read semantic `resolveSurface()`, `feedback`, `motion`, and `control(
 
 - **Do:** Read colors, surfaces, feedback, and controls via `@shadcn-nsh/theme` rather than hardcoded literals.
 - **Do:** Put floating glass over a picture, a colour or scrolling content: over a plain page it reads as a faint outline.
-- **Do:** Keep toolbars and docks on the `glass` role, where iOS, macOS and Android draw system glass that really bends.
+- **Do:** Keep toolbars and docks on the `chrome` and `dock` roles, where iOS, macOS and Android draw system glass that really bends.
 - **Don't:** Branch on theme IDs inside UI components.
 - **Don't:** Do not stack glass on glass: a control inside a pane takes a plain fill.

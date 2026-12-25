@@ -184,11 +184,11 @@ export const baseSpec: ThemeSpec = {
       border: "border",
       shadow: "lg",
     },
-    glass: {
+    dock: {
       foreground: "foreground",
       border: "border",
       shadow: ["edgeSurface", "sm"],
-      material: "glass",
+      material: "glass-regular",
       light: { background: "popover", border: GLASS_EDGE.light },
       dark: { background: "card", border: GLASS_EDGE.dark },
     },
@@ -530,7 +530,7 @@ export const baseSpec: ThemeSpec = {
     overview:
       "NSH Gallery: graphite dark and paper light surfaces with a lime primary (`#b4e04a` in light, `#c4ec6a` in dark) on dark ink, plus a deeper lime `primary-ink` for text, icons and indicators in light, continuous squircle corners, ease-out timing motion, and layered surface finishes.",
     elevationNote:
-      "Tactile layered elevation: inner top-edge highlights (`inset`), 1px hairline borders, contact + cast drop shadows (`card`, `overlay`, `modal`, `hint`), and translucent glass (`glass`).",
+      "Tactile layered elevation: inner top-edge highlights (`inset`), 1px hairline borders, contact + cast drop shadows (`card`, `overlay`, `modal`, `hint`), and translucent glass (`dock`).",
     dos: [
       "Use `primary` / `primary-foreground` for primary fills and `primary-ink` for lime text, icons, indicators and edges; keep the lime accent for primary actions and active runs.",
       "Use `inset` wells inside cards and `raised` surfaces for controls sitting on cards, paired with continuous squircle corners.",

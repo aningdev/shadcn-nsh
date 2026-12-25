@@ -4,14 +4,14 @@
  *   bun scripts/theme/contrast.ts [--themes <id,...>]
  */
 import {
+  DEFAULT_MATERIAL_INTENSITY,
   effectiveMaterialOpacity,
-  isFillTint,
-  MATERIAL_CSS_GRADIENT_HIGHLIGHT,
+  type Material,
+  materialHighlight,
   type MaterialName,
   materialOf,
   materials,
-  type TintExpr,
-  tintOf,
+  resolveMaterialIntensity,
 } from "../../packages/theme/materials";
 import {
   css,
@@ -77,7 +77,7 @@ const SURFACE_ROLES: readonly SurfaceRole[] = [
   "overlay",
   "modal",
   "hint",
-  "glass",
+  "dock",
 ];
 
 function varsFor(entry: AppTheme, mode: Mode): Record<string, string> {
@@ -294,6 +294,27 @@ export function themePairs(entry: AppTheme, mode: Mode): Result[] {
     });
   }
 
+  // A popup row's own ink on its highlight, over the popup.
+  const { option } = entry.spec.controls.list;
+  if (option.ink !== undefined) {
+    const ground = resolveExprColor("popover", entry, mode, vars);
+    const wash = resolveExprColor(pickMode(option.highlight, mode), entry, mode, vars);
+    const ink = resolveExprColor(pickMode(option.ink, mode), entry, mode, vars);
+    if (ground && wash && ink) {
+      const ratio = ratioOn(ink, parseColor(over(css(wash), css(ground))));
+      results.push({
+        fg: "list.option.ink",
+        bg: "list.option.highlight",
+        required: TEXT,
+        why: "a popup's current row",
+        theme: entry.id,
+        mode,
+        ratio,
+        pass: ratio >= TEXT,
+      });
+    }
+  }
+
   // The primary's label also reads on the fill a theme gives it under the pointer and while pressed.
   const { hover, press } = entry.spec.feedback;
   const hoverFace = pickMode(hover.primary.face, mode);
@@ -334,29 +355,6 @@ export function themePairs(entry: AppTheme, mode: Mode): Result[] {
   return results;
 }
 
-export type TintReadability = {
-  theme: string;
-  mode: Mode;
-  material: string;
-  /** Worst contrast of the role ink and muted ink over the tint composited on the role background. */
-  ratio: number;
-  foreground: number;
-  muted: number;
-  readable: boolean;
-};
-
-/** A material's tint on `face`, the layer's own fill, as a colour with its alpha. */
-function tintOn(
-  tint: TintExpr,
-  face: Rgb,
-  entry: AppTheme,
-  mode: Mode,
-  vars: Record<string, string>,
-): Rgb | undefined {
-  if (isFillTint(tint)) return { ...face, a: tint.fill };
-  return resolveExprColor(tint, entry, mode, vars) ?? undefined;
-}
-
 /** Layers whose CSS fill is checked over pure black and pure white. */
 export const CSS_READABLE_LAYERS = [
   "chrome",
@@ -371,6 +369,8 @@ export type CssReadability = {
   theme: string;
   mode: Mode;
   material: MaterialName;
+  /** The final intensity of the checked material. */
+  intensity: number;
   layer: (typeof CSS_READABLE_LAYERS)[number];
   /** Whether the Linux opacity floor is applied (Linux draws no backdropFilter). */
   linux: boolean;
@@ -383,9 +383,11 @@ export type CssReadability = {
 };
 
 /**
- * Body ink contrast of every material's CSS fill in `mode`, over pure black and pure white. The fill
- * is the material tint over the role's background times its effective opacity (reading and Linux
- * floors included), plus the CSS glass gradient's brightest stop for glass-class materials.
+ * Body ink contrast of CSS material fills in `mode` over pure black and pure white: the three
+ * built-in materials at intensity 0.5 on every CSS-readable layer, plus each layer's own surface
+ * at its declared material and intensity. The fill is the surface's background times the
+ * material's effective opacity (reading and Linux floors included), plus the CSS glass gradient's
+ * brightest stop for glass-class materials.
  */
 export function cssReadability(entry: AppTheme, mode: Mode): CssReadability[] {
   const out: CssReadability[] = [];
@@ -396,42 +398,34 @@ export function cssReadability(entry: AppTheme, mode: Mode): CssReadability[] {
     { r: 0, g: 0, b: 0, a: 1 },
     { r: 255, g: 255, b: 255, a: 1 },
   ] as const;
-  for (const name of Object.keys(materials) as MaterialName[]) {
-    const material = materialOf(entry, name);
-    for (const layer of CSS_READABLE_LAYERS) {
-      const role = LAYERS[layer as Layer].role;
-      if (role === null) continue;
-      const surface = entry.spec.surfaces[role];
-      const merged: SurfaceLayer = { ...surface, ...surface[mode] };
-      const face =
-        resolveExprColor(merged.background, entry, mode, vars) ??
-        resolveCssValue(vars.background ?? "#ffffff", vars);
-      const inkColor =
-        resolveExprColor(merged.foreground ?? "foreground", entry, mode, vars) ?? ink;
-      if (!face || !inkColor) continue;
-      const tint = tintOf(material, mode);
-      const tintColor = tint === undefined ? undefined : tintOn(tint, face, entry, mode, vars);
-      let mixed = face;
-      let own = face.a ?? 1;
-      if (tintColor) {
-        const ta = tintColor.a ?? 1;
-        own = ta + own * (1 - ta);
-        const composite = parseColor(over(css(tintColor), css({ ...face, a: 1 })));
-        mixed = { ...composite, a: own };
-      }
-      const reading =
-        layer === "modal" || layer === "popover" || layer === "toast" || layer === "tooltip";
+  for (const layer of CSS_READABLE_LAYERS) {
+    const role = LAYERS[layer as Layer].role;
+    if (role === null) continue;
+    const surface = entry.spec.surfaces[role];
+    const merged: SurfaceLayer = { ...surface, ...surface[mode] };
+    const face =
+      resolveExprColor(merged.background, entry, mode, vars) ??
+      resolveCssValue(vars.background ?? "#ffffff", vars);
+    const inkColor = resolveExprColor(merged.foreground ?? "foreground", entry, mode, vars) ?? ink;
+    if (!face || !inkColor) continue;
+    const reading =
+      layer === "modal" || layer === "popover" || layer === "toast" || layer === "tooltip";
+    const seen = new Set<string>();
+    const check = (name: MaterialName, material: Material) => {
+      const key = `${name}@${material.intensity}`;
+      if (seen.has(key)) return;
+      seen.add(key);
       for (const linux of [false, true]) {
         const opacity = effectiveMaterialOpacity(material, mode, { reading, linux });
-        const alpha = own * opacity;
+        const alpha = (face.a ?? 1) * opacity;
         let minFg = Number.POSITIVE_INFINITY;
         let minMuted = Number.POSITIVE_INFINITY;
         for (const ground of grounds) {
-          let painted = parseColor(over(css({ ...mixed, a: alpha }), css(ground)));
+          let painted = parseColor(over(css({ ...face, a: alpha }), css(ground)));
           if (material.glass !== undefined && merged.gradient === undefined) {
             painted = parseColor(
               over(
-                css({ r: 255, g: 255, b: 255, a: MATERIAL_CSS_GRADIENT_HIGHLIGHT[mode] }),
+                css({ r: 255, g: 255, b: 255, a: materialHighlight(material, mode).start }),
                 css(painted),
               ),
             );
@@ -443,6 +437,7 @@ export function cssReadability(entry: AppTheme, mode: Mode): CssReadability[] {
           theme: entry.id,
           mode,
           material: name,
+          intensity: material.intensity,
           layer,
           linux,
           opacity,
@@ -451,58 +446,16 @@ export function cssReadability(entry: AppTheme, mode: Mode): CssReadability[] {
           readable: minFg >= TEXT,
         });
       }
+    };
+    for (const name of Object.keys(materials) as MaterialName[]) {
+      check(name, materialOf(entry, name));
     }
-  }
-  return out;
-}
-
-/**
- * Readability of every tinted material on the `glass` role in `mode`: the tint is composited over
- * the role's background, then the role ink and muted-foreground must clear AA.
- */
-export function tintReadability(entry: AppTheme, mode: Mode): TintReadability[] {
-  const out: TintReadability[] = [];
-  const vars = varsFor(entry, mode);
-  const glass = entry.spec.surfaces.glass;
-  const merged: SurfaceLayer = { ...glass, ...glass[mode] };
-  const background =
-    resolveExprColor(merged.background, entry, mode, vars) ??
-    resolveCssValue(vars.background ?? "#ffffff", vars);
-  const foreground =
-    resolveExprColor(merged.foreground, entry, mode, vars) ??
-    resolveCssValue(vars.foreground ?? "#000000", vars);
-  const muted = resolveCssValue(vars["muted-foreground"] ?? "#000000", vars);
-  for (const name of Object.keys(materials) as MaterialName[]) {
-    const material = materialOf(entry, name);
-    if (material.glass === undefined) continue;
-    const tint = tintOf(material, mode);
-    if (tint === undefined) continue;
-    const tintColor = background ? tintOn(tint, background, entry, mode, vars) : undefined;
-    if (!tintColor || !background || !foreground || !muted) {
-      out.push({
-        theme: entry.id,
-        mode,
-        material: name,
-        ratio: 0,
-        foreground: 0,
-        muted: 0,
-        readable: false,
-      });
-      continue;
+    if (typeof merged.material === "string" && Object.hasOwn(materials, merged.material)) {
+      const name = merged.material as MaterialName;
+      const own = merged.intensity ?? DEFAULT_MATERIAL_INTENSITY;
+      const intensity = resolveMaterialIntensity(DEFAULT_MATERIAL_INTENSITY, own);
+      check(name, materialOf(entry, name, intensity));
     }
-    const face = parseColor(over(css(tintColor), css({ ...background, a: 1 })));
-    const fg = contrastRatio(foreground, face);
-    const mu = contrastRatio(muted, face);
-    const ratio = Math.min(fg, mu);
-    out.push({
-      theme: entry.id,
-      mode,
-      material: name,
-      ratio,
-      foreground: fg,
-      muted: mu,
-      readable: ratio >= TEXT,
-    });
   }
   return out;
 }
@@ -762,7 +715,6 @@ export function checkContrast(themes?: readonly string[]): {
     );
   }
   const fills = readFills(themes);
-  const tints = pool.flatMap((entry) => modes.flatMap((mode) => tintReadability(entry, mode)));
   let fillFailed = 0;
   for (const fill of fills.filter(({ pass }) => !pass)) {
     fillFailed += 1;
@@ -791,16 +743,6 @@ export function checkContrast(themes?: readonly string[]): {
       `theme:contrast: ${id}: ${pass} of ${total} pairs pass, ${fp} of ${fillTotal} fills separate`,
     );
   }
-  for (const g of tints) {
-    log.push(
-      `theme:contrast: ${g.theme} ${g.mode} tint.${g.material}: ${g.ratio.toFixed(2)} (foreground ${g.foreground.toFixed(2)}, muted ${g.muted.toFixed(2)}), readable=${g.readable}`,
-    );
-  }
-  for (const g of tints.filter(({ readable }) => !readable)) {
-    failures.push(
-      `theme:contrast: ${g.theme} ${g.mode}: tint ${g.material} on glass reads ${g.ratio.toFixed(2)} (foreground ${g.foreground.toFixed(2)}, muted-foreground ${g.muted.toFixed(2)}), needs ${TEXT} over the role background`,
-    );
-  }
   const stale = pool.flatMap((t) =>
     (t.spec.meta?.contrastWaivers ?? [])
       .map((w) => ({ theme: t.id, ...w }))
@@ -814,30 +756,22 @@ export function checkContrast(themes?: readonly string[]): {
       `theme:contrast: ${entry.theme}: ${entry.fg} on ${entry.bg} passes now; drop its exception (${entry.source})`,
     );
   }
-  const unreadable = tints.filter(({ readable }) => !readable).length;
   const cssFills = pool.flatMap((entry) => modes.flatMap((mode) => cssReadability(entry, mode)));
   const cssUnreadable = cssFills.filter(({ readable }) => !readable);
   for (const row of cssUnreadable) {
     failures.push(
-      `theme:contrast: ${row.theme} ${row.mode}: CSS ${row.material} on ${row.layer}${row.linux ? " (linux)" : ""} reads ${row.foreground.toFixed(2)} over black/white, needs ${TEXT}`,
+      `theme:contrast: ${row.theme} ${row.mode}: CSS ${row.material}@${row.intensity} on ${row.layer}${row.linux ? " (linux)" : ""} reads ${row.foreground.toFixed(2)} over black/white, needs ${TEXT}`,
     );
   }
-  if (
-    failed > 0 ||
-    stale.length > 0 ||
-    fillFailed > 0 ||
-    unreadable > 0 ||
-    cssUnreadable.length > 0
-  ) {
+  if (failed > 0 || stale.length > 0 || fillFailed > 0 || cssUnreadable.length > 0) {
     failures.push(
-      `theme:contrast: ${failed} of ${results.length} pairs below AA, ${fillFailed} of ${fills.length} fills too close, ${stale.length} stale exceptions, ${unreadable} material tints below AA, ${cssUnreadable.length} of ${cssFills.length} CSS material fills below AA`,
+      `theme:contrast: ${failed} of ${results.length} pairs below AA, ${fillFailed} of ${fills.length} fills too close, ${stale.length} stale exceptions, ${cssUnreadable.length} of ${cssFills.length} CSS material fills below AA`,
     );
   } else {
     log.push(
       `theme:contrast: every pair passes (${results.length}; ${excused} kept below AA by their platform)`,
     );
     log.push(`theme:contrast: every fill separates (${fills.length})`);
-    log.push(`theme:contrast: every material tint reads (${tints.length})`);
     log.push(`theme:contrast: every CSS material fill reads (${cssFills.length})`);
   }
   return { log, failures };

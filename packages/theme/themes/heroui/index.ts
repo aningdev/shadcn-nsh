@@ -111,7 +111,7 @@ export const heroui = defineTheme({
     modal: { background: "popover", border: "transparent" },
     hint: { background: "popover", border: "transparent" },
     inset: { light: { background: "muted" }, dark: { background: "muted" }, border: "transparent" },
-    glass: { material: null, shadow: "sm" },
+    dock: { material: null, shadow: "sm" },
   },
   feedback: {
     hover: { fill: "accent", primary: { face: ACCENT_HOVER }, grow: 1 },

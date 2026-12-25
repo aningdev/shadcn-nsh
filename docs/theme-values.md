@@ -204,7 +204,7 @@
 
 ## 7 surfaces
 
-7 个纯结构表面角色（`card`、`chrome`、`inset`、`overlay`、`modal`、`hint`、`glass`），亮暗差异折在一格。主色面与凸起控件面归在 `controls.face`。
+7 个纯结构表面角色（`card`、`chrome`、`inset`、`overlay`、`modal`、`hint`、`dock`），亮暗差异折在一格。主色面与凸起控件面归在 `controls.face`。
 
 | 字段 | 说明 | NSH Gallery | shadcn/ui | Apple | Material | WinUI |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -232,23 +232,25 @@
 | `surfaces.hint.foreground` | 提示面的前景色 | `foreground` | `background` | `foreground` | `oklch(from {primary} 0.95906 calc(c * 0.09466503) calc(h + 24.033))` / `oklch(from {primary} 0.31066 calc(c * 0.12001692) calc(h + 10.038))` | `foreground` |
 | `surfaces.hint.border` | 提示面的边 | `border` | `transparent` | `transparent` | `transparent` | `oklch(0 0 0 / 0.059)` / `oklch(0 0 0 / 0.2)` |
 | `surfaces.hint.shadow` | 提示面的投影 | `lg` | `none` | `lg` | `xl` | `md` |
-| `surfaces.glass.foreground` | 玻璃面的前景色 | `foreground` | `foreground` | `foreground` | `foreground` | `foreground` |
-| `surfaces.glass.border` | 玻璃面的边 | `#FFFFFF99` / `#FFFFFF2E` | `#FFFFFF99` / `#FFFFFF2E` | `#FFFFFF99` / `#FFFFFF2E` | `#FFFFFF99` / `transparent` | `#FFFFFF99` / `#FFFFFF2E` |
-| `surfaces.glass.shadow` | 玻璃面的投影 | `["edgeSurface","sm"]` | `sm` | `["edgeSurface","sm"]` | `lg` | — |
-| `surfaces.glass.material` | 玻璃面的材质 | `glass` | — | `glass` | — | `acrylic` |
-| `surfaces.glass.background` | 玻璃面的底 | `popover` / `card` | `card` | `popover` / `card` | `popover` | `popover` |
-| `surfaces.chrome.material` | 窗口边框面的材质 | — | — | `acrylic` | — | `mica` |
+| `surfaces.dock.foreground` | 底栏面的前景色 | `foreground` | `foreground` | `foreground` | `foreground` | `foreground` |
+| `surfaces.dock.border` | 底栏面的边 | `#FFFFFF99` / `#FFFFFF2E` | `#FFFFFF99` / `#FFFFFF2E` | `#FFFFFF99` / `#FFFFFF2E` | `#FFFFFF99` / `transparent` | `#FFFFFF99` / `#FFFFFF2E` |
+| `surfaces.dock.shadow` | 底栏面的投影 | `["edgeSurface","sm"]` | `sm` | `["edgeSurface","sm"]` | `lg` | — |
+| `surfaces.dock.material` | 底栏面的材质 | `glass-regular` | — | `glass-regular` | — | `acrylic` |
+| `surfaces.dock.background` | 底栏面的底 | `popover` / `card` | `card` | `popover` / `card` | `popover` | `popover` |
+| `surfaces.chrome.material` | 窗口边框面的材质 | — | — | `acrylic` | — | `acrylic` |
 | `surfaces.overlay.material` | 菜单与浮层面的材质 | — | — | `acrylic` | — | `acrylic` |
-| `surfaces.modal.material` | 对话框与抽屉面的材质 | — | — | `mica` | — | `mica` |
+| `surfaces.modal.material` | 对话框与抽屉面的材质 | — | — | `acrylic` | — | `acrylic` |
+| `surfaces.modal.intensity` | 对话框与抽屉面的材质强度 | — | — | 1 | — | 1 |
 | `surfaces.hint.material` | 提示面的材质 | — | — | `acrylic` | — | `acrylic` |
 | `surfaces.card.elevation` | 卡片面的平台阴影高度（dp） | — | — | — | 1 | — |
 | `surfaces.overlay.elevation` | 菜单与浮层面的平台阴影高度（dp） | — | — | — | 3 | — |
 | `surfaces.modal.elevation` | 对话框与抽屉面的平台阴影高度（dp） | — | — | — | 6 | — |
 | `surfaces.hint.elevation` | 提示面的平台阴影高度（dp） | — | — | — | 6 | — |
-| `surfaces.glass.elevation` | 玻璃面的平台阴影高度（dp） | — | — | — | 3 | — |
+| `surfaces.dock.elevation` | 底栏面的平台阴影高度（dp） | — | — | — | 3 | — |
+| `surfaces.chrome.intensity` | 窗口边框面的材质强度 | — | — | — | — | 1 |
 | `surfaces.chrome.sheen` | 窗口边框面的内高光 | — | — | — | — | `[{"y":1,"blur":0,"color":"oklch(1 0 0 / 0.6)"}]` / `[{"y":1,"blur":0,"color":"oklch(1 0 0 / 0.09)"}]` |
 | `surfaces.inset.borderBottom` | 凹槽井面的下边 | — | — | — | — | `oklch(0 0 0 / 0.447)` / `oklch(1 0 0 / 0.545)` |
-| `surfaces.glass.sheen` | 玻璃面的内高光 | — | — | — | — | `[{"y":1,"blur":0,"color":"oklch(1 0 0 / 0.6)"}]` / `[{"y":1,"blur":0,"color":"oklch(1 0 0 / 0.09)"}]` |
+| `surfaces.dock.sheen` | 底栏面的内高光 | — | — | — | — | `[{"y":1,"blur":0,"color":"oklch(1 0 0 / 0.6)"}]` / `[{"y":1,"blur":0,"color":"oklch(1 0 0 / 0.09)"}]` |
 
 ## 8 elevation
 

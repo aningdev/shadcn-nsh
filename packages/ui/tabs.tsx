@@ -431,10 +431,10 @@ export function TabTitle(props: {
       : undefined;
   const ownWeight = (): string | undefined =>
     tabWeight ? undefined : (stateWeight() ?? weightClass(font.weight("label")));
-  // An underlined strip's label takes the accent, a filled one the page's ink.
+  // An underlined strip's label takes the accent, a filled one its indicator's ink.
   const listVariant = ListVariantContext();
   const chosenInk = () =>
-    listVariant() === "line" || props.underline ? colors.primaryInk : colors.foreground;
+    listVariant() === "line" || props.underline ? colors.primaryInk : control("tabs").indicator.ink;
   const away = on.interpolate({ inputRange: [0, 1], outputRange: [1, 0] });
   return (
     <View
@@ -614,7 +614,7 @@ function tabsLook(o?: TabsLookOptions) {
           return [
             lookClasses(face()).class,
             inkClass(colors.mutedForeground),
-            inkClass(colors.foreground, "selected"),
+            inkClass(control("tabs").indicator.ink, "selected"),
             weightClass(font.weight("label")),
             selectedWeightClass(),
             enabledStateClass(read(state.disabled) ?? false, hoverOf(state), "hover"),

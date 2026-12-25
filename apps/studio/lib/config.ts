@@ -10,7 +10,7 @@ import type {
   AccentSource,
   AppTheme,
   CoreColorKey,
-  GlassRole,
+  MaterialRole,
   PairedForegroundKey,
   ThemePatch,
   ThemeSpec,
@@ -24,7 +24,7 @@ import { ALL_THEMES } from "../../../packages/theme/themes";
 // Pure TypeScript on purpose (no `nsh` import): the nsh app and the website both import it.
 import { type PaletteId, PALETTES } from "../../showcase/lib/palettes";
 
-export type { GlassRole };
+export type { MaterialRole };
 
 export const STUDIO_VERSION = 1 as const;
 
@@ -180,8 +180,14 @@ export interface StudioColors {
   dark?: StudioPalette;
 }
 
-/** The roles that may carry a material (`GLASS_ROLES`). */
-export const MATERIAL_ROLES: readonly GlassRole[] = ["chrome", "overlay", "modal", "hint", "glass"];
+/** The roles that may carry a material (`MATERIAL_ROLES`). */
+export const MATERIAL_ROLES: readonly MaterialRole[] = [
+  "chrome",
+  "overlay",
+  "modal",
+  "hint",
+  "dock",
+];
 
 /** The material names a role may choose, derived from the material table. */
 export const MATERIAL_OPTIONS: readonly MaterialName[] = Object.keys(materials) as MaterialName[];
@@ -201,7 +207,9 @@ export interface StudioConfig {
   seeds?: ThemeSeeds;
   colors?: StudioColors;
   font?: { sans?: string; mono?: string };
-  materials?: Partial<Record<GlassRole, StudioMaterial>>;
+  materials?: Partial<Record<MaterialRole, StudioMaterial>>;
+  /** A role's own material intensity, 0 to 1; unset inherits the base theme's. */
+  intensities?: Partial<Record<MaterialRole, number>>;
 }
 
 export const DEFAULT_BASE: PaletteId = "nsh-gallery";
@@ -499,9 +507,9 @@ function parseColors(value: unknown): StudioColors | undefined {
   return Object.keys(out).length > 0 ? out : undefined;
 }
 
-function parseMaterials(value: unknown): Partial<Record<GlassRole, StudioMaterial>> | undefined {
+function parseMaterials(value: unknown): Partial<Record<MaterialRole, StudioMaterial>> | undefined {
   if (!isRecord(value)) return undefined;
-  const out: Partial<Record<GlassRole, StudioMaterial>> = {};
+  const out: Partial<Record<MaterialRole, StudioMaterial>> = {};
   for (const role of MATERIAL_ROLES) {
     if (!(role in value)) continue;
     const raw = value[role];
@@ -513,6 +521,19 @@ function parseMaterials(value: unknown): Partial<Record<GlassRole, StudioMateria
       continue;
     }
     out[role] = raw as MaterialName;
+  }
+  return Object.keys(out).length > 0 ? out : undefined;
+}
+
+function parseIntensities(value: unknown): Partial<Record<MaterialRole, number>> | undefined {
+  if (!isRecord(value)) return undefined;
+  const out: Partial<Record<MaterialRole, number>> = {};
+  for (const role of MATERIAL_ROLES) {
+    if (!(role in value)) continue;
+    const raw = value[role];
+    if (typeof raw === "number" && Number.isFinite(raw) && raw >= 0 && raw <= 1) {
+      out[role] = raw;
+    }
   }
   return Object.keys(out).length > 0 ? out : undefined;
 }
@@ -566,6 +587,8 @@ export function parseConfig(input: unknown): StudioConfig {
   if (font) config.font = font;
   const parsedMaterials = parseMaterials(input.materials);
   if (parsedMaterials) config.materials = parsedMaterials;
+  const intensities = parseIntensities(input.intensities);
+  if (intensities) config.intensities = intensities;
 
   return config;
 }
@@ -607,12 +630,12 @@ function safeControlHeight(
 }
 
 /** The base theme's material for `role`, `null` when the role declares none. */
-export function baseMaterialOf(base: PaletteId, role: GlassRole): MaterialName | null {
+export function baseMaterialOf(base: PaletteId, role: MaterialRole): MaterialName | null {
   return baseSpecOf(base).surfaces[role].material ?? null;
 }
 
 /** The material a role draws after the configuration's override, or `null` when it draws none. */
-export function effectiveMaterialOf(config: StudioConfig, role: GlassRole): MaterialName | null {
+export function effectiveMaterialOf(config: StudioConfig, role: MaterialRole): MaterialName | null {
   const override = config.materials?.[role];
   if (override === undefined) return baseMaterialOf(config.base, role);
   return override;
@@ -690,12 +713,19 @@ function sparseFields(config: StudioConfig, base: ThemeSpec): SparseThemeFields 
   if (Object.keys(tokens).length > 0)
     out.tokens = tokens as unknown as NonNullable<ThemePatch["tokens"]>;
 
-  const surfaces: Record<string, { material: MaterialName | null }> = {};
+  const surfaces: Record<string, { material?: MaterialName | null; intensity?: number }> = {};
   for (const role of MATERIAL_ROLES) {
+    const patch: { material?: MaterialName | null; intensity?: number } = {};
     const override = config.materials?.[role];
-    if (override === undefined) continue;
-    const inherited = base.surfaces[role].material ?? null;
-    if (override !== inherited) surfaces[role] = { material: override };
+    if (override !== undefined) {
+      const inherited = base.surfaces[role].material ?? null;
+      if (override !== inherited) patch.material = override;
+    }
+    const intensity = config.intensities?.[role];
+    if (intensity !== undefined && intensity !== (base.surfaces[role].intensity ?? 0.5)) {
+      patch.intensity = intensity;
+    }
+    if (Object.keys(patch).length > 0) surfaces[role] = patch;
   }
   if (Object.keys(surfaces).length > 0) {
     out.surfaces = surfaces as unknown as NonNullable<ThemePatch["surfaces"]>;
@@ -771,15 +801,7 @@ export function toSource(config: StudioConfig): string {
 
 /** The configuration panel's sections, for section-scoped reset and changed markers. */
 export type ConfigSection =
-  | "theme"
-  | "seeds"
-  | "colors"
-  | "shape"
-  | "surfaces"
-  | "motion"
-  | "paradigm"
-  | "materials"
-  | "fonts";
+  "theme" | "seeds" | "colors" | "shape" | "surfaces" | "motion" | "paradigm" | "fonts";
 
 const SHAPE_AXES: readonly ParadigmAxis[] = [
   "corner",
@@ -927,10 +949,26 @@ export function paradigmChanged(config: StudioConfig, axis: ParadigmAxis): boole
 }
 
 /** Whether a role's configured material differs from its base theme's material. */
-export function materialChanged(config: StudioConfig, role: GlassRole): boolean {
+export function materialChanged(config: StudioConfig, role: MaterialRole): boolean {
   const override = config.materials?.[role];
   if (override === undefined) return false;
   return override !== baseMaterialOf(config.base, role);
+}
+
+/** The base theme's material intensity for `role` (0.5 when the role leaves it unset). */
+export function baseIntensityOf(base: PaletteId, role: MaterialRole): number {
+  return baseSpecOf(base).surfaces[role].intensity ?? 0.5;
+}
+
+/** A role's material intensity after the configuration's override. */
+export function effectiveIntensityOf(config: StudioConfig, role: MaterialRole): number {
+  return config.intensities?.[role] ?? baseIntensityOf(config.base, role);
+}
+
+/** Whether a role's configured intensity differs from its base theme's intensity. */
+export function intensityChanged(config: StudioConfig, role: MaterialRole): boolean {
+  const intensity = config.intensities?.[role];
+  return intensity !== undefined && intensity !== baseIntensityOf(config.base, role);
 }
 
 /** Whether `section` has an override to reset. */
@@ -944,8 +982,6 @@ export function sectionChanged(config: StudioConfig, section: ConfigSection): bo
       return COLOR_KEYS.some((key) => colorChanged(config, key));
     case "paradigm":
       return PARADIGM_AXIS_NAMES.some((axis) => paradigmChanged(config, axis));
-    case "materials":
-      return MATERIAL_ROLES.some((role) => materialChanged(config, role));
     case "shape":
       return (
         SHAPE_AXES.some((axis) => paradigmChanged(config, axis)) ||
@@ -953,7 +989,9 @@ export function sectionChanged(config: StudioConfig, section: ConfigSection): bo
         controlHeightChanged(config)
       );
     case "surfaces":
-      return MATERIAL_ROLES.some((role) => materialChanged(config, role));
+      return MATERIAL_ROLES.some(
+        (role) => materialChanged(config, role) || intensityChanged(config, role),
+      );
     case "motion":
       return MOTION_AXES.some((axis) => paradigmChanged(config, axis)) || durationChanged(config);
     case "fonts":
@@ -978,11 +1016,9 @@ export function resetSection(config: StudioConfig, section: ConfigSection): Stud
     case "paradigm":
       delete next.paradigm;
       break;
-    case "materials":
-      delete next.materials;
-      break;
     case "surfaces":
       delete next.materials;
+      delete next.intensities;
       break;
     case "shape": {
       if (next.paradigm) {

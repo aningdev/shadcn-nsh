@@ -24,29 +24,29 @@ describe("materialMatrix", () => {
     }
   });
 
-  test("NSH Gallery and shadcn/ui only wear glass on the glass role", () => {
-    expect(cell("glass", "nsh-gallery")).toBe("glass");
-    expect(cell("glass", "shadcn")).toBe(NONE);
+  test("NSH Gallery only wears regular glass on the dock; shadcn/ui has no material", () => {
+    expect(cell("dock", "nsh-gallery")).toBe("glass-regular");
+    expect(cell("dock", "shadcn")).toBe(NONE);
     for (const role of ["card", "chrome", "overlay", "modal", "hint"]) {
       expect(cell(role, "nsh-gallery")).toBe(NONE);
       expect(cell(role, "shadcn")).toBe(NONE);
     }
   });
 
-  test("Apple wears acrylic on its chrome and floating roles and mica on modal", () => {
+  test("Apple wears acrylic at intensity 1 on modal, acrylic on chrome and floating roles, and regular glass on dock", () => {
     expect(cell("chrome", "apple")).toBe("acrylic");
     expect(cell("overlay", "apple")).toBe("acrylic");
-    expect(cell("modal", "apple")).toBe("mica");
+    expect(cell("modal", "apple")).toBe("acrylic @ 1");
     expect(cell("hint", "apple")).toBe("acrylic");
-    expect(cell("glass", "apple")).toBe("glass");
+    expect(cell("dock", "apple")).toBe("glass-regular");
   });
 
-  test("WinUI 3 wears mica chrome, acrylic on every floating role", () => {
-    expect(cell("chrome", "winui")).toBe("mica");
+  test("WinUI 3 wears acrylic at intensity 1 on chrome and modal, and acrylic on every other material role", () => {
+    expect(cell("chrome", "winui")).toBe("acrylic @ 1");
     expect(cell("overlay", "winui")).toBe("acrylic");
-    expect(cell("modal", "winui")).toBe("mica");
+    expect(cell("modal", "winui")).toBe("acrylic @ 1");
     expect(cell("hint", "winui")).toBe("acrylic");
-    expect(cell("glass", "winui")).toBe("acrylic");
+    expect(cell("dock", "winui")).toBe("acrylic");
   });
 
   test("Material has no glass: every surface is opaque", () => {
@@ -55,9 +55,11 @@ describe("materialMatrix", () => {
     }
   });
 
-  test("materialLabel names a material or none", () => {
-    expect(materialLabel("mica")).toBe("mica");
-    expect(materialLabel("frosted")).toBe("frosted");
+  test("materialLabel names a material, appends a non-default intensity, or none", () => {
+    expect(materialLabel("acrylic")).toBe("acrylic");
+    expect(materialLabel("acrylic", 0.5)).toBe("acrylic");
+    expect(materialLabel("acrylic", 1)).toBe("acrylic @ 1");
+    expect(materialLabel("glass-regular", 0.8)).toBe("glass-regular @ 0.8");
     expect(materialLabel(undefined)).toBe(NONE);
     expect(materialLabel(null)).toBe(NONE);
   });
@@ -67,17 +69,11 @@ describe("materialMatrix", () => {
     expect(page).toContain("## 1 表面角色");
     expect(page).toContain("## 2 内置材质");
     expect(page).toContain("## 3 层级 × 平台");
-    expect(Object.keys(materials)).toEqual([
-      "clear",
-      "glass",
-      "mist",
-      "frosted",
-      "acrylic",
-      "smoked",
-      "mica",
-    ]);
+    expect(Object.keys(materials)).toEqual(["glass-regular", "glass-clear", "acrylic"]);
     // The table is padded to its widest cell, so compare with runs of spaces collapsed.
-    expect(page.replaceAll(/ {2,}/g, " ")).toContain("| `frosted` |");
+    expect(page.replaceAll(/ {2,}/g, " ")).toContain("| `glass-regular` |");
+    expect(page.replaceAll(/ {2,}/g, " ")).toContain("| `acrylic` |");
+    expect(page).toContain("acrylic @ 1");
     expect(page.replaceAll(/ {2,}/g, " ")).toContain("| macOS backdrop material |");
     expect(page.replaceAll(/ {2,}/g, " ")).toContain(
       "| `popover` | opaque | native | native | opaque | css | css | menu，behindWindow，state active |",
