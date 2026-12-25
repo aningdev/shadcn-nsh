@@ -99,7 +99,7 @@ export function listPopupStarting(o?: ListboxPopupOptions): ViewStyle | undefine
 }
 
 /** The list's popup while it leaves (its `popupEndingStyle`), with the theme's exit timing; none on a touch screen. */
-export function listPopupEnding(): ViewStyle | undefined {
+function listPopupEnding(): ViewStyle | undefined {
   return pointer ? popInStyles().ending : undefined;
 }
 

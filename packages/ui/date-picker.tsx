@@ -11,15 +11,12 @@ import {
 } from "nsh/base";
 import { t } from "nsh/i18n";
 
+import { control as controlSlot } from "../theme";
 import { CalendarItem } from "./calendar";
 import { calendarLook, TimeSegment, weekStart } from "./lib/calendar-look";
 import { formatDateValue, userHourCycle } from "./lib/date-format";
-import {
-  type FieldSize,
-  type FieldVariant,
-  timeFieldClass,
-  timeFieldStyle,
-} from "./lib/field-look";
+import { fieldDrawn } from "./lib/field-edge";
+import { type FieldSize, type FieldVariant, timeFieldClass } from "./lib/field-look";
 import { joinFieldState, useFieldControl, useFieldDescribedBy } from "./lib/field-state";
 import { Calendar } from "./lib/icons";
 import { clearButtonLook, listPopup, listPopupMaterial, listPopupStarting } from "./lib/list-popup";
@@ -595,7 +592,7 @@ function datePickerLook(o?: DatePickerLookOptions) {
       return timeFieldClass();
     },
     get timeFieldStyle(): ViewStyle {
-      return timeFieldStyle();
+      return timeFieldGround();
     },
     get segmentClass(): string {
       return calendarLook.segmentClass;
@@ -608,4 +605,13 @@ function datePickerLook(o?: DatePickerLookOptions) {
     },
     renderSegment: (segment: { label: string }) => <TimeSegment label={segment.label} />,
   };
+}
+
+/**
+ * The ground of a time field's well, for `nsh/base`'s `timeFieldStyle`: the theme's resolved `field.face`, which a
+ * class cannot name. It is the only style key, so the well's state classes (`timeFieldClass`) keep their hover,
+ * focus edge and ring.
+ */
+function timeFieldGround(): ViewStyle {
+  return { backgroundColor: fieldDrawn(controlSlot("field")).face };
 }

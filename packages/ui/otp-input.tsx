@@ -10,13 +10,7 @@ import {
 
 import { colors, control, font, type Tone, toneColor, toneTint } from "../theme";
 import { fieldCornerClass, fieldDrawn, fieldEdgeClass, wellEdgeClasses } from "./lib/field-edge";
-import {
-  fieldDisabledClass,
-  fieldLook,
-  type FieldSize,
-  type FieldVariant,
-  insetShade,
-} from "./lib/field-look";
+import { fieldDisabledClass, fieldLook, type FieldSize, type FieldVariant } from "./lib/field-look";
 import { controlAccessibilityState, joinFieldState, useFieldControl } from "./lib/field-state";
 import { joinClass, lookClasses, weightClass } from "./lib/look";
 import { createRejectShake } from "./lib/motion";
@@ -279,4 +273,14 @@ function otpCellLook(o?: OtpCellOptions) {
       return {};
     },
   };
+}
+
+/**
+ * The shadow of the surface a resting field lies in (`field.shade`), as a button's and a choice's
+ * shade: the fill is the field's own `field.face`, and its edges stay the field's. Nothing where
+ * the theme states `"none"` or the surface has no shadow.
+ */
+function insetShade(): ViewStyle {
+  const { shadow } = control("field");
+  return shadow === "none" ? {} : { boxShadow: shadow };
 }

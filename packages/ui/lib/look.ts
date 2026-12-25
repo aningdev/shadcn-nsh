@@ -176,11 +176,6 @@ export function tintClass(classes?: string | null): string | undefined {
 /** Keys whose number is a plain number, not a length (`px`). */
 const UNITLESS = new Set<ClassKey>(["opacity", "fontWeight"]);
 
-/** Whether an app's classes give the box a fill of its own at rest. */
-export function hasFillClass(classes?: string | null): boolean {
-  return /(^|\s)bg-/.test(classes ?? "");
-}
-
 /**
  * A font weight as the class that states it: `font-[600]` for a number, `font-bold` for one of
  * React Native's words. The theme states weights on roles, so a look's label takes its weight the

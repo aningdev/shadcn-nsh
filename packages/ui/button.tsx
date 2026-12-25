@@ -29,11 +29,11 @@ import {
   stroke,
 } from "../theme";
 import type { AnyColorKey } from "../theme";
-import { disabledFaceClass } from "./lib/feedback";
+import { disabledFadeClass } from "./lib/feedback";
 import { Icon, IconLabel, type IconSource } from "./lib/icons";
 import { inkClass, joinClass, lookClasses, stateProps, tintClass, weightClass } from "./lib/look";
 import { buttonStateTransition, motionScale, Swap } from "./lib/motion";
-import { outlineHover, outlinePress, outlineStyle } from "./lib/outline-look";
+import { outlineHover, outlineStyle } from "./lib/outline-look";
 import {
   pressStretch,
   PressStretchContent,
@@ -685,12 +685,21 @@ function faceStates({ variant, disabled, box, side, compact, rest, off }: FaceOp
       return feedback.focusRing();
     },
     get disabledClass(): string {
-      return disabledFaceClass(off ? off() : disabledFace(variant()));
+      return disabledLook(off ? off() : disabledFace(variant()));
     },
     get hitSlop(): number | undefined {
       return feedback.touchSlop(side());
     },
   };
+}
+
+/**
+ * The disabled look as classes: the theme's replacing face, or the shared content fade where the
+ * theme dims instead.
+ */
+function disabledLook(face: ViewStyle | null | undefined): string {
+  const faceClass = face ? lookClasses(face, "disabled").class : "";
+  return [faceClass, disabledFadeClass()].filter(Boolean).join(" ");
 }
 
 /** A variant while it is pressed. */
@@ -700,6 +709,17 @@ function pressFace(variant: ButtonVariant, compact = false): ViewStyle | undefin
   const bare = compact ? "ghost" : "surface";
   const intent = filled(variant) ? "primary" : variant === "destructive" ? "destructive" : bare;
   return feedback.press(intent, { compact, ink: buttonInk(variant) }).activeStyle;
+}
+
+/** A press on an outline control: its own pressed fill and shade, or the theme's state layer over the resting ones; the edge stays. */
+function outlinePress(compact = false): ViewStyle {
+  const { edge, press, pressShadow } = control("button").outline;
+  return {
+    ...feedback.press("ghost", { compact }).activeStyle,
+    ...(press === null ? {} : { backgroundColor: press }),
+    ...(pressShadow === null ? {} : { boxShadow: pressShadow }),
+    borderColor: edge,
+  };
 }
 
 /** A press on a secondary control: the pressed surface of a raised one, its own pressed fill, or the theme's state layer over the rest one. */

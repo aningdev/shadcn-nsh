@@ -21,10 +21,11 @@ import {
   type TableRowProps as BaseTableRowProps,
 } from "nsh/base";
 
-import { joinClass, selectionClass } from "./lib/look";
+import { stroke } from "../theme";
+import { joinClass, selectionClass, strokeWidthClass } from "./lib/look";
 import { motionClass } from "./lib/motion";
 import { tabularNumerals } from "./lib/numerals";
-import { dataTableClasses, tableFooterClass, tableFrame, tableRowClass } from "./lib/table-look";
+import { dataTableClasses, tableBand, tableFrame } from "./lib/table-look";
 import { typeClass } from "./lib/typography";
 import { AsText } from "./lib/utils";
 
@@ -110,7 +111,7 @@ export function TableFooter(props: TableFooterProps) {
   return (
     <BaseTableFooter
       {...rest}
-      class={joinClass(tableFooterClass, props.class)}
+      class={joinClass(tableBand, props.class)}
       classList={props.classList}
       style={props.style}
     />
@@ -214,3 +215,6 @@ const textSize = {
 
 /** A head and a cell share it: the look's cell padding, and the same vertical padding so a column's two rows line up. */
 const cellClass = `${dataTableClasses.cell} py-2`;
+
+/** A composition row's rule: the header's line and every body line sit on the row's bottom edge. */
+const tableRowClass = `${strokeWidthClass("bottom", stroke.hairline)} border-line`;

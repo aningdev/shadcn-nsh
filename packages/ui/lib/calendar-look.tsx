@@ -28,43 +28,15 @@ export const calendarCell = (): number => controlHeight.md;
 export const calendarMonthGap = 16;
 
 /**
- * The quiet fill of a range's band (shadcn's `accent`): the text color at 8%, which stands off
- * the popup in both appearances as shadcn's does (the theme's `accent` is all but the popup's own
- * color in dark). A hover or keyboard highlight takes the list's own slots instead. The states
- * are written whole: Tailwind reads a class's name, not a template's.
- */
-export const calendarQuietFill = "bg-foreground/8";
-
-/**
  * The list's hover wash under a variant: `group-hover:` where the pointer is over the group a
  * day's square sits in, `enabled:hover:` where the item itself is hovered and enabled. Read when
  * drawn, so a palette switch repaints every row that wears it.
  */
-const listHoverClass = (variant: LookVariant): string =>
+export const listHoverClass = (variant: LookVariant): string =>
   stateClass(lookClasses({ backgroundColor: control("list").hover }).class, variant);
-
-/** The list's transient highlight fill under a variant, for a day whose group has the keys. */
-export const listHighlightFill = (variant: LookVariant): string =>
-  stateClass(control("list").fillClass, variant);
-
-/** The list highlight's edge under a variant; empty where the theme draws none. */
-export const listHighlightEdge = (variant: LookVariant): string => {
-  const edge = control("list").edgeClass;
-  return edge === null ? "" : stateClass(edge, variant);
-};
-
-/** The quiet fill under the pointer, where the pointer is over a group. */
-export const calendarQuietHover = (): string => listHoverClass("group-hover");
 
 /** A step further than the quiet fill, while pressed. */
 const calendarPressedActive = "enabled:active:bg-foreground/14";
-
-/**
- * The color transition a day's square and its number share: both ease over the same theme timing,
- * so a selection fades the fill and the label's ink together instead of snapping the number white
- * over a mid-transition wash.
- */
-export const calendarDayColorsClass = (): string => motionClass("colors");
 
 /**
  * The day a week starts on, `0` for Sunday: the system's, as a calendar's

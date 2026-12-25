@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 
 import { LOCALE_TARGETS } from "../locales";
 import { unreadExports, valueExports } from "./exports";
+import { loneExports } from "./lib-readers";
 
 /**
  * `packages/ui` is what users install; the website demos, the showcase and the gallery are apps that
@@ -168,6 +169,53 @@ describe("the library's exports", () => {
     expect(
       unreadExports(productComponents, product, docs).map(({ file, name }) => `${file}: ${name}`),
     ).toEqual([]);
+  });
+
+  test("a look lib/ exports is shared: one component's own look lives in that component", () => {
+    const docs = pages(join(root, "apps/website/content/docs"))
+      .map((page) => readFileSync(page, "utf8"))
+      .join("\n");
+    const entry = {
+      file: "packages/ui/index.ts",
+      source: readFileSync(join(ui, "index.ts"), "utf8"),
+    };
+    expect(
+      loneExports([...product, entry], docs).map(
+        ({ file, name, reader }) => `${file}: ${name} → ${reader ?? "nothing reads it"}`,
+      ),
+    ).toEqual([]);
+  });
+
+  test("a look with one reader or none is reported; a shared, documented or behaviour export is not", () => {
+    const look = {
+      file: "packages/ui/lib/chip-look.ts",
+      source: [
+        "export const chipFill = 1;",
+        "export const chipEdge = 2;",
+        "export const chipBase = 3;",
+        "export const chipSize = chipBase;",
+        "export const chipDocs = 4;",
+        "/** Beside chipLeft. */",
+        "export const chipLeft = 5;",
+      ].join("\n"),
+    };
+    const files = [
+      look,
+      { file: "packages/ui/lib/state.ts", source: "export const one = 1;" },
+      {
+        file: "packages/ui/chip.tsx",
+        source:
+          'import { chipBase, chipEdge, chipFill as fill, chipSize } from "./lib/chip-look";\nimport { one } from "./lib/state";',
+      },
+      {
+        file: "packages/ui/tag.tsx",
+        source: 'import { chipEdge, chipSize } from "./lib/chip-look";',
+      },
+    ];
+    expect(loneExports(files, "Use `chipDocs`.")).toEqual([
+      { file: look.file, name: "chipFill", reader: "packages/ui/chip.tsx" },
+      { file: look.file, name: "chipLeft", reader: null },
+    ]);
   });
 
   test("reads a declared value, not a type, a re-export or a props type", () => {

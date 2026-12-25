@@ -23,7 +23,7 @@ import { t } from "nsh/i18n";
 
 import { cornerCurve, resolveSurface, shape, surfaceBorderWidth } from "../theme";
 import { type ButtonProps, type ButtonSize, triggerAction } from "./button";
-import { hasFillClass, joinClass, lookClasses } from "./lib/look";
+import { joinClass, lookClasses } from "./lib/look";
 import { backdrop, dialogText, dialogTitle, sheetGrabber, sheetTopBand } from "./lib/popup";
 import { type ChangeDetails, createOpenState, inputSource, type OpenState } from "./lib/state";
 import {
@@ -569,4 +569,9 @@ function useSheet() {
   const ctx = SheetContext();
   if (!ctx) throw new Error("Sheet parts must be used within <Sheet>");
   return ctx;
+}
+
+/** Whether an app's classes give the box a fill of its own at rest. */
+function hasFillClass(classes?: string | null): boolean {
+  return /(^|\s)bg-/.test(classes ?? "");
 }

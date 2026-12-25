@@ -115,7 +115,7 @@ const UI_ADVICE: Record<ReturnType<typeof uiRuleViolations>[number]["rule"], str
   state:
     "use `feedback.hoverStyle` / `feedback.press` / `feedback.hovered()`, or mark the line `// state: <why>`",
   "state-look":
-    "read `feedback.focus` / `feedback.disabled` through `feedback.focusRing()` and `lib/feedback` (`focusRingClass`, `disabledClass` / `disabledFadeClass` / `disabledFaceClass`; a ring keeps the theme's offset)",
+    "read `feedback.focus` / `feedback.disabled` through `feedback.focusRing()` and `lib/feedback` (`focusRingClass`, `disabledClass` / `disabledFadeClass`; a ring keeps the theme's offset)",
   "aria-state":
     "write a selection state with `selected:` / `group-selected:`, not the raw `aria-selected:` / `group-aria-selected:` attribute",
   "motion-class":

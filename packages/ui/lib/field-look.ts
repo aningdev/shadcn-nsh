@@ -30,9 +30,9 @@ import {
   fieldEdgeThickness,
   fieldEdgeWidths,
   fieldFocusEdge,
-  fieldFocusFace,
   fieldFocusTone,
   fieldHasUniformEdge,
+  type FieldLook,
   fieldRestEdge,
   fieldRing,
   fieldShade,
@@ -224,16 +224,6 @@ function fieldEdge(o: FieldLookOptions | undefined): string {
   return flat
     ? wellEdgeClasses({ rest: "border-line" })
     : wellEdgeClasses({ rest: "border-input", hover: true });
-}
-
-/**
- * The shadow of the surface a resting field lies in (`field.shade`), as a button's and a choice's
- * shade: the fill is the field's own `field.face`, and its edges stay the field's. Nothing where
- * the theme states `"none"` or the surface has no shadow.
- */
-export function insetShade(): ViewStyle {
-  const { shadow } = control("field");
-  return shadow === "none" ? {} : { boxShadow: shadow };
 }
 
 /** A field with the keys: the theme's focus ground (ghost and soft keep their resting fill) and focus edge. */
@@ -454,8 +444,7 @@ export function fieldText(o?: FieldTextOptions): InputStyle {
 /**
  * A time field's well, the same one in `TimeField` and in the date picker's time row: a number input's frame, the
  * field's segments inside. Its corners and edge are the theme's, so read it where it is used: the theme changes at
- * runtime. The ground is `timeFieldStyle`, which a class cannot name (`field.face` depends on the mode and the
- * token expression).
+ * runtime. The ground is the date picker's own style (`timeFieldGround`).
  */
 export function timeFieldClass(size: FieldSize = "md"): string {
   const field = control("field");
@@ -473,11 +462,8 @@ export function timeFieldClass(size: FieldSize = "md"): string {
   ].join(" ");
 }
 
-/**
- * The ground of a time field's well, for `nsh/base`'s `timeFieldStyle`: the theme's resolved `field.face`, which a
- * class cannot name. It is the only style key, so the well's state classes (`timeFieldClass`) keep their hover,
- * focus edge and ring.
- */
-export function timeFieldStyle(): ViewStyle {
-  return { backgroundColor: fieldDrawn(control("field")).face };
+/** The ground a field turns over to while it has the keys, where the theme states one. */
+function fieldFocusFace(field: FieldLook): ViewStyle {
+  const { focusFace } = fieldDrawn(field);
+  return focusFace ? { backgroundColor: focusFace } : {};
 }

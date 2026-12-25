@@ -150,13 +150,11 @@ const {
 } = await import("@shadcn-nsh/theme");
 const shapeModal = () => shape.modal;
 const { wellEdgeClasses, fieldFocusEdge } = await import("../lib/field-edge");
-const { buttonTriggerFace, fieldFrame, fieldLook, fieldSize, timeFieldStyle } =
-  await import("../lib/field-look");
+const { buttonTriggerFace, fieldFrame, fieldLook, fieldSize } = await import("../lib/field-look");
 const { inkClass, lookClasses } = await import("../lib/look");
 const { focusRingClass } = await import("../lib/feedback");
 const { choiceDims, choiceScales } = await import("../lib/choice");
 const { motionClass, pressSink, pressTransition } = await import("../lib/motion");
-const { calendarDayColorsClass } = await import("../lib/calendar-look");
 const { pressStretch, pressStretchOwnsPress } = await import("../lib/press-stretch");
 const { classCornerStyle } = await import("../lib/surface-look");
 const { dividerShown, listRow } = await import("../lib/rows");
@@ -417,11 +415,10 @@ test("a field's disabled and invalid states follow their priority in edge and fo
     });
   }
 });
-test("a field's size and a time well's fill come from the control it dresses", () => {
+test("a field's size comes from the control it dresses", () => {
   expect(fieldSize().height).toBe(28);
   expect(fieldSize().font).toBe(14);
   expect(fieldSize().pad).toBe(10);
-  expect(timeFieldStyle().backgroundColor).toBe(control("field").face);
 });
 
 test("a field's focus is primary-ink in every theme, never the controls' ring", () => {
@@ -884,11 +881,6 @@ test("choice boxes and marks step one even size at a time", () => {
     expect(d.control % 2).toBe(0);
     expect(d.check % 2).toBe(0);
   }
-});
-
-test("a calendar day's square and number share one color transition", () => {
-  expect(calendarDayColorsClass()).toBe(motionClass("colors"));
-  expect(calendarDayColorsClass()).toContain("transition-colors");
 });
 
 test("a tone gives a pressed toggle its semantic ink", () => {
