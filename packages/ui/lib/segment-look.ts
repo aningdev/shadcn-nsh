@@ -15,7 +15,7 @@ import {
 } from "../../theme";
 import { disabledClass, enabledStateClass } from "./feedback";
 import { inkClass, lookClasses, weightClass } from "./look";
-import { controlSize } from "./sizes";
+import { controlSize, sidePadding } from "./sizes";
 import { type Live, pointer, read } from "./utils";
 
 /** A track's height: `controlHeight.sm`, `controlSize.tabs` for `md`, or `controlHeight.lg`. */
@@ -132,7 +132,9 @@ export function segmentTrack(o: SegmentTrackOptions) {
   const plateFace = (): ViewStyle => ({ ...face(), ...control("tabs").indicator.style });
   const padding = () => {
     if (vertical()) return large() ? 12 : 8;
-    if (pill()) return small() ? 10 : large() ? 16 : 12;
+    // The plate is the capsule here, one inset inside the track.
+    if (pill())
+      return sidePadding(small() ? 10 : large() ? 16 : 12, height() - 2 * inset(), height() / 2);
     if (spread()) return large() ? 10 : 8;
     return large() ? 12 : 10;
   };

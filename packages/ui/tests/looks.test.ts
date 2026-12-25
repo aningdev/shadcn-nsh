@@ -138,8 +138,10 @@ await mock.module("nsh/i18n", () => ({
 }));
 
 const {
+  buttonCorner,
   colors,
   control,
+  controlHeight,
   defineTheme,
   feedback,
   resolveSurface,
@@ -158,7 +160,7 @@ const { motionClass, pressSink, pressTransition } = await import("../lib/motion"
 const { pressStretch, pressStretchOwnsPress } = await import("../lib/press-stretch");
 const { classCornerStyle } = await import("../lib/surface-look");
 const { dividerShown, listRow } = await import("../lib/rows");
-const { BAR_TEXT_CAP, CAPSULE_TEXT_CAP, capsuleHeight, textScaleCap } =
+const { BAR_TEXT_CAP, CAPSULE_TEXT_CAP, capsuleHeight, sidePadding, textScaleCap } =
   await import("../lib/sizes");
 const { listPopup, listPopupProps } = await import("../lib/list-popup");
 const { typeClass } = await import("../lib/typography");
@@ -823,6 +825,31 @@ test("text scale caps at the bar's and the capsule's own limits", () => {
   expect(capsuleHeight(20)).toBe(20);
   expect(CAPSULE_TEXT_CAP).toBeLessThan(BAR_TEXT_CAP);
   expect(BAR_TEXT_CAP).toBe(1.35);
+});
+
+test("a capsule's side padding follows its height, a square corner's stays its own", () => {
+  // HeroUI's 32 / 36 / 40 and Material 3's 40 / 56 buttons.
+  expect([32, 36, 40, 56].map((height) => sidePadding(8, height, 999))).toEqual([12, 16, 16, 24]);
+  // Half the height is a whole round end too; one point less is not.
+  expect(sidePadding(8, 32, 16)).toBe(12);
+  expect(sidePadding(8, 32, 15)).toBe(8);
+  // A control that already has more keeps it.
+  expect(sidePadding(20, 40, 999)).toBe(20);
+});
+
+test("every theme's capsule button clears its round ends", () => {
+  for (const theme of ALL_THEMES) {
+    withTheme(theme, () => {
+      for (const size of ["sm", "md", "lg"] as const) {
+        const height = controlHeight[size];
+        // A corner off the theme's radius scale is a token's name, never a whole round end.
+        if (!(buttonCorner(size) * 2 >= height)) continue;
+        const least = 4 * Math.round(height / 10);
+        const pad = (buttonLook("default", { size }).style as ViewStyle).paddingHorizontal;
+        expect(pad, `${theme.id} ${size}`).toBeGreaterThanOrEqual(least);
+      }
+    });
+  }
 });
 
 test("a theme with stretch owns the press, and one without gives it back", () => {

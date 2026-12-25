@@ -37,6 +37,7 @@ import {
   pressStretchOwnsPress,
   withoutPressTransform,
 } from "./lib/press-stretch";
+import { sidePadding } from "./lib/sizes";
 import { baseChange, type ChangeDetails, createControllable } from "./lib/state";
 import { toolbarTrack } from "./lib/surface-look";
 import { type Live, pointer, read } from "./lib/utils";
@@ -386,7 +387,7 @@ const TOGGLE_CONTENT: ViewStyle = {
  * A toggle's sides, icon and label sizes and paddings, by size: compact with a pointer, roomier on
  * a touch screen. The side is the theme's `size.height`, the icon its `icon.size` and the label a
  * type role, all read where they are used so they follow `selectTheme`; the padding is the
- * toggle's own (no scale has a step for it).
+ * toggle's own (no scale has a step for it), and a capsule's grows with its height (`sidePadding`).
  *
  * density: the padding is the toggle's own 8 / 10 / 12 with a pointer and 10 / 12 / 14 on touch;
  * no `metrics.control.padding` step has a second tier (`8/8`, and 6/8 in WinUI) and no
@@ -539,7 +540,9 @@ function toggleLook(o?: ToggleLookOptions) {
       return {
         minWidth: dims.side,
         minHeight: dims.side,
-        paddingHorizontal: o?.text ? dims.pad : 0,
+        paddingHorizontal: o?.text
+          ? sidePadding(dims.pad, dims.side, buttonCorner(read(o?.size) ?? "md"))
+          : 0,
         ...TOGGLE_CONTENT,
         ...buttonStateTransition(),
         // The outline's shade, the one part of the ground no class draws.

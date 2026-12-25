@@ -168,6 +168,10 @@ const rows = resource(() => fetchRows());
 
 `Loading` 保持挂载，后续刷新不闪回骨架；只有首次加载的边界需要 `Loading` 时直接包住内容与资源。
 
+## 圆头的左右边距
+
+要做到什么见 [`baseline.md`](baseline.md#圆头控件)。圆角可能拉满的单行控件，`paddingHorizontal` 取 `sidePadding(pad, height, corner)`（`lib/sizes.ts`）：`pad` 是控件自己的边距，`height` 是静止高度，`corner` 是解析后的圆角（如 `buttonCorner(size)`）。不在组件里自己判断 `CAPSULE_RADIUS` 再写一套数。
+
 ## 文字大小与截断
 
 要做到什么见 [`baseline.md`](baseline.md#文字)；这里是写法。`fontScale()`（`nsh`）是用户的文字倍率，默认 1，iOS 的 AX5 约 3.12。字号与行高都跟着它放大，引擎自动行盒约 1.26 × 字号。四条：

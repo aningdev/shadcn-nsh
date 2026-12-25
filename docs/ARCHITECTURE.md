@@ -55,7 +55,7 @@ _Avoid_: 把组件做成 npm 包、为旧 registry id 留别名
   |                | `state`         | 受控状态、部件插槽、条目登记、复制确认                                                                                           |
   |                | `measure`       | `createMeasure`（盒子的宽、高、页面位置）                                                                                        |
   | 基础外观       | `typography`    | 字号角色的类（`typeClass`）、等宽数字（`tabularNumerals`）、按键字样（`kbdKeyText`）                                             |
-  |                | `sizes`         | 密度、控件尺寸、药丸圆角、窄窗断点、`grooveRadius`、`textScaleCap`、`capsuleHeight`、两个上限                                    |
+  |                | `sizes`         | 密度、控件尺寸、药丸圆角、窄窗断点、`grooveRadius`、`textScaleCap`、`capsuleHeight`、`sidePadding`、两个上限                     |
   |                | `feedback`      | 悬停、按下、焦点环、禁用                                                                                                         |
   |                | `outline-look`  | `outline` 变体唯一画法（`Button` / `Toggle` / `Pagination` / `Bubble`）                                                          |
   |                | `surface-look`  | 断面、着色器渲染器、模糊带、工具条轨道；`SurfaceFrame` 是库内共用表面渲染器                                                      |

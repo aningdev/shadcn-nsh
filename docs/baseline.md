@@ -108,6 +108,16 @@
 
 验收：[motion.test.tsx](../apps/gallery/tests/motion.test.tsx)、[motion-overlay.test.tsx](../apps/gallery/tests/motion-overlay.test.tsx)、[input-motion.test.tsx](../apps/gallery/tests/input-motion.test.tsx)、[ui-rules.test.ts](../scripts/lint/ui-rules.test.ts)（动效写法）。
 
+## 圆头控件
+
+- **圆头留够边距。** 圆角达到半高的单行控件（按钮、文字开关、分段、徽标、chip），左右边距至少是高度的 0.4 倍，取整到 4 点：32 高 12，36 与 40 高 16，56 高 24。圆头向内收，直角控件的边距放在这里会显得文字贴边。控件自己的边距更大时用自己的。
+- **方形的项不加。** 图标按钮、日历的日期、页码以正方形为底，圆角拉满就是圆，不加左右边距。
+- 规则看解析后的圆角，不看主题：主题把圆角改成 `full`，边距随之变宽；直角与小圆角的主题不变。
+
+写法见[圆头的左右边距](component-authoring.md#圆头的左右边距)。
+
+验收：[looks.test.ts](../packages/ui/tests/looks.test.ts)（逐主题核对胶囊按钮的边距）。
+
 ## 文字
 
 - **容器随字长。** 字号与行高跟用户的文字倍率放大；能长的容器不封顶，只有长不了的固定盒（条、胶囊、`kbd`）封顶，且盒高与文字封在同一倍率。

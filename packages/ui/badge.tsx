@@ -15,7 +15,7 @@ import {
 } from "../theme";
 import { joinClass, lookClasses } from "./lib/look";
 import { cssMotion } from "./lib/motion";
-import { CAPSULE_TEXT_CAP, capsuleHeight } from "./lib/sizes";
+import { CAPSULE_TEXT_CAP, capsuleHeight, sidePadding } from "./lib/sizes";
 import { tabularNumerals } from "./lib/typography";
 import { type Live, read } from "./lib/utils";
 
@@ -63,7 +63,7 @@ export function Badge(props: BadgeProps) {
   // The fill, edge and corner; the word's ink rides the same host, so an app's `text-*` wins.
   const look = () =>
     lookClasses({
-      paddingHorizontal: size().pad,
+      paddingHorizontal: sidePadding(size().pad, size().height, control("badge").corner),
       height: capsuleHeight(size().height, CAPSULE_TEXT_CAP),
       ...rounded(control("badge").corner),
       justifyContent: "center",
