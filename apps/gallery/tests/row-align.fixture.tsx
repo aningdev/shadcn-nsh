@@ -1,8 +1,14 @@
 // Controls that size to their content, each beside a taller box in a centred row, and a popover
 // and a table drawn with no styles of the app's own.
-import { mount, View } from "nsh";
+import { mount, Text, View } from "nsh";
 
 import { Button } from "../../../packages/ui";
+import {
+  Accordion,
+  AccordionItem,
+  AccordionPanel,
+  AccordionTrigger,
+} from "../../../packages/ui/accordion";
 import { ButtonGroup, buttonGroupItem } from "../../../packages/ui/button-group";
 import {
   PopoverDescription,
@@ -46,6 +52,16 @@ function App() {
           <Button variant="outline">Alone</Button>
         </ButtonGroup>
       </View>
+      <Accordion style={{ width: 200 }}>
+        <AccordionItem value="refunds">
+          <AccordionTrigger testID="trigger">
+            When do refunds appear on the statement?
+          </AccordionTrigger>
+          <AccordionPanel>
+            <Text class="text-foreground">In five days.</Text>
+          </AccordionPanel>
+        </AccordionItem>
+      </Accordion>
       <PopoverPanel style={{ width: 240 }}>
         <PopoverHeader>
           <PopoverTitle>Order shipped</PopoverTitle>

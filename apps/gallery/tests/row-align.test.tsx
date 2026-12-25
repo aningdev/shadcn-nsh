@@ -1,5 +1,5 @@
 // What a part owns so the app writes no style for it: a control that sizes to its content is lined up
-// by its row, a popover's title and description carry their ink, and a table's rules never double
+// by its row, an accordion's title makes room for its chevron, a popover's title and description carry their ink, and a table's rules never double
 // its frame.
 import { expect, open, test } from "nsh/test";
 
@@ -17,6 +17,14 @@ for (const id of ["group", "segmented", "rating"])
 test("a button group in a column is as wide as its buttons", async () => {
   const page = await app();
   expect(page.layout("id:column-group")!.width).toBeLessThan(page.layout("id:column")!.width / 2);
+});
+
+test("a long accordion title wraps before the chevron", async () => {
+  const page = await app();
+  const trigger = page.layout("id:trigger")!;
+  const title = page.layout("text:When do refunds appear on the statement?")!;
+  expect(title.x + title.width).toBeLessThan(trigger.x + trigger.width - 16);
+  expect(title.y + title.height).toBeLessThanOrEqual(trigger.y + trigger.height);
 });
 
 test("a popover's title and description draw in the popup's inks, in the dark too", async () => {
