@@ -165,7 +165,7 @@ export function DashboardHeader(props: {
             </View>
           </PopoverContent>
         </Popover>
-        <ButtonGroup style={{ alignSelf: "center" }}>
+        <ButtonGroup>
           <Button
             {...buttonGroupItem("first", "horizontal")}
             variant="outline"
