@@ -172,6 +172,7 @@ export const solidGlass = defineTheme({
       face: { light: "oklch(0.97 0.003 265)", dark: { color: "foreground", alpha: 0.06 } },
       shade: { face: "raised" },
       hover: { edge: "none" },
+      focus: { color: "ring" },
     },
     choice: {
       corner: { pointer: 4, touch: 6 },

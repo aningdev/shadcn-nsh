@@ -145,7 +145,7 @@
 | `feedback.passive.restOpacity` | 非交互指示器（如滚动条滑块）静止透明度 | 0.5 | 0.5 | 0.5 | 0.38 | 0.5 |
 | `feedback.passive.pressedOpacity` | 非交互指示器按下透明度 | 0.7 | 0.7 | 0.7 | 1 | 1 |
 | `feedback.passive.valueOpacity` | 只读数值文字的透明度 | 0.6 | 0.6 | 0.6 | 0.6 | 0.6 |
-| `feedback.focus.haloOpacity` | halo 焦点环的透明度（0..1） | — | — | 0.5 | — | — |
+| `feedback.focus.haloOpacity` | halo 焦点环的透明度（0..1） | — | 0.5 | 0.5 | — | — |
 | `feedback.hover.surface.elevation` | 悬停表面的平台阴影高度（dp） | — | — | — | 1 | — |
 | `feedback.press.surface.elevation` | 按下表面的平台阴影高度（dp） | — | — | — | 1 | — |
 | `feedback.hover.surface.borderBottom` | 悬停表面的下边 | — | — | — | — | `oklch(0 0 0 / 0.161)` |
@@ -314,7 +314,8 @@
 | `controls.field.edge.bottom` | 输入框底边颜色 | `input` | `input` | `border` / `input` | `input` | `input` |
 | `controls.field.focus.line` | 输入框获焦时是否加粗底线 | false | false | false | false | true |
 | `controls.field.focus.width` | 输入框获焦线宽 | 3 | 3 | 3 | 2 | 2 |
-| `controls.field.focus.shape` | 输入框获焦的画法：edge 为边加两道描边，ring 为主题焦点环；颜色恒为 primary-line | `edge` | `ring` | `ring` | `edge` | `edge` |
+| `controls.field.focus.color` | 输入框获焦的颜色：primary-line 与 caret 同色，ring 与控件焦点环同色；报错时恒为 destructive | `primary-line` | `ring` | `primary-line` | `primary-line` | `primary-line` |
+| `controls.field.focus.shape` | 输入框获焦的画法：edge 为边加两道描边，ring 为主题焦点环，halo 为边加 width 宽的半透明光晕 | `edge` | `ring` | `ring` | `edge` | `edge` |
 | `controls.field.focus.face` | 输入框获焦时底色；none 沿用静止底色 | `none` | `none` | `none` | `none` | `oklch(1 0 0)` / `oklch(0.285 0 0)` |
 | `controls.choice.size` | 选择控件命中或视觉方框外尺寸 | 16 / 22 | 16 / 22 | 16 / 22 | 20 / 24 | 20 / 24 |
 | `controls.choice.box` | 选择控件框体尺寸 | 16 / 20 | 16 / 20 | 16 / 20 | 18 / 22 | 20 / 24 |
