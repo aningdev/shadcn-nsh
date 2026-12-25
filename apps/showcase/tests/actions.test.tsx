@@ -61,6 +61,21 @@ test("Button: a press reports itself, the split button merges, and a disabled bu
   expect(texts).toContain("lg");
 });
 
+test("Button: every button joined into a group still takes its own press", async () => {
+  const app = await open("../App.tsx", { ...wide, height: 3200 });
+  await app.press("label:Button");
+  await app.waitFor("text:Buttons that do one job, joined into one control");
+  for (const [target, name] of [
+    ["text:Forward", "Forward"],
+    ["text:Paste", "Paste"],
+    ["label:Align center", "Align center"],
+    ["text:Move to folder", "Move"],
+  ]) {
+    await app.press(target);
+    await app.waitFor(`text:pressed ${name}`);
+  }
+});
+
 test("Button: the Variants card shows every variant, secondary on Gallery's raised face, outline edged on a face of its own", async () => {
   const app = await open("../App.tsx", { ...wide, height: 3200 });
   await app.setColorScheme("light");
