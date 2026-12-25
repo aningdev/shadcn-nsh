@@ -303,7 +303,7 @@ export const base = defineTheme({
       // The gallery's tinted chip: the accent at a wash and an edge over it.
       tinted: {
         face: { color: "primary", alpha: 0.12 },
-        edge: { color: "primary-ink", alpha: 0.45 },
+        edge: { color: "primary-line", alpha: 0.45 },
       },
       // The gallery's raised finish: a light fill in an edge, lit at the top, with a line of shadow.
       secondary: { face: { face: "raised" }, hover: "none", press: "none" },

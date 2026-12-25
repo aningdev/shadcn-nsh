@@ -24,6 +24,7 @@ colors:
     warning: "#808000"
     destructive: "#800000"
     primary-ink: "#000080"
+    primary-line: "#000080"
     card-foreground: "#222222"
     popover-foreground: "#222222"
     secondary-foreground: "#222222"
@@ -53,6 +54,7 @@ colors:
     warning: "#e6b85c"
     destructive: "#ff8a80"
     primary-ink: "#9ab6ff"
+    primary-line: "#9ab6ff"
     card-foreground: "#f0f0f0"
     popover-foreground: "#f0f0f0"
     secondary-foreground: "#f0f0f0"
@@ -223,6 +225,7 @@ Windows 98's grey control panel: square corners, raised and sunken multi-line be
 - **`warning`**: light `#808000`, dark `#e6b85c`
 - **`destructive`**: light `#800000`, dark `#ff8a80`
 - **`primary-ink`**: light `#000080`, dark `#9ab6ff`
+- **`primary-line`**: light `#000080`, dark `#9ab6ff`
 - **`card-foreground`**: light `#222222`, dark `#f0f0f0`
 - **`popover-foreground`**: light `#222222`, dark `#f0f0f0`
 - **`secondary-foreground`**: light `#222222`, dark `#f0f0f0`

@@ -652,7 +652,7 @@ function MenuRow(props: MenuRowProps) {
       indicatorClass={props.checked != null ? menuIndicator : undefined}
       indicator={
         props.checked != null && props.mark ? (
-          <MenuMark kind={props.mark} size={menuItemSize.icon} tint={colors.primaryInk} />
+          <MenuMark kind={props.mark} size={menuItemSize.icon} tint={colors.primaryLine} />
         ) : undefined
       }
       class={joinClass(look.class, props.class)}

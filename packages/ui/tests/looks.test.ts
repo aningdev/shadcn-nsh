@@ -423,11 +423,11 @@ test("a field's size comes from the control it dresses", () => {
   expect(fieldSize().pad).toBe(10);
 });
 
-test("a field's focus is primary-ink in every theme, never the controls' ring", () => {
+test("a field's focus is primary-line in every theme, never the controls' ring", () => {
   for (const theme of [null, apple, material, shadcn, winui] as const) {
     withTheme(theme, () => {
       const edge = wellEdgeClasses({ rest: "border-input" });
-      expect(edge).toContain("primary-ink");
+      expect(edge).toContain("primary-line");
       expect(edge).not.toMatch(/(?:focus|focus-within):(?:border|outline)-ring\b/);
       expect(wellEdgeClasses({ rest: "border-input", invalid: true })).toContain("destructive");
     });
@@ -444,7 +444,7 @@ test("a divided field names its side and bottom colors; a single line names its 
   });
   withTheme(material, () => {
     const dividedFace = wellEdgeClasses({ rest: "border-input" });
-    expect(dividedFace).toContain("focus-within:border-primary-ink");
+    expect(dividedFace).toContain("focus-within:border-primary-line");
     expect(dividedFace).not.toContain("focus-within:border-b-primary");
   });
 });
@@ -607,7 +607,7 @@ test("a WinUI field is a side color all round with its own bottom, and a 2-point
     expect(idle).toContain("border-[line]");
     expect(idle).toContain("border-b-[input]");
     // With the keys, a 2-point accent on that side alone, and the rest of the edge as it was.
-    expect(focused).toContain("focus-within:border-b-[primary-ink]");
+    expect(focused).toContain("focus-within:border-b-[primary-line]");
     expect(focused).toContain("focus-within:border-b-[2px]");
     expect(focused).toContain("border-[line]");
     // A picker trigger wears the standard button's face: a flat fill with an edge, no bevel inside.

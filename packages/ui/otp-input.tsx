@@ -184,8 +184,8 @@ interface OtpCellOptions {
 }
 
 const FILLED_FOCUS_CLASS = {
-  line: "data-filled:focus:border-b-primary-ink",
-  edge: "data-filled:focus:border-primary-ink",
+  line: "data-filled:focus:border-b-primary-line",
+  edge: "data-filled:focus:border-primary-line",
 } as const;
 
 /**

@@ -1,7 +1,7 @@
 import { colors } from "@shadcn-nsh/theme";
 import { View } from "nsh";
 
-/** The small primary-ink dot a changed setting or tab shows. */
+/** The small accent dot a changed setting or tab shows. */
 export function ChangedDot(props: { testID?: string }) {
   return (
     <View
@@ -10,7 +10,7 @@ export function ChangedDot(props: { testID?: string }) {
         width: 6,
         height: 6,
         borderRadius: 3,
-        backgroundColor: colors.primaryInk,
+        backgroundColor: colors.primaryLine,
         flexShrink: 0,
       }}
     />

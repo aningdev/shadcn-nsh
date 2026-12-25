@@ -9,7 +9,7 @@
 
 ## 1 颜色角色（`theme.json`）
 
-`theme.json` 的 `cssVars`：28 个亮暗角色（19 个调色板键、4 个配对前景、5 个图表系列）与 1 个外观无关角色（`scrim`）。`primary` 是主操作的填充；`primary-ink` 是强调色的墨色（链接、指示条、选中标记），未设时等于 `primary`。
+`theme.json` 的 `cssVars`：29 个亮暗角色（19 个调色板键、编译派生的 `primary-line`、4 个配对前景、5 个图表系列）与 1 个外观无关角色（`scrim`）。`primary` 是主操作的填充；`primary-ink` 是强调色的墨色（链接、强调文字），未设时等于 `primary`；`primary-line` 是强调色的线与标记（字段获焦边、caret、指示条、勾），由编译器派生：`primary` 对页面、卡片与浮层都达到 `3:1` 时就是它，否则取 `primary-ink`。
 
 | 角色 | 说明 | NSH Gallery | shadcn/ui | Apple | Material | WinUI |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -31,7 +31,8 @@
 | `success` | 成功与增长（上涨）的语义色 | `oklch(0.56078 0.1232 159.355)` / `oklch(0.77932 0.14805 162.141)` | `oklch(0.508 0.118 165.612)` / `oklch(0.765 0.177 163.223)` | `oklch(0.55845 0.14614 147.502)` / `oklch(0.75555 0.20825 146.984)` | `oklch(0.46701 0.12465 148.199)` / `oklch(0.79187 0.1427 151.592)` | `oklch(0.50725 0.16489 142.658)` / `oklch(0.75934 0.17155 141.348)` |
 | `warning` | 警告状态的语义色 | `oklch(0.5909 0.13245 65.117)` / `oklch(0.82449 0.14865 73.346)` | `oklch(0.555 0.163 48.998)` / `oklch(0.828 0.189 84.429)` | `oklch(0.54737 0.14708 48.886)` / `oklch(0.78237 0.17106 67.223)` | `oklch(0.4917 0.11532 59.988)` / `oklch(0.83272 0.14292 74.076)` | `oklch(0.53885 0.12069 65.216)` / `oklch(0.90397 0.18827 100.526)` |
 | `destructive` | 危险操作与错误的语义色 | `oklch(0.58301 0.18974 19.874)` / `oklch(0.70034 0.19197 18.007)` | `oklch(0.577 0.245 27.325)` / `oklch(0.704 0.191 22.216)` | `oklch(0.65421 0.23214 28.659)` / `oklch(0.6633 0.22361 28.292)` | `oklch(0.50128 0.17832 28.705)` / `oklch(0.83449 0.06771 22.012)` | `oklch(0.53615 0.19119 30.071)` / `oklch(0.79111 0.12251 13.299)` |
-| `primary-ink` | 强调色的墨色：链接、指示条、选中标记、图标与边线（缺省 `primary`） | `oklch(0.536 0.15368 133.676)` / `var(--primary)` | `var(--primary)` | `var(--primary)` | `var(--primary)` | `oklch(0.38687 0.14996 259)` / `oklch(0.8943 0.08425 214.859)` |
+| `primary-ink` | 强调色的墨色：链接、强调文字与随文字的图标（缺省 `primary`） | `oklch(0.536 0.15368 133.676)` / `var(--primary)` | `var(--primary)` | `var(--primary)` | `var(--primary)` | `oklch(0.38687 0.14996 259)` / `oklch(0.8943 0.08425 214.859)` |
+| `primary-line` | 强调色的线与标记：字段获焦边、caret、指示条、勾（派生：`primary` 达到 3:1 时取它，否则 `primary-ink`） | `var(--primary-ink)` / `var(--primary)` | `var(--primary)` | `var(--primary)` | `var(--primary)` | `var(--primary)` |
 | `card-foreground` | 卡片与面板底上的字与图标（缺省同 `foreground`） | `var(--foreground)` | `var(--foreground)` | `var(--foreground)` | `var(--foreground)` | `var(--foreground)` |
 | `popover-foreground` | 浮层与菜单底上的字与图标（缺省同 `foreground`） | `var(--foreground)` | `var(--foreground)` | `var(--foreground)` | `var(--foreground)` | `var(--foreground)` |
 | `secondary-foreground` | 次操作填充上的字与图标（缺省同 `foreground`） | `var(--foreground)` | `var(--foreground)` | `var(--foreground)` | `var(--foreground)` | `var(--foreground)` |
@@ -286,7 +287,7 @@
 | `controls.button.pressed.face` | 选中按钮的底面 | `oklch(0.89487 0.00554 274.959)` / `oklch(0.42689 0.01421 264.414)` | `accent` | `primary` | `secondary` | `primary` |
 | `controls.button.pressed.ink` | 选中按钮的前景色 | `foreground` | `foreground` | `primary-foreground` | `foreground` | `primary-foreground` |
 | `controls.button.tinted.face` | 着色开关选中时的底色 | `primary/12` | `primary/12` | `primary/12` | `primary/12` | `primary/12` |
-| `controls.button.tinted.edge` | 着色开关选中时的描边 | `primary-ink/45` | `primary-ink/45` | `primary-ink/45` | `primary-ink/45` | `primary-ink/45` |
+| `controls.button.tinted.edge` | 着色开关选中时的描边 | `primary-line/45` | `primary-line/45` | `primary-line/45` | `primary-line/45` | `primary-line/45` |
 | `controls.button.secondary.face` | 次要按钮的底面；颜色是平的填充，{ face: raised } 是带边与投影的凸起面 | `{"face":"raised"}` | `secondary` | `secondary` | `secondary` | `{"face":"raised"}` |
 | `controls.button.secondary.hover` | 次要按钮悬停时的底面；none 走 feedback 的状态层（凸起面走 feedback.hover.surface） | `none` | `oklch(0.943 0 0)` / `oklch(0.31 0 0)` | `oklch(0.915 0.002 286.3)` / `oklch(0.375 0.007 286)` | `none` | `none` |
 | `controls.button.secondary.press` | 次要按钮按下时的底面；none 走 feedback 的状态层（凸起面走 feedback.press.surface） | `none` | `border` / `oklch(0.34846 0 0)` | `oklch(0.87 0.002 286.3)` / `oklch(0.43 0.007 286)` | `none` | `none` |
@@ -313,7 +314,7 @@
 | `controls.field.edge.bottom` | 输入框底边颜色 | `input` | `input` | `border` / `input` | `input` | `input` |
 | `controls.field.focus.line` | 输入框获焦时是否加粗底线 | false | false | false | false | true |
 | `controls.field.focus.width` | 输入框获焦线宽 | 3 | 3 | 3 | 2 | 2 |
-| `controls.field.focus.shape` | 输入框获焦的画法：edge 为边加两道描边，ring 为主题焦点环；颜色恒为 primary-ink | `edge` | `ring` | `ring` | `edge` | `edge` |
+| `controls.field.focus.shape` | 输入框获焦的画法：edge 为边加两道描边，ring 为主题焦点环；颜色恒为 primary-line | `edge` | `ring` | `ring` | `edge` | `edge` |
 | `controls.field.focus.face` | 输入框获焦时底色；none 沿用静止底色 | `none` | `none` | `none` | `none` | `oklch(1 0 0)` / `oklch(0.285 0 0)` |
 | `controls.choice.size` | 选择控件命中或视觉方框外尺寸 | 16 / 22 | 16 / 22 | 16 / 22 | 20 / 24 | 20 / 24 |
 | `controls.choice.box` | 选择控件框体尺寸 | 16 / 20 | 16 / 20 | 16 / 20 | 18 / 22 | 20 / 24 |
@@ -361,7 +362,7 @@
 | `controls.slider.thumb.dragging` | 滑杆手柄按下尺寸 | 16 / 32 | 16 / 32 | `[27,21]` / `[49,32]` | 16 / 32 | `same` |
 | `controls.slider.thumb.face` | 滑杆手柄底色 | `oklch(1 0 0)` / `oklch(0.92199 0.00419 271.367)` | `background` / `foreground` | `primary-foreground` | `primary` | `oklch(1 0 0)` / `oklch(0.39042 0 0)` |
 | `controls.slider.thumb.gradient` | 滑杆手柄渐变 | `linear-gradient(180deg, oklch(1 0 0) 0%, {secondary} 100%)` / `linear-gradient(180deg, {foreground} 0%, oklch(0.88185 0.00589 264.53) 100%)` | — | — | — | — |
-| `controls.slider.thumb.edge` | 滑杆手柄边色 | `input` / `oklch(0.8324 0.00597 264.528)` | `primary-ink` | `border` | `transparent` | `oklch(0 0 0 / 0.059)` / `oklch(1 0 0 / 0.071)` |
+| `controls.slider.thumb.edge` | 滑杆手柄边色 | `input` / `oklch(0.8324 0.00597 264.528)` | `primary-line` | `border` | `transparent` | `oklch(0 0 0 / 0.059)` / `oklch(1 0 0 / 0.071)` |
 | `controls.slider.thumb.shadow` | 滑杆手柄投影 | `sm` | `sm` | `sm` | — | — |
 | `controls.progress.height` | 进度条高度 | 6 | 6 | 8 | 4 | 3 |
 | `controls.progress.thinHeight` | 卡片内容里的细进度条高度（toast） | 4 | 4 | 4 | 4 | 4 |

@@ -144,7 +144,7 @@ function Corners() {
         borderRadius: 20,
         borderCurve: "continuous",
         borderWidth: 2.5,
-        borderColor: colors.primaryInk,
+        borderColor: colors.primaryLine,
         borderTopLeftRadius: 4,
       }),
     },
@@ -182,7 +182,7 @@ function Corners() {
               borderTopLeftRadius: 28,
               borderTopRightRadius: 28,
               borderWidth: 1.5,
-              borderColor: colors.primaryInk,
+              borderColor: colors.primaryLine,
             }}
           >
             <Label color={colors.primaryInk}>28 pt</Label>

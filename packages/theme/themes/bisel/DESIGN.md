@@ -24,6 +24,7 @@ colors:
     warning: "#8a5a01"
     destructive: "#b3261e"
     primary-ink: "#005b8c"
+    primary-line: "#1b70a2"
     card-foreground: "#1b1a18"
     popover-foreground: "#1b1a18"
     secondary-foreground: "#1b1a18"
@@ -53,6 +54,7 @@ colors:
     warning: "#e0a83a"
     destructive: "#f07a72"
     primary-ink: "#86c2ee"
+    primary-line: "#2173a6"
     card-foreground: "#ecebe8"
     popover-foreground: "#ecebe8"
     secondary-foreground: "#ecebe8"
@@ -223,6 +225,7 @@ Bisel: warm paper, machined bevels on raised controls and capsule buttons, flat 
 - **`warning`**: light `#8a5a01`, dark `#e0a83a`
 - **`destructive`**: light `#b3261e`, dark `#f07a72`
 - **`primary-ink`**: light `#005b8c`, dark `#86c2ee`
+- **`primary-line`**: light `#1b70a2`, dark `#2173a6`
 - **`card-foreground`**: light `#1b1a18`, dark `#ecebe8`
 - **`popover-foreground`**: light `#1b1a18`, dark `#ecebe8`
 - **`secondary-foreground`**: light `#1b1a18`, dark `#ecebe8`

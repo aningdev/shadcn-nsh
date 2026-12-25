@@ -24,6 +24,7 @@ colors:
     warning: "#bb4d00"
     destructive: "#e7000b"
     primary-ink: "#171717"
+    primary-line: "#171717"
     card-foreground: "#0a0a0a"
     popover-foreground: "#0a0a0a"
     secondary-foreground: "#0a0a0a"
@@ -53,6 +54,7 @@ colors:
     warning: "#ffb900"
     destructive: "#ff6467"
     primary-ink: "#e5e5e5"
+    primary-line: "#e5e5e5"
     card-foreground: "#fafafa"
     popover-foreground: "#fafafa"
     secondary-foreground: "#fafafa"
@@ -223,6 +225,7 @@ shadcn/ui's neutral palette paired with flat surfaces (`press.scale: 1`) and Tai
 - **`warning`**: light `#bb4d00`, dark `#ffb900`
 - **`destructive`**: light `#e7000b`, dark `#ff6467`
 - **`primary-ink`**: light `#171717`, dark `#e5e5e5`
+- **`primary-line`**: light `#171717`, dark `#e5e5e5`
 - **`card-foreground`**: light `#0a0a0a`, dark `#fafafa`
 - **`popover-foreground`**: light `#0a0a0a`, dark `#fafafa`
 - **`secondary-foreground`**: light `#0a0a0a`, dark `#fafafa`

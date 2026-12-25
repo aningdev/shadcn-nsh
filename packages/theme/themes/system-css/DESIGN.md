@@ -24,6 +24,7 @@ colors:
     warning: "#000000"
     destructive: "#000000"
     primary-ink: "#000000"
+    primary-line: "#000000"
     card-foreground: "#000000"
     popover-foreground: "#000000"
     secondary-foreground: "#000000"
@@ -53,6 +54,7 @@ colors:
     warning: "#ffffff"
     destructive: "#ffffff"
     primary-ink: "#ffffff"
+    primary-line: "#ffffff"
     card-foreground: "#ffffff"
     popover-foreground: "#ffffff"
     secondary-foreground: "#ffffff"
@@ -223,6 +225,7 @@ system.css's monochrome desktop: white ground and ink black, 1.5-point solid edg
 - **`warning`**: light `#000000`, dark `#ffffff`
 - **`destructive`**: light `#000000`, dark `#ffffff`
 - **`primary-ink`**: light `#000000`, dark `#ffffff`
+- **`primary-line`**: light `#000000`, dark `#ffffff`
 - **`card-foreground`**: light `#000000`, dark `#ffffff`
 - **`popover-foreground`**: light `#000000`, dark `#ffffff`
 - **`secondary-foreground`**: light `#000000`, dark `#ffffff`

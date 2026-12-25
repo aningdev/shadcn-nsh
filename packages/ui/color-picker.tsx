@@ -372,7 +372,7 @@ export function ColorFields(props: ColorFieldsProps) {
               role="menuitemradio"
               onSelect={() => picker.changeFormat(f.value)}
               indicatorClass={menuIndicator}
-              indicator={<MenuMark kind="dot" size={menuItemSize.icon} tint={colors.primaryInk} />}
+              indicator={<MenuMark kind="dot" size={menuItemSize.icon} tint={colors.primaryLine} />}
               {...menuItemLook()}
             >
               <Text style={{ ...menuItemLabel(), flexGrow: 0, width: 52 }}>{t(f.label)}</Text>
@@ -484,7 +484,7 @@ export function ColorCopy(props: ColorCopyProps) {
         value={copied() ? "copied" : "copy"}
         items={{
           copy: <Icon icon={Copy} size={16} tint={colors.mutedForeground} />,
-          copied: <Icon icon={Check} size={16} tint={colors.primaryInk} />,
+          copied: <Icon icon={Check} size={16} tint={colors.primaryLine} />,
         }}
       />
     </IconButton>

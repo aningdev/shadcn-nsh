@@ -425,7 +425,7 @@ export function ListboxItemIndicator(props: ListboxItemIndicatorProps) {
       classList={props.classList}
       style={[indicatorStyle(), props.style ?? null]}
     >
-      <Icon icon={Check} size={14} tint={colors.primaryInk} />
+      <Icon icon={Check} size={14} tint={colors.primaryLine} />
     </View>
   );
 }

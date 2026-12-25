@@ -24,6 +24,7 @@ colors:
     warning: "#888888"
     destructive: "#444444"
     primary-ink: "#000000"
+    primary-line: "#000000"
     card-foreground: "#000000"
     popover-foreground: "#000000"
     secondary-foreground: "#000000"
@@ -53,6 +54,7 @@ colors:
     warning: "#999999"
     destructive: "#cccccc"
     primary-ink: "#ffffff"
+    primary-line: "#ffffff"
     card-foreground: "#ffffff"
     popover-foreground: "#ffffff"
     secondary-foreground: "#ffffff"
@@ -223,6 +225,7 @@ WebTUI's terminal look: monospace type, square corners, flat grey surfaces and p
 - **`warning`**: light `#888888`, dark `#999999`
 - **`destructive`**: light `#444444`, dark `#cccccc`
 - **`primary-ink`**: light `#000000`, dark `#ffffff`
+- **`primary-line`**: light `#000000`, dark `#ffffff`
 - **`card-foreground`**: light `#000000`, dark `#ffffff`
 - **`popover-foreground`**: light `#000000`, dark `#ffffff`
 - **`secondary-foreground`**: light `#000000`, dark `#ffffff`

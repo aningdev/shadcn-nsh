@@ -330,7 +330,7 @@ export function OptionRow(props: {
           <Icon
             icon={Check}
             size={14}
-            tint={colors.primaryInk}
+            tint={colors.primaryLine}
             class={currentRowInk("tintColor")}
           />
         </View>

@@ -24,6 +24,7 @@ colors:
     warning: "#9d5d00"
     destructive: "#c42b1c"
     primary-ink: "#003e92"
+    primary-line: "#005fb8"
     card-foreground: "#1a1a1a"
     popover-foreground: "#1a1a1a"
     secondary-foreground: "#1a1a1a"
@@ -53,6 +54,7 @@ colors:
     warning: "#fce100"
     destructive: "#ff99a4"
     primary-ink: "#99ebff"
+    primary-line: "#60cdff"
     card-foreground: "#ffffff"
     popover-foreground: "#ffffff"
     secondary-foreground: "#ffffff"
@@ -223,6 +225,7 @@ Windows 11 WinUI 3: crisp 4px control corners, bevel elevation strokes, glass on
 - **`warning`**: light `#9d5d00`, dark `#fce100`
 - **`destructive`**: light `#c42b1c`, dark `#ff99a4`
 - **`primary-ink`**: light `#003e92`, dark `#99ebff`
+- **`primary-line`**: light `#005fb8`, dark `#60cdff`
 - **`card-foreground`**: light `#1a1a1a`, dark `#ffffff`
 - **`popover-foreground`**: light `#1a1a1a`, dark `#ffffff`
 - **`secondary-foreground`**: light `#1a1a1a`, dark `#ffffff`

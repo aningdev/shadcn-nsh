@@ -136,7 +136,7 @@ const refreshIndicatorLook: RefreshIndicatorLook = {
   }),
   ring: () => ({ position: "absolute" }),
   glyph: () => iconSize.lg,
-  tint: () => colors.primaryInk,
+  tint: () => colors.primaryLine,
 };
 
 /** A refresh indicator's parts as the styles they wear. */
