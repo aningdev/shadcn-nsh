@@ -120,8 +120,8 @@ export const LAYERS: Readonly<Record<Layer, LayerSpec>> = {
   },
   dock: {
     order: 3,
-    role: "glass",
-    touchRole: "glass",
+    role: "dock",
+    touchRole: "dock",
     host: { desktop: "view", touch: "view" },
     windowLevel: false,
     scrim: false,
@@ -259,7 +259,7 @@ export function layerMaterialMode(
 ): MaterialMode {
   const layerSpec = LAYERS[layer];
   const headerPart = layer === "chrome" && part === "header";
-  const glassAllowed = !headerPart && (layerSpec.role === "chrome" || layerSpec.role === "glass");
+  const glassAllowed = !headerPart && (layerSpec.role === "chrome" || layerSpec.role === "dock");
   return materialLadder(
     platformOs,
     version,
@@ -326,10 +326,9 @@ export function macosMaterial(
   layer: Layer,
   host: MaterialHost,
   touch = false,
-  material?: Material | null,
   part?: LayerPart,
 ): MacOsBackdrop | null {
-  const name = material?.macos ?? macosMaterialName(layer, touch, part);
+  const name = macosMaterialName(layer, touch, part);
   if (name === undefined) return null;
   const header = layer === "chrome" && part === "header";
   const behindWindow = !header && (host === "popup" || layer === "chrome");

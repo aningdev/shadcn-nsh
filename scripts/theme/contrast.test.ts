@@ -5,7 +5,7 @@ import { describe, expect, test } from "bun:test";
 
 import { materials } from "../../packages/theme/materials";
 import { defineTheme, type ThemePatch } from "../../packages/theme/schema";
-import { ALL_THEMES, apple, nshGallery, shadcn } from "../../packages/theme/themes";
+import { ALL_THEMES, apple, nshGallery, shadcn, winui } from "../../packages/theme/themes";
 import {
   checkContrast,
   cssReadability,
@@ -15,7 +15,6 @@ import {
   readResults,
   themeFills,
   themePairs,
-  tintReadability,
 } from "./contrast";
 
 function patchTheme(overrides: Omit<ThemePatch, "id" | "label" | "extends">) {
@@ -301,46 +300,71 @@ describe("themeFills", () => {
   });
 });
 
-describe("tintReadability", () => {
-  test("tinted materials clear AA over the glass role background in every shipped theme", () => {
+describe("cssReadability", () => {
+  test("every CSS material fill reads over black and white in every shipped theme", () => {
     for (const entry of ALL_THEMES) {
       for (const mode of ["light", "dark"] as const) {
-        const rows = tintReadability(entry, mode);
+        const rows = cssReadability(entry, mode);
         expect(rows.length).toBeGreaterThan(0);
         for (const row of rows) {
-          expect(row.readable, `${entry.id} ${mode} ${row.material}`).toBe(true);
-          expect(row.ratio).toBeGreaterThanOrEqual(4.5);
+          expect(
+            row.readable,
+            `${entry.id} ${mode} ${row.material}@${row.intensity} ${row.layer}${row.linux ? " linux" : ""}`,
+          ).toBe(true);
+          expect(row.foreground).toBeGreaterThanOrEqual(4.5);
         }
       }
     }
   });
 
-  test("all built-in tinted glass-class materials are covered in each mode", () => {
+  test("checks all three built-in materials at 0.5 on every layer", () => {
     for (const entry of ALL_THEMES) {
       for (const mode of ["light", "dark"] as const) {
-        const names = tintReadability(entry, mode).map((row) => row.material);
-        expect(names).toEqual(expect.arrayContaining(["mist", "frosted"]));
+        const rows = cssReadability(entry, mode).filter((row) => !row.linux);
+        for (const name of Object.keys(materials)) {
+          expect(rows.some((row) => row.material === name && row.intensity === 0.5)).toBe(true);
+        }
       }
     }
   });
 
-  test("a tint that swallows the ink is flagged unreadable", () => {
+  test("checks a layer at its own declared material and intensity", () => {
+    for (const mode of ["light", "dark"] as const) {
+      const rows = cssReadability(apple, mode);
+      const modal = rows.find(
+        (row) =>
+          !row.linux && row.layer === "modal" && row.material === "acrylic" && row.intensity === 1,
+      );
+      expect(modal).toBeDefined();
+      expect(modal?.opacity).toBeCloseTo(mode === "light" ? 0.88 : 0.96, 3);
+
+      const chrome = cssReadability(winui, mode).find(
+        (row) =>
+          !row.linux && row.layer === "chrome" && row.material === "acrylic" && row.intensity === 1,
+      );
+      expect(chrome?.opacity).toBeCloseTo(mode === "light" ? 0.88 : 0.912, 3);
+    }
+  });
+
+  test("an unreadable CSS fill is flagged", () => {
     const unreadable = defineTheme({
       extends: nshGallery.spec,
-      id: "test-unreadable-tint",
-      label: "Test Unreadable Tint",
-      materials: {
-        frosted: {
-          tint: {
-            light: { color: "foreground", alpha: 1 },
-            dark: { color: "foreground", alpha: 1 },
-          },
+      id: "test-unreadable-material",
+      label: "Test Unreadable Material",
+      surfaces: {
+        chrome: {
+          background: "#ffffff",
+          foreground: "#ffffff",
+          material: "glass-clear",
+          intensity: 1,
         },
       },
     });
-    const row = tintReadability(unreadable, "light").find((m) => m.material === "frosted")!;
+    const row = cssReadability(unreadable, "light").find(
+      (m) => !m.linux && m.layer === "chrome" && m.material === "glass-clear" && m.intensity === 1,
+    )!;
     expect(row.readable).toBe(false);
-    expect(row.ratio).toBeLessThan(4.5);
+    expect(row.foreground).toBeLessThan(4.5);
   });
 });
 
@@ -372,31 +396,15 @@ describe("shipped themes", () => {
     ).toBeUndefined();
   });
 
-  test("CSS material fills clear AA over black and white for every theme, mode and material", () => {
-    for (const entry of ALL_THEMES) {
-      for (const mode of ["light", "dark"] as const) {
-        const rows = cssReadability(entry, mode);
-        expect(rows).toHaveLength(Object.keys(materials).length * 6 * 2);
-        for (const row of rows) {
-          expect(
-            row.readable,
-            `${entry.id} ${mode} ${row.material} ${row.layer}${row.linux ? " linux" : ""}`,
-          ).toBe(true);
-          expect(row.foreground).toBeGreaterThanOrEqual(4.5);
-        }
-      }
-    }
-  });
-
-  test("checkContrast filters results, fills and glass to the requested themes", () => {
+  test("checkContrast filters results, fills and CSS material fills to the requested themes", () => {
     const { log, failures } = checkContrast(["apple"]);
     expect(failures).toEqual([]);
     const text = log.join("\n");
     expect(text).toContain("theme:contrast: apple:");
     expect(text).not.toMatch(/theme:contrast: (nsh-gallery|shadcn|material|winui)\b/);
-    const tints = tintReadability(apple, "light").length + tintReadability(apple, "dark").length;
-    expect(
-      log.filter((line) => line.startsWith("theme:contrast: apple ") && line.includes("tint.")),
-    ).toHaveLength(tints);
+    const cssFills = ["light", "dark"].flatMap((mode) =>
+      cssReadability(apple, mode as "light" | "dark"),
+    );
+    expect(text).toContain(`theme:contrast: every CSS material fill reads (${cssFills.length})`);
   });
 });

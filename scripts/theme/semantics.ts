@@ -159,6 +159,7 @@ const isSurfaceSpec = (value: unknown): value is SurfaceSpec =>
     "borderBottom" in value ||
     "shadow" in value ||
     "material" in value ||
+    "intensity" in value ||
     "elevation" in value ||
     ("light" in value && isObject(value.light)) ||
     ("dark" in value && isObject(value.dark)));
@@ -303,7 +304,7 @@ export const SECTIONS: Section[] = [
   {
     id: "surfaces",
     field: "字段",
-    note: "7 个纯结构表面角色（`card`、`chrome`、`inset`、`overlay`、`modal`、`hint`、`glass`），亮暗差异折在一格。主色面与凸起控件面归在 `controls.face`。",
+    note: "7 个纯结构表面角色（`card`、`chrome`、`inset`、`overlay`、`modal`、`hint`、`dock`），亮暗差异折在一格。主色面与凸起控件面归在 `controls.face`。",
     rows: surfaceCells,
   },
   {
@@ -641,7 +642,7 @@ const NOUNS: Record<string, string> = {
   overlay: "菜单与浮层面",
   modal: "对话框与抽屉面",
   hint: "提示面",
-  glass: "玻璃面",
+  dock: "底栏面",
   primary: "主色填充面（含进度与选中填充）",
 };
 
@@ -657,6 +658,7 @@ const FIELD_NOUNS: Record<string, Record<string, string>> = {
     borderBottom: "下边",
     shadow: "投影",
     material: "材质",
+    intensity: "材质强度",
     sheen: "内高光",
     elevation: "平台阴影高度（dp）",
   },

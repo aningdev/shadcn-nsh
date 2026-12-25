@@ -10,7 +10,7 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import { type MaterialName, materials } from "../../packages/theme/materials";
+import { type Material, type MaterialName, materials } from "../../packages/theme/materials";
 import {
   type Layer,
   LAYERS,
@@ -34,8 +34,10 @@ const INTRO = `# 每套主题的材质
 - **材质表**：\`packages/theme/materials.ts\` 的 \`materials\` 是唯一来源；主题与角色只写材质名，主题可在 \`materials\` 里按名字覆盖少量字段。
 - **两值折叠**：\`a / b\` 表示浅色与深色取值不同；一致时仅写一项。
 - **—**：表面不透明，或该材质没有这项参数。
-- **系统材质**：材质只描述 NSH 提供的系统材质；原生与系统玻璃路径不铺填充（显式 \`tint\` 按它自己的 alpha 铺底）。系统材质画不了时沿阶梯降级：\`window\` → \`glass\` → \`native\` → \`css\` → \`opaque\`，\`css\` 画不了才用对应 surface 的不透明 Solid 填充（结果与 role 写 \`material: null\` 相同）。
-- **可读性**：玻璃类材质的有 tint 版本叠在 glass role 的 background 上，角色墨色与 \`muted-foreground\` 都必须 ≥ 4.5；\`css\` 材质把 tint（若有）叠在该层 background 上再乘 opacity，叠在纯黑与纯白上，正文墨色 ≥ 4.5（\`muted-foreground\` 只记录最低值），玻璃类再叠加高光渐变/顶部内高光后算最亮处。阅读层（modal、popover、toast、tooltip）的 opacity 下限为浅 0.85 / 深 0.96；Linux 没有模糊，所有层的下限为浅 0.92 / 深 0.96。
+- **系统材质**：材质只描述 NSH 提供的三种系统材质（\`glass-regular\`、\`glass-clear\`、\`acrylic\`）；系统玻璃不铺填充也不着色。系统材质画不了时沿阶梯降级：\`window\` → \`glass\` → \`native\` → \`css\` → \`opaque\`，\`css\` 画不了才用对应 surface 的不透明 Solid 填充（结果与 role 写 \`material: null\` 相同）。
+- **强度**：每个表面可声明自己的 \`intensity\`（0..1，缺省 0.5），全局 \`setMaterialIntensity(value)\` 缺省 0.5，选主题不重置它。最终强度 \`g <= 0.5 ? own * 2g : own + (1 - own) * (2g - 1)\`（\`own = 请求里的 intensity ?? 表面的 intensity ?? 0.5\`）。强度改各材质自己的参数，不会让一种材质变成另一种；\`saturate\` 不随强度变化。表面格子里的 \`name @ intensity\` 只在强度不是 0.5 时写出。
+- **iOS 档位**：\`ios\` 按最终强度在 \`["ultraThin","thin","regular","thick"]\` 上移动：< 0.2 降两档，< 0.4 降一档，≤ 0.75 不动，> 0.75 升一档，两端夹住；阅读层（modal、popover、toast、tooltip）不低于 \`regular\`。
+- **可读性**：\`css\` 材质把 surface 的 background 乘上材质有效 opacity（含强度、阅读层与 Linux 下限），叠在纯黑与纯白上，正文墨色 ≥ 4.5（\`muted-foreground\` 只记录最低值），玻璃类再叠加高光渐变/顶部内高光后算最亮处。阅读层（modal、popover、toast、tooltip）的 opacity 下限为浅 0.85 / 深 0.96；Linux 没有模糊，所有层的下限为浅 0.92 / 深 0.96。
 `;
 
 /** Columns of a cell: CJK and fullwidth characters take two, everything else one. */
@@ -90,22 +92,22 @@ const PLATFORMS = [
   { id: "web", label: "Web", version: "1" },
 ] as const;
 
-const LAYER_SPEC = materials.glass;
+const LAYER_SPEC: Material = {
+  ...materials["glass-regular"],
+  name: "glass-regular",
+  intensity: 0.5,
+};
 
 /** What each built-in material is for. */
 const PURPOSE: Record<MaterialName, string> = {
-  clear: "最薄最透的玻璃，用于高亮与装饰层",
-  glass: "默认系统玻璃，用于浮在内容上的控件与工具条",
-  mist: "带薄雾的玻璃，用于贴边的条带",
-  frosted: "强遮挡磨砂玻璃，用于内容密集的低透光浮层",
-  acrylic: "亚克力，用于菜单、提示与侧栏",
-  smoked: "带烟熏色调的浮层，与底下的内容拉开明暗",
-  mica: "云母强遮挡材质，用于 modal 等大面板",
+  "glass-regular": "默认系统玻璃，用于窗口边框、浮层与底栏",
+  "glass-clear": "更薄更透的系统玻璃，用于图标与大字的底栏，忙乱画面上的小字可能读不清",
+  acrylic: "亚克力，用于菜单、提示、侧栏与对话框；强度 1 用于大面板",
 };
 
 /** The macOS backdrop a layer draws natively (desktop host), with its blending and active state. */
 function backdropCell(layer: Layer): string {
-  const backdrop = macosMaterial(layer, LAYERS[layer].host.desktop, false, materials.glass);
+  const backdrop = macosMaterial(layer, LAYERS[layer].host.desktop, false);
   if (backdrop === null) return layer === "sticky" ? "无" : "无材质";
   const state = "state" in backdrop ? "，state active" : "";
   return `${backdrop.material}，${backdrop.blending}${state}`;
@@ -113,34 +115,6 @@ function backdropCell(layer: Layer): string {
 
 const fold = (light: unknown, dark: unknown): string =>
   String(light) === String(dark) ? String(light) : `${String(light)} / ${String(dark)}`;
-
-const scalar = (value: unknown): string =>
-  typeof value === "string" || typeof value === "number" ? String(value) : JSON.stringify(value);
-
-function tintText(expr: unknown): string {
-  if (typeof expr === "string") return expr;
-  if (typeof expr !== "object" || expr === null) return "—";
-  if ("fill" in expr) return `本层底色 @ ${scalar((expr as { fill: unknown }).fill)}`;
-  if ("color" in expr) {
-    const e = expr as { color: unknown; alpha?: unknown };
-    return e.alpha === undefined ? scalar(e.color) : `${scalar(e.color)} @ ${scalar(e.alpha)}`;
-  }
-  if ("tint" in expr) {
-    const e = expr as { tint: unknown; alpha?: unknown };
-    return e.alpha === undefined ? scalar(e.tint) : `${scalar(e.tint)} @ ${scalar(e.alpha)}`;
-  }
-  return JSON.stringify(expr);
-}
-
-function tintCell(material: { readonly tint?: unknown }): string {
-  const tint = material.tint;
-  if (tint === undefined) return "—";
-  if (typeof tint === "object" && tint !== null && "light" in tint && "dark" in tint) {
-    const mode = tint as { light: unknown; dark: unknown };
-    return fold(tintText(mode.light), tintText(mode.dark));
-  }
-  return tintText(tint);
-}
 
 export function renderPage(matrix: MaterialMatrix = materialMatrix()): string {
   const names = Object.keys(materials) as MaterialName[];
@@ -150,13 +124,11 @@ export function renderPage(matrix: MaterialMatrix = materialMatrix()): string {
       name,
       cells: [
         PURPOSE[name],
-        material.glass ?? "—",
+        "glass" in material ? material.glass : "—",
         material.ios,
-        material.macos ?? "按层级",
         String(material.blur),
         String(material.saturate),
         fold(material.opacity.light, material.opacity.dark),
-        tintCell(material),
       ],
     };
   });
@@ -172,16 +144,14 @@ export function renderPage(matrix: MaterialMatrix = materialMatrix()): string {
       { label: "用途" },
       { label: "glass" },
       { label: "ios" },
-      { label: "macOS" },
       { label: "blur" },
       { label: "saturate" },
       { label: "opacity" },
-      { label: "tint" },
     ]),
     "",
     "## 3 层级 × 平台",
     "",
-    "`materialMode(platformOs, version, place, nested = false, spec = null, options?)` 逐级往下决定材质怎么画：`window` 窗口材质（仅 macOS/Windows 同时声明窗口材质时），`glass` 系统玻璃，`native` 原生材质，`css` CSS 填充（`backdropFilter` 模糊与饱和、主题填充、玻璃高光；Linux 不写 `backdropFilter`），`opaque` 只画不透明底色；全都画不了就用对应 surface 的 Solid 填充。`place` 是 8 个堆叠层级 `Layer`；层级的 host、`windowLevel` 与是否允许系统玻璃都由 `LAYERS[place]` 推出（系统玻璃只给 `chrome` 与 `dock` 层的普通部件，平台支持 iOS/macOS 26+、Android 13+）。嵌套在另一层材质里、终端、material 为 null、Android 的 popup 与 API ≤ 30、iOS 的 popup 宿主是 `opaque`。Web 的 view/popup、Linux 的 view/popup、Windows 的 view、Android API 31+ 的 view 走 `css`。各档 CSS 填充的 opacity 下限：阅读层（modal、popover、toast、tooltip）浅色 0.85、深色 0.96；Linux 所有层浅色 0.92、深色 0.96。",
+    "`materialMode(platformOs, version, place, nested = false, spec = null, options?)` 接收按主题覆盖与最终强度解析好的 `Material`（参数已含强度曲线），逐级往下决定材质怎么画：`window` 窗口材质（仅 macOS/Windows 同时声明窗口材质时），`glass` 系统玻璃，`native` 原生材质，`css` CSS 填充（`backdropFilter` 模糊与饱和、主题填充、玻璃高光；Linux 不写 `backdropFilter`），`opaque` 只画不透明底色；全都画不了就用对应 surface 的 Solid 填充。`place` 是 8 个堆叠层级 `Layer`；层级的 host、`windowLevel` 与是否允许系统玻璃都由 `LAYERS[place]` 推出（系统玻璃只给 `chrome` 与 `dock` 层的普通部件，平台支持 iOS/macOS 26+、Android 13+）。嵌套在另一层材质里、终端、material 为 null、Android 的 popup 与 API ≤ 30、iOS 的 popup 宿主是 `opaque`。Web 的 view/popup、Linux 的 view/popup、Windows 的 view、Android API 31+ 的 view 走 `css`。各档 CSS 填充的 opacity 下限：阅读层（modal、popover、toast、tooltip）浅色 0.85、深色 0.96；Linux 所有层浅色 0.92、深色 0.96。",
     "",
     table(
       "层级",

@@ -1,6 +1,6 @@
 import { expect, mock, test } from "bun:test";
 // The look recipes the components read, asserted where they live: switch geometry, a row's hover
-// wash, a field's outline and focus line, the theme's glass and springs, the scrollbar, a focus
+// wash, a field's outline and focus line, the theme's material and springs, the scrollbar, a focus
 // ring and the text-scale caps. The gallery proves what a user sees; these prove the recipe.
 
 import type { ViewStyle } from "nsh";
@@ -497,7 +497,7 @@ test("WinUI carries native backdrops on macOS, and on the web every surface draw
       expect(layer.platformProps.macos).toBeDefined();
       expect("windows" in layer.platformProps).toBe(false);
     }
-    // The sheen tops the chrome and the glass layer; flyouts, dialogs and tooltips have one stroke.
+    // The sheen tops the chrome and the dock layer; flyouts, dialogs and tooltips have one stroke.
     for (const layerName of ["chrome", "dock"] as const) {
       expect(
         JSON.stringify(resolveSurface({ layer: layerName }).style.boxShadow ?? null),
@@ -508,7 +508,7 @@ test("WinUI carries native backdrops on macOS, and on the web every surface draw
         JSON.stringify(resolveSurface({ layer: layerName }).style.boxShadow ?? null),
       ).not.toContain("inset 0 1px 0");
     }
-    // The WinUI glass role draws no system glass: it names the acrylic material and wears the
+    // The WinUI dock role draws no system glass: it names the acrylic material and wears the
     // native backdrop on macOS, and the CSS material on the web.
     expect(resolveSurface({ layer: "dock" }).style.glassEffect).toBeUndefined();
     expect(resolveSurface({ layer: "dock" }).materialStyle.backgroundColor).toBeUndefined();
@@ -723,7 +723,7 @@ test("a material popup keeps its style separate from its platform props", () => 
   });
 
   // On iOS Apple's overlay, hint and modal are native backdrops: the host carries the material and
-  // keeps the glass's tinted fill as its base.
+  // keeps the material's tinted fill as its base.
   const desktop = { ...nsh.platform };
   Object.assign(nsh.platform, {
     desktop: false,

@@ -58,7 +58,7 @@ const CHOICES = [
 
 const SURFACES = [
   { name: "chrome", layer: "chrome" },
-  { name: "glass", layer: "dock" },
+  { name: "dock", layer: "dock" },
   { name: "overlay", layer: "toast" },
   { name: "card", role: "card" },
   { name: "raised", face: "raised" },
@@ -120,7 +120,6 @@ export function SpecimenDemo() {
   const publish = signal(false);
   const volume = signal(40);
   const column = signal("type");
-  const glassDialog = signal(false);
 
   return (
     <DemoPage title="Theme Specimen">
@@ -208,7 +207,7 @@ export function SpecimenDemo() {
                     { flex: 1, minHeight: 100, padding: 14, borderRadius: shape.control },
                   ]}
                 >
-                  <SurfaceLabel name="glass" item={{ layer: "dock" }} />
+                  <SurfaceLabel name="dock" item={{ layer: "dock" }} />
                 </View>
                 <View
                   {...resolveSurface({ layer: "popover", host: "view" }).platformProps}
@@ -238,12 +237,6 @@ export function SpecimenDemo() {
                     <Text style={{ color: colors.foreground }}>Spring popover</Text>
                   </PopoverContent>
                 </Popover>
-                <Button
-                  accessibilityLabel="Open glass dialog"
-                  onPress={() => glassDialog.set(true)}
-                >
-                  Dialog
-                </Button>
               </DemoRow>
             </View>
             <ProgressiveBlur edge="top" />

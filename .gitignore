@@ -205,3 +205,6 @@ apps/showcase/tests/locales/ui.yml
 apps/studio/locales/ui.yml
 apps/studio/tests/locales/ui.yml
 apps/website/demos/locales/ui.yml
+
+# macOS
+.DS_Store

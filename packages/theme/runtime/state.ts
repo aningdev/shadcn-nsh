@@ -16,7 +16,7 @@ import {
 } from "nsh";
 
 import { withAccent, withSystemAccent } from "../accent";
-import { themeMaterialIntensity } from "../materials";
+import { clampIntensity, DEFAULT_MATERIAL_INTENSITY } from "../materials";
 import { presetTheme } from "../preset";
 import type {
   AccentChoice,
@@ -54,21 +54,20 @@ export const activeTheme = (): AppTheme =>
 /** Active `ThemeSpec` (reactive). */
 export const activeSpec = (): ThemeSpec => activeTheme().spec;
 
-const chosenIntensity = signal<number | null>(null);
+const chosenIntensity = signal<number>(DEFAULT_MATERIAL_INTENSITY);
 
 /**
- * Set how thick the glass-class materials are, 0 (clear) to 1 (thick), over whichever theme is
- * active; `null` gives it back to the theme (`ThemeSpec.materialIntensity`). Popups, dialogs and
- * tooltips keep the opacity their text needs at any value; bars and docks do not, so their text over
- * a busy picture is the app's to check below the theme's own value.
+ * Set the app-wide material intensity, 0 (clear) to 1 (thick); `0.5` is the material table's own
+ * values. It scales every surface's own `intensity`; popups, dialogs and tooltips keep the opacity
+ * their text needs at any value, while chrome and dock rely on the app to check contrast.
  */
-export function setMaterialIntensity(value: number | null): void {
-  chosenIntensity.set(value === null ? null : Math.min(1, Math.max(0, value)));
+export function setMaterialIntensity(value: number): void {
+  chosenIntensity.set(clampIntensity(value));
 }
 
-/** The intensity glass is drawn at now: the app's choice, else the active theme's. */
+/** The app-wide material intensity now. */
 export function materialIntensity(): number {
-  return chosenIntensity() ?? themeMaterialIntensity(activeTheme());
+  return chosenIntensity();
 }
 
 const declaredBackdrop = signal<WindowBackdrop>("none");

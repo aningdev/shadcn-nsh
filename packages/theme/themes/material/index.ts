@@ -170,7 +170,7 @@ export const material = defineTheme({
         border: "transparent",
       },
     },
-    glass: {
+    dock: {
       material: null,
       shadow: "lg",
       elevation: 3,

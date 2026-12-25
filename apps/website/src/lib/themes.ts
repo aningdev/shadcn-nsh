@@ -154,9 +154,9 @@ const SURFACE_DUTIES: Record<SurfaceRole, { draws: string; reads: string }> = {
     draws: "A small note's ground: the strip that has to stand apart from the page.",
     reads: "`Tooltip`, a caption over media",
   },
-  glass: {
-    draws: "A translucent pane over content: blurred, tinted, lit along its top edge.",
-    reads: "A title bar, a floating toolbar",
+  dock: {
+    draws: "A control's ground over a photo or other media: the one that may be system glass.",
+    reads: "`Carousel` arrows, `ImageViewer` toolbar",
   },
 };
 

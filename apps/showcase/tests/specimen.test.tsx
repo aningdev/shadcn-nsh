@@ -1,5 +1,5 @@
 // Theme Specimen: the page opens, and each theme button rewrites the contract readout.
-import { open, test } from "nsh/test";
+import { expect, open, test } from "nsh/test";
 
 /** A desktop window: the navigation column and the chosen demo beside it. */
 const wide = { platform: "macos", width: 1024, height: 700, clock: {} } as const;
@@ -26,7 +26,8 @@ test("Theme Specimen switches Apple, Material, WinUI 3, Editorial Paper, and bac
   await app.waitFor("text:Theme: WinUI 3");
   await app.waitFor("text:Switch: fade");
   await app.waitFor("text:Spring: 500/46/1");
-  await app.waitFor("text:material: mica");
+  await app.waitFor("text:material: acrylic");
+  expect(app.texts().includes("material: mica")).toBe(false);
 
   await app.press("label:Theme Editorial Paper");
   await app.waitFor("text:Theme: Editorial Paper");
@@ -46,11 +47,11 @@ test("Theme Specimen labels each surface's material and what it draws", async ()
   await app.setColorScheme("light");
   await app.press("label:Theme Specimen");
   await app.waitFor("text:Theme: NSH Gallery");
-  await app.waitFor("text:layer dock · role glass");
-  await app.waitFor("text:material: glass");
+  await app.waitFor("text:layer dock · role dock");
+  await app.waitFor("text:material: glass-regular");
   await app.waitFor("text:draws: system glass regular");
 
   await app.press("label:Theme WinUI 3");
   await app.waitFor("text:material: acrylic");
-  await app.waitFor("text:material: mica");
+  expect(app.texts().includes("material: mica")).toBe(false);
 });

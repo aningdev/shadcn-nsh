@@ -6,15 +6,15 @@ Windows 的平台主题（`id: "winui"`，标签 WinUI 3）。`nativeTheme()` �
 
 **色彩。** 亮色 `background` `#F3F3F3`（`oklch(0.96415 0 0)`）。`primary` 与 `info` 同为 `#005FB8`（`oklch(0.49147 0.15959 254.594)`）。暗色 `primary` / `info` 为 `#60CDFF`（`oklch(0.80403 0.12199 230.822)`）。`tints.info` 是浅蓝实色：亮 `#E5F1FB`（`oklch(0.9521 0.01859 242.967)`）、暗 `#1E3246`（`oklch(0.30996 0.04454 249.438)`）。`scrim` 为 `oklch(0 0 0 / 0.302)`。`chart` 固定取 `primary` / `info` / `success` / `warning` / `destructive`。
 
-**Surface、Mica、Acrylic 与阴影。** 五个角色带共享材质：`chrome` 与 `modal` 用 `mica`，`overlay` 与 `hint` 用 `acrylic`，`glass` 用 `acrylic`（iOS 由 thin 变为 regular）；`card`、`raised`、`inset`、`primary` 是不透明实色。这些角色不请求系统玻璃。浮层与材质角色保留 WinUI 自己的顶部高光 sheen（亮 `oklch(1 0 0 / 0.6)`、暗 `/ 0.09`），由运行时按材质走阶梯：原生平台 backdrop、Windows popup 的 Acrylic（与 CSS 共用底色合成和阅读层下限）、CSS 降级（tint、opacity 与 `backdropFilter`），最后是 Solid 不透明底。不透明窗口元素不能使用系统 Acrylic；窗口外壳的 Mica 仍是应用壳的 `window.backdrop`，与表面角色分开。窗口 Mica 上的内容栏由 `window.content` 画出 WinUI 的 NavigationView 内容网格：`face` 是 `LayerFillColorDefault`（亮 `oklch(1 0 0 / 0.502)` / `#FFFFFF80`，暗 `oklch(0.348 0 0 / 0.298)` / `#3A3A3A4C`），`corner` 为 overlay 圆角 8，`edge` 是只画上、左两边的 `CardStrokeColorDefault`（亮 `oklch(0 0 0 / 0.059)` / `#0000000F`，暗 `oklch(1 0 0 / 0.051)` / `#FFFFFF0D`）；侧栏收起、内容占满整窗时只保留 `face`。
+**Surface、Mica、Acrylic 与阴影。** 五个角色带共享材质：都用 `acrylic`，`chrome` 与 `modal` 强度 1；`card`、`raised`、`inset`、`primary` 是不透明实色。这些角色不请求系统玻璃。浮层与材质角色保留 WinUI 自己的顶部高光 sheen（亮 `oklch(1 0 0 / 0.6)`、暗 `/ 0.09`），由运行时按材质走阶梯：原生平台 backdrop、Windows popup 的 Acrylic（与 CSS 共用底色合成和阅读层下限）、CSS 降级（opacity 与 `backdropFilter`），最后是 Solid 不透明底。不透明窗口元素不能使用系统 Acrylic；窗口外壳的 Mica 仍是应用壳的 `window.backdrop`，与表面角色分开。窗口 Mica 上的内容栏由 `window.content` 画出 WinUI 的 NavigationView 内容网格：`face` 是 `LayerFillColorDefault`（亮 `oklch(1 0 0 / 0.502)` / `#FFFFFF80`，暗 `oklch(0.348 0 0 / 0.298)` / `#3A3A3A4C`），`corner` 为 overlay 圆角 8，`edge` 是只画上、左两边的 `CardStrokeColorDefault`（亮 `oklch(0 0 0 / 0.059)` / `#0000000F`，暗 `oklch(1 0 0 / 0.051)` / `#FFFFFF0D`）；侧栏收起、内容占满整窗时只保留 `face`。
 
-| 角色      | 材质      | sheen（亮/暗） |
-| --------- | --------- | -------------- |
-| `chrome`  | `mica`    | 0.6 / 0.09     |
-| `overlay` | `acrylic` | 0.6 / 0.09     |
-| `modal`   | `mica`    | 0.6 / 0.09     |
-| `hint`    | `acrylic` | 0.6 / 0.09     |
-| `glass`   | `acrylic` | 0.6 / 0.09     |
+| 角色      | 材质              | sheen（亮/暗） |
+| --------- | ----------------- | -------------- |
+| `chrome`  | `acrylic`，强度 1 | 0.6 / 0.09     |
+| `overlay` | `acrylic`         | 0.6 / 0.09     |
+| `modal`   | `acrylic`，强度 1 | 0.6 / 0.09     |
+| `hint`    | `acrylic`         | 0.6 / 0.09     |
+| `dock`    | `acrylic`         | 0.6 / 0.09     |
 
 `card` 边为半透明黑（亮 0.059 / 暗 0.102），无投影。`elevation.sm` 为空；`md` / `lg` / `xl` 是环境阴影。
 

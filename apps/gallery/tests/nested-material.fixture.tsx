@@ -19,6 +19,7 @@ const lab = defineTheme({
   surfaces: {
     chrome: { material: "acrylic" },
     overlay: { material: "acrylic" },
+    hint: { material: "glass-regular" },
   },
 });
 
@@ -44,10 +45,7 @@ function App() {
       <SurfaceFrame {...surfaceFrameProps({ role: "card" })} testID="page-card">
         <Text>card</Text>
       </SurfaceFrame>
-      <SurfaceFrame
-        {...surfaceFrameProps({ layer: "toast", material: "glass" })}
-        testID="page-highlight"
-      >
+      <SurfaceFrame {...surfaceFrameProps({ layer: "tooltip" })} testID="page-highlight">
         <Text>highlight</Text>
       </SurfaceFrame>
       <SurfaceFrame {...surfaceFrameProps({ layer: "chrome" })} testID="page-glass">
@@ -60,10 +58,7 @@ function App() {
           <Text>overlay in glass</Text>
         </SurfaceFrame>
         {/* The CSS highlight of a glass-class material goes with the material. */}
-        <SurfaceFrame
-          {...surfaceFrameProps({ layer: "toast", material: "glass" })}
-          testID="nested-highlight"
-        >
+        <SurfaceFrame {...surfaceFrameProps({ layer: "tooltip" })} testID="nested-highlight">
           <Text>highlight in glass</Text>
         </SurfaceFrame>
       </SurfaceFrame>

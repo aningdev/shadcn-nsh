@@ -209,7 +209,7 @@ export type GradientSpec =
     };
 
 /** The 7 pure structural surfaces (`hover`, `pressed`, `disabled` live in `feedback`; `thumb`, `tabs.indicator` and the control faces in controls). */
-export type SurfaceRole = "card" | "chrome" | "inset" | "overlay" | "modal" | "hint" | "glass";
+export type SurfaceRole = "card" | "chrome" | "inset" | "overlay" | "modal" | "hint" | "dock";
 
 export interface SurfaceLayer {
   /** The surface's fill. A surface role's fill is opaque (alpha 1). */
@@ -223,8 +223,10 @@ export interface SurfaceLayer {
   readonly shadow?: ShadowExpr;
   /** Inner light layers, drawn as inset `boxShadow` before the layer's own shadow. */
   readonly sheen?: readonly SheenSpec[];
-  /** Material on this surface (`chrome`, `overlay`, `modal`, `hint`, `glass`). */
+  /** Material on this surface (`chrome`, `overlay`, `modal`, `hint`, `dock`). */
   readonly material?: MaterialName | null;
+  /** Own strength of this surface's material, 0 to 1 (default `0.5`); layered with the app's `materialIntensity`. */
+  readonly intensity?: number;
   /** Android elevation (points). */
   readonly elevation?: number | null;
 }
@@ -235,23 +237,23 @@ export interface SurfaceSpec extends SurfaceLayer {
 }
 
 /** The roles that may carry material. */
-export type GlassRole = "chrome" | "overlay" | "modal" | "hint" | "glass";
+export type MaterialRole = "chrome" | "overlay" | "modal" | "hint" | "dock";
 
-type SurfaceLayerFor<R extends SurfaceRole> = Omit<SurfaceLayer, "material"> &
-  (R extends GlassRole
-    ? { readonly material?: MaterialName | null }
-    : { readonly material?: never });
+type SurfaceLayerFor<R extends SurfaceRole> = Omit<SurfaceLayer, "material" | "intensity"> &
+  (R extends MaterialRole
+    ? { readonly material?: MaterialName | null; readonly intensity?: number }
+    : { readonly material?: never; readonly intensity?: never });
 
-/** A surface role's spec: material only on the roles that allow it. */
+/** A surface role's spec: material and its intensity only on the roles that allow them. */
 export type RoleSurfaceSpec<R extends SurfaceRole> = SurfaceLayerFor<R> & {
   readonly light?: Partial<SurfaceLayerFor<R>>;
   readonly dark?: Partial<SurfaceLayerFor<R>>;
 };
 
 /** A control face's spec: the same layer fields as a surface, without material. */
-export type ControlFaceSpec = Omit<SurfaceLayer, "material"> & {
-  readonly light?: Partial<Omit<SurfaceLayer, "material">>;
-  readonly dark?: Partial<Omit<SurfaceLayer, "material">>;
+export type ControlFaceSpec = Omit<SurfaceLayer, "material" | "intensity"> & {
+  readonly light?: Partial<Omit<SurfaceLayer, "material" | "intensity">>;
+  readonly dark?: Partial<Omit<SurfaceLayer, "material" | "intensity">>;
 };
 
 export interface Steps {
@@ -907,12 +909,6 @@ export interface ThemeSpec {
   readonly window?: WindowSpec;
   /** Overrides of existing materials by name; each field replaces whole. */
   readonly materials?: Partial<Record<MaterialName, MaterialOverride>>;
-  /**
-   * How thick the glass-class materials (`clear`, `glass`, `mist`, `frosted`) are, 0 to 1: clearer
-   * toward 0, thicker toward 1. Omitted is `0.5`, the materials' own values. An app moves it at run
-   * time with `setMaterialIntensity`.
-   */
-  readonly materialIntensity?: number;
   readonly meta?: ThemeMeta;
 }
 
@@ -1224,19 +1220,18 @@ function mergeTokens(base: TokensSpec, patch: ThemePatch["tokens"]): TokensSpec 
   };
 }
 
-/** The fields a theme may override on a material (`MaterialFields`). */
-const MATERIAL_OVERRIDE_FIELDS = new Set([
-  "glass",
-  "ios",
-  "macos",
-  "blur",
-  "saturate",
-  "opacity",
-  "tint",
-]);
+/** The fields a theme may override on a material (`MaterialOverride`). */
+const MATERIAL_OVERRIDE_FIELDS = new Set(["blur", "saturate", "opacity"]);
+
+/** The surface roles that may carry a material and an intensity. */
+const MATERIAL_ROLES: ReadonlySet<string> = new Set(["chrome", "overlay", "modal", "hint", "dock"]);
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function isUnit(value: unknown): value is number {
+  return typeof value === "number" && Number.isFinite(value) && value >= 0 && value <= 1;
 }
 
 /** A spec names only materials the table defines, and overrides only their known fields. */
@@ -1250,34 +1245,75 @@ function validateMaterialReferences(spec: ThemeSpec): void {
         throw new Error(`theme(${spec.id}): material "${name}" has unknown field "${key}"`);
       }
     }
-    if (override.ios !== undefined && typeof override.ios !== "string") {
-      throw new Error(`theme(${spec.id}): material "${name}" ios needs a material name`);
+    if (
+      override.blur !== undefined &&
+      !(typeof override.blur === "number" && Number.isFinite(override.blur) && override.blur > 0)
+    ) {
+      throw new Error(`theme(${spec.id}): material "${name}" blur must be a positive number`);
     }
-    if (override.blur !== undefined && typeof override.blur !== "number") {
-      throw new Error(`theme(${spec.id}): material "${name}" blur needs a number`);
-    }
-    if (override.saturate !== undefined && typeof override.saturate !== "number") {
-      throw new Error(`theme(${spec.id}): material "${name}" saturate needs a number`);
+    if (
+      override.saturate !== undefined &&
+      !(
+        typeof override.saturate === "number" &&
+        Number.isFinite(override.saturate) &&
+        override.saturate >= 0
+      )
+    ) {
+      throw new Error(
+        `theme(${spec.id}): material "${name}" saturate must be a non-negative number`,
+      );
     }
     if (override.opacity !== undefined) {
       const opacity = override.opacity;
       if (
         !isRecord(opacity) ||
-        typeof opacity.light !== "number" ||
-        typeof opacity.dark !== "number"
+        !isUnit(opacity.light) ||
+        !isUnit(opacity.dark) ||
+        Object.keys(opacity).some((key) => key !== "light" && key !== "dark")
       ) {
-        throw new Error(`theme(${spec.id}): material "${name}" opacity needs light and dark`);
+        throw new Error(
+          `theme(${spec.id}): material "${name}" opacity needs light and dark between 0 and 1`,
+        );
       }
     }
   }
-  const intensity = spec.materialIntensity;
-  if (intensity !== undefined && !(intensity >= 0 && intensity <= 1)) {
-    throw new Error(`theme(${spec.id}): materialIntensity must be between 0 and 1`);
-  }
   for (const role of Object.keys(spec.surfaces) as SurfaceRole[]) {
-    const material = spec.surfaces[role]?.material;
-    if (material !== undefined && material !== null && !hasMaterial(material)) {
-      throw new Error(`theme(${spec.id}): surface "${role}" uses unknown material "${material}"`);
+    const surface = spec.surfaces[role] as unknown as Record<string, unknown>;
+    const layers: readonly [string, Record<string, unknown>][] = [
+      ["", surface],
+      ...(["light", "dark"] as const).flatMap((mode) => {
+        const layer = surface[mode];
+        return isRecord(layer) ? [[`.${mode}`, layer] as [string, Record<string, unknown>]] : [];
+      }),
+    ];
+    for (const [suffix, layer] of layers) {
+      const material = layer.material;
+      if (
+        material !== undefined &&
+        material !== null &&
+        (typeof material !== "string" || !hasMaterial(material))
+      ) {
+        throw new Error(
+          `theme(${spec.id}): surface "${role}"${suffix} uses unknown material ${JSON.stringify(material)}`,
+        );
+      }
+      if (material !== undefined && material !== null && !MATERIAL_ROLES.has(role)) {
+        throw new Error(
+          `theme(${spec.id}): surfaces.${role}${suffix}.material is only allowed on chrome, overlay, modal, hint and dock`,
+        );
+      }
+      const intensity = layer.intensity;
+      if (intensity === undefined) continue;
+      if (!MATERIAL_ROLES.has(role)) {
+        throw new Error(
+          `theme(${spec.id}): surfaces.${role}${suffix}.intensity is only allowed on chrome, overlay, modal, hint and dock`,
+        );
+      }
+      if (!isUnit(intensity)) {
+        throw new Error(
+          `theme(${spec.id}): surfaces.${role}${suffix}.intensity must be between 0 and 1`,
+        );
+      }
     }
   }
 }
@@ -1310,7 +1346,6 @@ export function defineTheme(input: ThemeSpec | ThemePatch): AppTheme {
     const base = patchBase(input);
     const materials = mergeMaterialOverrides(base.materials ?? {}, input.materials);
     const window = mergeSpec(base.window, input.window);
-    const materialIntensity = input.materialIntensity ?? base.materialIntensity;
     spec = {
       id: input.id,
       label: input.label,
@@ -1330,7 +1365,6 @@ export function defineTheme(input: ThemeSpec | ThemePatch): AppTheme {
       controls: mergeSpec(base.controls, input.controls),
       ...(window !== undefined ? { window } : {}),
       ...(Object.keys(materials).length > 0 ? { materials } : {}),
-      ...(materialIntensity !== undefined ? { materialIntensity } : {}),
       meta: input.meta,
     };
   } else {

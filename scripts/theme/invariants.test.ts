@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 
 import { defineTheme, type ThemePatch } from "../../packages/theme/schema";
-import { ALL_THEMES } from "../../packages/theme/themes";
+import { ALL_THEMES, nshGallery } from "../../packages/theme/themes";
 import { base } from "../../packages/theme/themes/nsh-gallery";
 import { validateThemeInvariants } from "./invariants";
 
@@ -15,17 +15,17 @@ describe("validateThemeInvariants", () => {
     }
   });
 
-  test("rejects a system-glass edge darker than the role's face", () => {
+  test("rejects a translucent-hairline edge darker than the dock face", () => {
     const dark = patch({
       surfaces: {
-        glass: { light: { border: "foreground" }, dark: { border: "foreground" } },
+        dock: { light: { border: "foreground" }, dark: { border: "foreground" } },
       },
     });
     const errors = validateThemeInvariants(dark);
     expect(errors).toContainEqual(
-      expect.stringContaining("surfaces.glass.light glass edge is darker"),
+      expect.stringContaining("surfaces.dock.light glass edge is darker"),
     );
-    // An opaque surface keeps its own edge: only glass is held to the rule.
+    // An opaque surface keeps its own edge: only glass-class surfaces are held to the rule.
     expect(errors.some((e) => e.startsWith("surfaces.card"))).toBe(false);
   });
 
@@ -221,7 +221,7 @@ describe("validateThemeInvariants", () => {
     expect(fbOut.some((m) => m.includes("feedback.disabled.contentOpacity=0.1"))).toBe(true);
   });
 
-  test("rejects translucent fills, material on unsupported roles, thin tiers off chrome, and clear off glass", () => {
+  test("rejects translucent fills, material on unsupported roles, thin tiers off chrome, and clear off dock", () => {
     const translucent = patch({
       surfaces: { card: { background: { color: "card", alpha: 0.6 } } },
     });
@@ -229,32 +229,72 @@ describe("validateThemeInvariants", () => {
       expect.stringContaining("surfaces.card.light background fill has alpha"),
     );
 
-    const onCard = patch({
-      surfaces: { card: { material: "glass" } },
-    } as never);
-    expect(validateThemeInvariants(onCard)).toContainEqual(
-      expect.stringContaining("material is only allowed on chrome, overlay, modal, hint and glass"),
+    const onCard = {
+      ...nshGallery,
+      spec: {
+        ...base,
+        surfaces: {
+          ...base.surfaces,
+          card: { ...base.surfaces.card, material: "acrylic", intensity: 0.8 },
+        },
+      },
+    } as never;
+    const cardErrors = validateThemeInvariants(onCard);
+    expect(cardErrors).toContainEqual(
+      expect.stringContaining("material is only allowed on chrome, overlay, modal, hint and dock"),
+    );
+    expect(cardErrors).toContainEqual(
+      expect.stringContaining("intensity is only allowed on chrome, overlay, modal, hint and dock"),
     );
 
     const thinOnOverlay = patch({
-      surfaces: { overlay: { material: "clear" } },
-    } as never);
-    expect(validateThemeInvariants(thinOnOverlay)).toContainEqual(
-      expect.stringContaining("ios ultraThin is only allowed on chrome and glass"),
+      surfaces: { overlay: { material: "glass-clear" } },
+    });
+    const thinErrors = validateThemeInvariants(thinOnOverlay);
+    expect(thinErrors).toContainEqual(
+      expect.stringContaining("ios ultraThin is only allowed on chrome and dock"),
+    );
+    expect(thinErrors).toContainEqual(
+      expect.stringContaining("material glass clear is only allowed on dock"),
     );
 
-    const clearOnOverlay = patch({
-      surfaces: { overlay: { material: "clear" } },
-    } as never);
-    expect(validateThemeInvariants(clearOnOverlay)).toContainEqual(
-      expect.stringContaining("material glass clear is only allowed on glass"),
-    );
-
-    const removed = patch({
-      surfaces: { overlay: { glass: { level: "regular" } } },
-    } as never);
+    const removed = {
+      ...nshGallery,
+      spec: {
+        ...base,
+        surfaces: {
+          ...base.surfaces,
+          overlay: { ...base.surfaces.overlay, glass: { level: "regular" } },
+        },
+      },
+    } as never;
     expect(validateThemeInvariants(removed)).toContainEqual(
       expect.stringContaining("has removed field glass; use material"),
+    );
+
+    const tinted = {
+      ...nshGallery,
+      spec: {
+        ...base,
+        materials: { acrylic: { tint: { color: "foreground" } } },
+      },
+    } as never;
+    expect(validateThemeInvariants(tinted)).toContainEqual(
+      expect.stringContaining("materials.acrylic has removed field tint"),
+    );
+
+    const badIntensity = {
+      ...nshGallery,
+      spec: {
+        ...base,
+        surfaces: {
+          ...base.surfaces,
+          modal: { ...base.surfaces.modal, intensity: 1.2 },
+        },
+      },
+    } as never;
+    expect(validateThemeInvariants(badIntensity)).toContainEqual(
+      expect.stringContaining("surfaces.modal.light intensity=1.2 outside [0, 1]"),
     );
   });
 });

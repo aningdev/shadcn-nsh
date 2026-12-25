@@ -189,8 +189,8 @@ The surfaces this theme draws, in the schema's order: the tokens are the ones it
 | `overlay` | A floating panel above the page: the popover ground with the largest lift.                           | `Popover`, `DropdownMenu`, `Select`, `Toast` | `popover`, `foreground`, `border`         |
 | `modal`   | The heaviest floating ground: a dialog, a sheet, an alert.                                           | `Dialog`, `AlertDialog`, `Sheet`             | `card`, `foreground`, `border`            |
 | `hint`    | A small note's ground: the strip that has to stand apart from the page.                              | `Tooltip`, a caption over media              | `card`, `foreground`, `border`            |
-| `glass`   | A translucent pane over content: blurred, tinted, lit along its top edge.                            | A title bar, a floating toolbar              | `foreground`, `border`, `popover`, `card` |
+| `dock`    | A control's ground over a photo or other media: the one that may be system glass.                    | `Carousel` arrows, `ImageViewer` toolbar     | `foreground`, `border`, `popover`, `card` |
 
 ## Materials
 
-Only the `glass` role carries material: the shared `glass` material (system glass `regular`). Other surfaces are Solid fills with hairline edges. `materialMode` resolves it through the ladder: system glass on iOS 26+ / macOS 26+ and Android 13+, native material, the CSS rung with blur and glass highlight where the platform draws CSS, and Solid — the role's own opaque surface — elsewhere.
+Only the `dock` role carries material: `glass-regular`. Other surfaces are Solid fills with hairline edges. `materialMode` resolves it through the ladder: system glass on iOS 26+ / macOS 26+ and Android 13+, native material, the CSS rung with blur and glass highlight where the platform draws CSS, and Solid — the role's own opaque surface — elsewhere.

@@ -14,16 +14,7 @@ test("each inspector tab shows its settings and marks what changed", async () =>
   const tabs: [string, string[]][] = [
     ["colors", ["Primary", "Link light and dark"]],
     ["shape", ["Corner", "Radius", "Control height", "Border", "Border contrast", "Shadow"]],
-    [
-      "surfaces",
-      [
-        "Window frame",
-        "Menus and popovers",
-        "Dialogs and sheets",
-        "Tooltips",
-        "Controls over pictures",
-      ],
-    ],
+    ["surfaces", ["Window frame", "Menus and popovers", "Dialogs and sheets", "Tooltips", "Dock"]],
     ["motion", ["Speed", "Duration", "Bounce", "Interaction"]],
     ["fonts", ["Sans", "Mono"]],
   ];
@@ -64,6 +55,28 @@ test("the surfaces category switches the preview and leaving restores it", async
   await app.press("id:tab-shape");
   await app.waitFor("text:Overlays");
   expect(app.texts()).not.toContain("In the page: role");
+});
+
+test("a role's intensity slider shows only for a material and resets to the base's", async () => {
+  const stored = {
+    v: 1,
+    base: "nsh-gallery",
+    linkModes: true,
+    intensities: { dock: 0.8 },
+  };
+  const app = await open("../App.tsx", {
+    ...DESKTOP,
+    storage: { config: JSON.stringify(stored) },
+  });
+  await app.press("id:tab-surfaces");
+  await app.waitFor("text:Dock intensity");
+  expect(app.texts()).toContain("0.80");
+  expect(app.texts()).not.toContain("Modal intensity");
+  expect(app.count("id:dot-Dock intensity")).toBe(1);
+  await app.press("label:Reset Dock intensity");
+  await app.waitUntil(() => storedConfig(app).intensities === undefined);
+  await app.waitFor("text:0.50");
+  expect(app.count("id:dot-Dock intensity")).toBe(0);
 });
 
 test("primary source chooses the base, the platform accent or an override", async () => {

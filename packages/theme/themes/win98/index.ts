@@ -96,12 +96,9 @@ export const win98 = defineTheme({
     },
   },
   materials: {
-    clear: { opacity: { light: 0.8, dark: 0.95 } },
-    glass: { opacity: { light: 0.8, dark: 0.95 } },
-    mist: { opacity: { light: 0.8, dark: 0.95 } },
-    frosted: { opacity: { light: 0.8, dark: 0.95 } },
+    "glass-clear": { opacity: { light: 0.8, dark: 0.95 } },
+    "glass-regular": { opacity: { light: 0.8, dark: 0.95 } },
     acrylic: { opacity: { light: 0.8, dark: 0.95 } },
-    smoked: { opacity: { light: 0.85, dark: 0.95 } },
   },
   elevation: {
     light: {
@@ -143,7 +140,7 @@ export const win98 = defineTheme({
     overlay: { border: "transparent", shadow: "sm" },
     modal: { border: "transparent", shadow: "sm" },
     hint: { border: "transparent", shadow: "sm" },
-    glass: {
+    dock: {
       material: null,
       background: "popover",
       border: "transparent",

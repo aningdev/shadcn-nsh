@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, mock, test } from "bun:test";
 
 import { parseCssColorToRgba } from "../effects";
-import { materialOf, materials, tintOf } from "../materials";
+import { materialOf, materials } from "../materials";
 import { contrastRatio, over, parseOklchValue } from "../relative-color";
 import { defineTheme, type NshThemeFile, resolvePalette, SHARED_TYPE_SCALE } from "../schema";
 import { controlHeights, controlSpacing } from "../terminal-metrics";
@@ -187,6 +187,7 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
     reduceMotionSig.set(false);
     pixelRatioSig.set(2);
     accentColorSig.set(null);
+    setMaterialIntensity(0.5);
     selectTheme(null);
   });
 
@@ -204,11 +205,11 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
         id: "test-material-channels",
         label: "Test Material Channels",
         surfaces: {
-          chrome: { material: opts.glass ? "glass" : "acrylic" },
-          overlay: { material: opts.glass ? "glass" : "acrylic" },
-          modal: { material: "mica" },
-          hint: { material: opts.glass ? "glass" : "acrylic" },
-          glass: { material: "glass" },
+          chrome: { material: opts.glass ? "glass-regular" : "acrylic" },
+          overlay: { material: opts.glass ? "glass-regular" : "acrylic" },
+          modal: { material: "acrylic", intensity: 1 },
+          hint: { material: opts.glass ? "glass-regular" : "acrylic" },
+          dock: { material: "glass-regular" },
         },
       });
     try {
@@ -216,7 +217,7 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
       platformMock.version = "26.0";
       selectTheme(materialTheme());
       const menu = resolveSurface({ layer: "toast" });
-      expect(menu.material).toEqual(materials.acrylic);
+      expect(menu.material).toMatchObject(materials.acrylic);
       expect(menu.materialMode).toBe("native");
       expect(menu.platformProps.macos?.backdrop).toEqual({
         material: "popover",
@@ -470,23 +471,15 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
     }
   });
 
-  test("native tint keeps its own alpha on macOS and iOS draws the material blur", () => {
-    const alphaOf = (css: unknown) => {
-      const text = String(css);
-      if (!text.endsWith(")")) return 1;
-      if (text.includes("/")) return Number(text.slice(text.lastIndexOf("/") + 1, -1));
-      if (text.includes(",")) return Number(text.slice(text.lastIndexOf(",") + 1, -1));
-      return 1;
-    };
+  test("native material leaves the fill to the system and iOS draws the fixed blur", () => {
     const themed = defineTheme({
       extends: nshGallery.spec,
-      id: "test-native-tint-fallback",
-      label: "Test Native Tint Fallback",
-      materials: { mist: { tint: { color: "primary", alpha: 0.25 } } },
+      id: "test-native-material",
+      label: "Test Native Material",
       surfaces: {
-        overlay: { material: "mist" },
-        modal: { material: "frosted" },
-        glass: { material: "glass" },
+        overlay: { material: "acrylic" },
+        modal: { material: "acrylic", intensity: 1 },
+        dock: { material: "glass-regular" },
       },
     });
     selectTheme(themed);
@@ -494,7 +487,7 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
     platformMock.version = "26.0";
     const overlay = resolveSurface({ layer: "toast" });
     expect(overlay.materialMode).toBe("native");
-    expect(alphaOf(overlay.materialStyle.backgroundColor)).toBeCloseTo(0.25, 2);
+    expect(overlay.materialStyle.backgroundColor).toBeUndefined();
     expect(typeof overlay.style.backgroundColor).toBe("string");
 
     platformMock.os = "ios";
@@ -504,27 +497,28 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
     const iosModal = resolveSurface({ layer: "modal" });
     expect(iosModal.materialMode).toBe("native");
     expect(iosModal.platformProps.ios).toEqual({ backdropMaterial: "thick" });
-    expect(iosModal.style.backdropFilter).toBe("blur(30px)");
+    expect(iosModal.materialStyle.backdropFilter).toBe("blur(30px)");
 
     platformMock.os = "macos";
     platformMock.version = "26.0";
   });
 
-  test("system glass takes its tint once, as glassTintColor", () => {
+  test("system glass leaves its fill and highlight to the system", () => {
     platformMock.os = "macos";
     platformMock.version = "26.0";
     selectTheme(
       defineTheme({
         extends: nshGallery.spec,
-        id: "test-glass-tint",
-        label: "Test Glass Tint",
-        surfaces: { glass: { material: "mist" } },
+        id: "test-system-glass",
+        label: "Test System Glass",
+        surfaces: { dock: { material: "glass-regular" } },
       }),
     );
     const dock = resolveSurface({ layer: "dock" });
     expect(dock.materialMode).toBe("glass");
-    expect(dock.materialStyle.glassTintColor).toBeDefined();
+    expect(dock.style.glassEffect).toBe("regular");
     expect(dock.materialStyle.backgroundColor).toBeUndefined();
+    expect(dock.materialStyle.backgroundImage).toBeUndefined();
   });
 
   test("theme material overrides reach the runtime", () => {
@@ -533,31 +527,71 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
       id: "test-resolve-materials",
       label: "Test Resolve Materials",
       materials: {
-        mist: {
-          ios: "chrome",
-          tint: { light: { color: "primary", alpha: 0.2 }, dark: { color: "primary", alpha: 0.3 } },
+        acrylic: {
+          blur: 30,
+          saturate: 1.5,
+          opacity: { light: 0.5, dark: 0.6 },
         },
       },
     });
-    expect(materialOf(themed, "mist").ios).toBe("chrome");
-    expect(tintOf(materialOf(themed, "mist"), "light")).toEqual({
-      color: "primary",
-      alpha: 0.2,
+    expect(materialOf(themed, "acrylic")).toMatchObject({
+      blur: 30,
+      saturate: 1.5,
+      opacity: { light: 0.5, dark: 0.6 },
+      ios: "regular",
     });
-    expect(materials.mist.ios).toBe("chrome");
+    expect(materials.acrylic).toMatchObject({
+      blur: 24,
+      saturate: 1.36,
+      opacity: { light: 0.7, dark: 0.78 },
+    });
   });
 
-  test("the app's intensity redraws glass over the theme's, and null gives it back", () => {
-    selectTheme(nshGallery);
-    const before = resolveSurface({ layer: "dock" }).material;
+  test("material intensity scales glass and acrylic, clamps and survives a theme change", () => {
+    const themed = defineTheme({
+      extends: nshGallery.spec,
+      id: "test-intensity-scope",
+      label: "Test Intensity Scope",
+      surfaces: {
+        dock: { material: "glass-regular" },
+        modal: { material: "acrylic" },
+      },
+    });
+    selectTheme(themed);
+    expect(materialIntensity()).toBe(0.5);
+    const glassAtHalf = resolveSurface({ layer: "dock" }).material;
+    const acrylicAtHalf = resolveSurface({ layer: "modal" }).material;
+    expect(glassAtHalf).toEqual(materialOf(themed, "glass-regular", 0.5));
+    expect(acrylicAtHalf).toEqual(materialOf(themed, "acrylic", 0.5));
+
     setMaterialIntensity(1);
     expect(materialIntensity()).toBe(1);
-    expect(resolveSurface({ layer: "dock" }).material).toEqual(materialOf(nshGallery, "glass", 1));
+    const glassAtOne = resolveSurface({ layer: "dock" }).material;
+    const acrylicAtOne = resolveSurface({ layer: "modal" }).material;
+    expect(glassAtOne).toEqual(materialOf(themed, "glass-regular", 1));
+    expect(acrylicAtOne).toEqual(materialOf(themed, "acrylic", 1));
+    expect(glassAtOne!.blur).toBeGreaterThan(glassAtHalf!.blur);
+    expect(acrylicAtOne!.blur).toBeGreaterThan(acrylicAtHalf!.blur);
+    expect(acrylicAtOne!.opacity.light).toBeGreaterThan(acrylicAtHalf!.opacity.light);
+
     setMaterialIntensity(4);
     expect(materialIntensity()).toBe(1);
-    setMaterialIntensity(null);
+    setMaterialIntensity(-2);
+    expect(materialIntensity()).toBe(0);
+    expect(resolveSurface({ layer: "dock" }).material).toEqual(
+      materialOf(themed, "glass-regular", 0),
+    );
+    setMaterialIntensity(Number.NaN);
     expect(materialIntensity()).toBe(0.5);
-    expect(resolveSurface({ layer: "dock" }).material).toEqual(before);
+    setMaterialIntensity(1);
+    selectTheme(apple);
+    expect(materialIntensity()).toBe(1);
+    expect(resolveSurface({ layer: "dock" }).material).toEqual(
+      materialOf(apple, "glass-regular", 1),
+    );
+    setMaterialIntensity(0.5);
+    expect(materialIntensity()).toBe(0.5);
+    expect(resolveSurface({ layer: "dock" }).material).toEqual(glassAtHalf);
   });
 
   test("a theme's own ink reaches the selected tab and a popup's current row", () => {
@@ -581,13 +615,13 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
   });
 
   test("a surface with material: null draws the opaque Solid fill on every platform", () => {
-    const roles = ["chrome", "overlay", "modal", "hint", "glass"] as const;
+    const roles = ["chrome", "overlay", "modal", "hint", "dock"] as const;
     const layerOf = {
       chrome: "chrome",
       overlay: "toast",
       modal: "modal",
       hint: "tooltip",
-      glass: "dock",
+      dock: "dock",
     } as const;
     for (const theme of [apple, material, nshGallery, shadcn, winui]) {
       for (const role of roles) {
@@ -609,15 +643,6 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
             expect(withoutMaterial.materialMode, `${theme.id} ${os} ${mode} ${role}`).toBe(
               "opaque",
             );
-            const explicit = resolveSurface({
-              layer: layerOf[role],
-              host: "view",
-              material: null,
-            });
-            expect(
-              { ...explicit, request: undefined },
-              `${theme.id} ${os} ${mode} ${role}`,
-            ).toEqual({ ...withoutMaterial, request: undefined });
             expect(withoutMaterial.platformProps.ios, `${theme.id} ${os} ${role}`).toBeUndefined();
             expect(
               withoutMaterial.platformProps.macos,
@@ -647,7 +672,7 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
       linux: "1",
       web: "1",
     };
-    const spec = materials.glass;
+    const spec = { ...materials["glass-regular"], name: "glass-regular" as const, intensity: 0.5 };
     const expected = (
       os: string,
       version: string,
@@ -695,7 +720,13 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
     }
     // No material spec or no glass key: no glass mode.
     expect(materialMode("ios", "26.0", "base", false, null)).toBe("opaque");
-    expect(materialMode("ios", "26.0", "dock", false, materials.mica)).toBe("native");
+    expect(
+      materialMode("ios", "26.0", "dock", false, {
+        ...materials.acrylic,
+        name: "acrylic",
+        intensity: 0.5,
+      }),
+    ).toBe("native");
   });
 
   test("Linux draws the CSS material without blur; web chrome and shadcn Linux follow the ladder", () => {
@@ -743,14 +774,12 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
     expect(String(dock.style.backgroundImage)).toContain("linear-gradient(135deg");
     expect(String(dock.style.boxShadow)).toContain("inset 0 1px 0 rgba(255, 255, 255, 0.5)");
 
-    for (const materialName of ["acrylic", "mica", "smoked"] as const) {
-      const layer = materialName === "mica" ? "modal" : "popover";
-      const surface = resolveSurface({ layer, material: materialName });
-      expect(surface.materialMode, materialName).toBe("css");
-      expect(surface.style.backgroundImage, materialName).toBeUndefined();
-      expect(JSON.stringify(surface.style.boxShadow ?? ""), materialName).not.toContain(
-        "inset 0 1px 0",
-      );
+    for (const layer of ["toast", "modal"] as const) {
+      const surface = resolveSurface({ layer });
+      expect(surface.material?.name, layer).toBe("acrylic");
+      expect(surface.materialMode, layer).toBe("css");
+      expect(surface.style.backgroundImage, layer).toBeUndefined();
+      expect(JSON.stringify(surface.style.boxShadow ?? ""), layer).not.toContain("inset 0 1px 0");
     }
 
     colorSchemeSig.set("dark");
@@ -765,7 +794,7 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
       id: "test-css-highlight-custom",
       label: "Test CSS Highlight Custom",
       surfaces: {
-        glass: {
+        dock: {
           light: {
             gradient: "linear-gradient(90deg, rebeccapurple, transparent)",
             sheen: [{ y: 1, blur: 0, color: { color: "foreground", alpha: 0.2 } }],
@@ -827,33 +856,45 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
       resolveSurface({ layer: "toast", part: "menu" });
       // @ts-expect-error — a role request has no layer part.
       resolveSurface({ role: "inset", part: "header" });
+      // @ts-expect-error — resolveSurface has no material option; the theme names the material.
+      resolveSurface({ layer: "popover", material: "acrylic" });
+      // @ts-expect-error — an in-flow role has no intensity.
+      resolveSurface({ role: "card", intensity: 0.5 });
+      // @ts-expect-error — an in-flow role has no host.
+      resolveSurface({ role: "card", host: "view" });
     };
     expect(typeof invalidRequests).toBe("function");
   });
 
-  test("resolveSurface overrides and clears material, drops elevation and keeps a nested request", () => {
-    selectTheme(apple);
-    const base = resolveSurface({ layer: "popover" });
-    expect(base.material).not.toBeNull();
-    const thick = resolveSurface({ layer: "popover", material: "mica" });
-    expect(thick.material?.name).toBe("mica");
-    expect(thick).not.toBe(base);
-    const none = resolveSurface({ layer: "popover", material: null });
-    expect(none.material).toBeNull();
-    expect(none.materialMode).toBe("opaque");
+  test("resolveSurface overrides intensity, drops elevation and keeps a nested request", () => {
+    const themed = defineTheme({
+      extends: nshGallery.spec,
+      id: "test-surface-intensity",
+      label: "Test Surface Intensity",
+      surfaces: {
+        dock: { material: "glass-regular", intensity: 0.2 },
+        overlay: { material: "acrylic" },
+      },
+    });
+    selectTheme(themed);
+    const base = resolveSurface({ layer: "dock" });
+    expect(base.material).toEqual(materialOf(themed, "glass-regular", 0.2));
+    const strong = resolveSurface({ layer: "dock", intensity: 1 });
+    expect(strong).not.toBe(base);
+    expect(strong.material).toEqual(materialOf(themed, "glass-regular", 1));
+    expect(strong.material!.blur).toBeGreaterThan(base.material!.blur);
+    expect(resolveSurface({ layer: "dock", intensity: 0.2 }).material).toEqual(base.material);
+    expect(resolveSurface({ layer: "dock", intensity: 1 })).toBe(strong);
 
     const flat = resolveSurface({ role: "card", elevation: false });
     expect(flat.style.boxShadow).toBeUndefined();
     expect(resolveSurface({ role: "card" }).style.boxShadow).toBeDefined();
 
-    const request = { layer: "toast", host: "popup", material: null, nested: true } as const;
+    const request = { layer: "toast", host: "popup", intensity: 0.25, nested: true } as const;
     const nested = resolveSurface(request);
     expect(nested.request).toEqual(request);
-    expect(nested.material).toBeNull();
-    expect(resolveSurface({ layer: "toast", host: "popup", material: null }).material).toBeNull();
-    expect(nested).toBe(
-      resolveSurface({ layer: "toast", host: "popup", material: null, nested: true }),
-    );
+    expect(nested.material?.intensity).toBe(0.25);
+    expect(nested).toBe(resolveSurface({ ...request }));
   });
 
   test("macOS popup carries the behindWindow backdrop for every role", () => {
@@ -867,7 +908,7 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
         label: "Test Popup Material",
         surfaces: {
           overlay: { material: "acrylic" },
-          modal: { material: "mica" },
+          modal: { material: "acrylic", intensity: 1 },
           hint: { material: "acrylic" },
         },
       }),
@@ -1673,13 +1714,13 @@ describe("resolved looks stay put", () => {
     "toolbar",
     "well",
   ] as const;
-  const surfaceRoles = ["card", "chrome", "inset", "overlay", "modal", "hint", "glass"] as const;
+  const surfaceRoles = ["card", "chrome", "inset", "overlay", "modal", "hint", "dock"] as const;
   const surfaceLayerOf = {
     chrome: "chrome",
     overlay: "toast",
     modal: "modal",
     hint: "tooltip",
-    glass: "dock",
+    dock: "dock",
   } as const;
   const surfaceOf = (role: (typeof surfaceRoles)[number]) =>
     role === "card" || role === "inset"

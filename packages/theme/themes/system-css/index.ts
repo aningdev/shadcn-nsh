@@ -114,7 +114,7 @@ export const systemCss = defineTheme({
       shadow: null,
     },
     modal: { shadow: "lg" },
-    glass: {
+    dock: {
       material: null,
       shadow: "lg",
       light: { border: "border" },

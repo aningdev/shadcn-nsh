@@ -128,7 +128,7 @@ export const retroui = defineTheme({
     },
     modal: { background: "background" },
     hint: { background: "popover" },
-    glass: {
+    dock: {
       material: null,
       shadow: "lg",
       light: { border: "border" },

@@ -6,14 +6,13 @@ import { platform } from "nsh";
 
 import { parseCssColorToRgba } from "../effects";
 import {
+  clampIntensity,
+  DEFAULT_MATERIAL_INTENSITY,
   effectiveMaterialOpacity,
-  isFillTint,
   type Material,
-  materialBlurScale,
   materialHighlightCss,
-  type MaterialName,
   materialOf,
-  tintOf,
+  resolveMaterialIntensity,
 } from "../materials";
 import type {
   AnyColorKey,
@@ -172,7 +171,7 @@ const HOME_LAYER: Readonly<Record<SurfaceRole, Layer>> = {
   card: "base",
   inset: "base",
   chrome: "chrome",
-  glass: "dock",
+  dock: "dock",
   modal: "modal",
   overlay: "toast",
   hint: "tooltip",
@@ -241,8 +240,8 @@ interface CompileOptions {
   readonly role?: SurfaceRole;
   /** Whether this layer sits inside another glass surface. Default `false`. */
   readonly nested?: boolean;
-  /** Override the layer's declared material; `null` draws none. */
-  readonly material?: MaterialName | null;
+  /** Own material intensity override (0..1), over the layer's `intensity`. */
+  readonly intensity?: number;
   /** System glass answers a press by itself. Default `false`. */
   readonly interactive?: boolean;
 }
@@ -259,46 +258,12 @@ const ROLE_INK: Partial<Record<SurfaceRole, AnyColorKey>> = {
 /** Layers that read page content beneath them and so keep the reading opacity floor. */
 const READING_LAYERS: ReadonlySet<Layer> = new Set(["modal", "popover", "toast", "tooltip"]);
 
-/** The colour a material tints `layer` with in `scheme`, or `null` when it states none. */
-function materialTintColor(
-  layer: SurfaceLayer,
-  material: Material,
-  scheme: "light" | "dark",
-): string | null {
-  const tint = tintOf(material, scheme);
-  if (tint === undefined) return null;
-  if (isFillTint(tint)) {
-    const fill = resolveColor(layer.background) ?? colors.background;
-    const [r, g, b] = parseCssColorToRgba(fill, 1);
-    return `rgba(${Math.round(r * 255)}, ${Math.round(g * 255)}, ${Math.round(b * 255)}, ${tint.fill})`;
-  }
-  return resolveColor(tint);
-}
-
-/** The translucent fill of the CSS rung and of a Windows popup: the material's tint composited over
- * the layer's own background, times opacity. */
-function materialFillColor(
-  layer: SurfaceLayer,
-  material: Material,
-  scheme: "light" | "dark",
-  opacity: number,
-): string {
+/** The translucent fill of the CSS rung and of a Windows popup: the layer's own background at
+ * the material's effective opacity. */
+function materialFillColor(layer: SurfaceLayer, opacity: number): string {
   const fill = resolveColor(layer.background) ?? colors.background;
-  const [fr, fg, fb, fa] = parseCssColorToRgba(fill, 1);
-  let r = fr;
-  let g = fg;
-  let b = fb;
-  let own = fa;
-  const tintColor = materialTintColor(layer, material, scheme);
-  if (tintColor !== null) {
-    const [tr, tg, tb, ta] = parseCssColorToRgba(tintColor, 1);
-    own = ta + fa * (1 - ta);
-    r = (tr * ta + fr * fa * (1 - ta)) / own;
-    g = (tg * ta + fg * fa * (1 - ta)) / own;
-    b = (tb * ta + fb * fa * (1 - ta)) / own;
-  }
-  const alpha = own * opacity;
-  return `rgba(${Math.round(r * 255)}, ${Math.round(g * 255)}, ${Math.round(b * 255)}, ${alpha})`;
+  const [r, g, b, a] = parseCssColorToRgba(fill, 1);
+  return `rgba(${Math.round(r * 255)}, ${Math.round(g * 255)}, ${Math.round(b * 255)}, ${a * opacity})`;
 }
 
 function compileSurfaceLayerAt(
@@ -308,9 +273,17 @@ function compileSurfaceLayerAt(
 ): ResolvedSurface {
   const { elevation = true, nested = false, interactive = false } = options;
   const style: ViewStyle = {};
-  const materialName = options.material !== undefined ? options.material : (layer.material ?? null);
+  const materialName = layer.material ?? null;
+  const ownIntensity = options.intensity ?? layer.intensity ?? DEFAULT_MATERIAL_INTENSITY;
   const material =
-    materialName === null ? null : materialOf(activeTheme(), materialName, materialIntensity());
+    materialName === null
+      ? null
+      : materialOf(
+          activeTheme(),
+          materialName,
+          resolveMaterialIntensity(materialIntensity(), ownIntensity),
+          { reading: READING_LAYERS.has(place.layer) },
+        );
   const mode: MaterialMode = layerMaterialMode(
     platform.os,
     platform.version,
@@ -328,19 +301,14 @@ function compileSurfaceLayerAt(
 
   const scheme = isDark() ? "dark" : "light";
   if (material !== null && (mode === "glass" || mode === "native" || mode === "css")) {
-    const tintColor = materialTintColor(layer, material, scheme);
     if (mode === "css" || (mode === "native" && platform.os === "windows")) {
-      // CSS paints the material's own tint and opacity over the layer fill; Windows' popup backdrop
-      // is a bare blur under that same fill, so the shared opacity floor keeps both readable.
+      // CSS paints the material's fill over the layer's own background; Windows' popup backdrop is
+      // a bare blur under that same fill, so the shared opacity floor keeps both readable.
       const opacity = effectiveMaterialOpacity(material, scheme, {
         reading: READING_LAYERS.has(place.layer),
         linux: platform.os === "linux",
       });
-      style.backgroundColor = materialFillColor(layer, material, scheme, opacity);
-    } else if (mode === "native" && tintColor !== null) {
-      // System glass takes its tint itself (`glassTintColor`): a fill as well would lay it twice.
-      const [r, g, b, own] = parseCssColorToRgba(tintColor, 1);
-      style.backgroundColor = `rgba(${Math.round(r * 255)}, ${Math.round(g * 255)}, ${Math.round(b * 255)}, ${own})`;
+      style.backgroundColor = materialFillColor(layer, opacity);
     } else if (mode === "native" && platform.os === "ios") {
       const fill = resolveColor(layer.background) ?? colors.background;
       const [r, g, b] = parseCssColorToRgba(fill, 1);
@@ -376,27 +344,17 @@ function compileSurfaceLayerAt(
   if (material !== null && mode === "glass") {
     style.glassEffect =
       interactive && material.glass ? `${material.glass} interactive` : material.glass;
-    const tintColor = materialTintColor(layer, material, scheme);
-    if (tintColor !== null) style.glassTintColor = tintColor;
   } else if (material !== null && mode === "native") {
     switch (platform.os) {
       case "ios": {
         platformProps.ios = { backdropMaterial: material.ios };
-        // `backdropMaterial` only names the material a `backdropFilter` blur draws: without
-        // one iOS draws nothing. 30pt is NSH's full system material strength, so an intensity over
-        // the default has nothing to add.
-        const strength = Math.min(1, materialBlurScale(material.intensity));
-        style.backdropFilter = `blur(${Math.round(IOS_MATERIAL_BLUR_PX * strength)}px)`;
+        // `backdropMaterial` only names the material a `backdropFilter` blur draws: without one iOS
+        // draws nothing; 30pt is NSH's full system material strength.
+        style.backdropFilter = `blur(${IOS_MATERIAL_BLUR_PX}px)`;
         break;
       }
       case "macos": {
-        const backdrop = macosMaterial(
-          place.layer,
-          place.host,
-          tier === "touch",
-          material,
-          place.part,
-        );
+        const backdrop = macosMaterial(place.layer, place.host, tier === "touch", place.part);
         if (backdrop !== null) platformProps.macos = { backdrop };
         break;
       }
@@ -481,7 +439,7 @@ export type SurfaceRequest = {
       readonly role: ViewSurfaceRole;
       readonly layer?: never;
       readonly host?: never;
-      readonly material?: never;
+      readonly intensity?: never;
       readonly part?: never;
     }
   | {
@@ -489,8 +447,8 @@ export type SurfaceRequest = {
       readonly role?: never;
       /** The host the material draws in, over the layer's own host on this run's tier. */
       readonly host?: MaterialHost;
-      /** Override the layer's declared material; `null` draws none. */
-      readonly material?: MaterialName | null;
+      /** Own intensity of the layer's material, 0 to 1, over the surface's `intensity`. */
+      readonly intensity?: number;
       /** The named part of the window frame; defaults to `"sidebar"`. */
       readonly part?: ChromePart;
     }
@@ -498,7 +456,7 @@ export type SurfaceRequest = {
       readonly layer: "popover";
       readonly role?: never;
       readonly host?: MaterialHost;
-      readonly material?: MaterialName | null;
+      readonly intensity?: number;
       /** The named part of the popover layer; defaults to `"menu"`. */
       readonly part?: PopoverPart;
     }
@@ -506,7 +464,7 @@ export type SurfaceRequest = {
       readonly layer: "modal";
       readonly role?: never;
       readonly host?: MaterialHost;
-      readonly material?: MaterialName | null;
+      readonly intensity?: number;
       /** The named part of the modal layer; defaults to `"dialog"`. */
       readonly part?: ModalPart;
     }
@@ -515,7 +473,7 @@ export type SurfaceRequest = {
       readonly layer: SurfaceLayerName;
       readonly role?: never;
       readonly host?: MaterialHost;
-      readonly material?: MaterialName | null;
+      readonly intensity?: number;
       readonly part?: never;
     }
 );
@@ -532,21 +490,19 @@ function requestKey(request: SurfaceRequest): string {
     return `role:${request.role}|n:${nested}|e:${elevation}|i:${interactive}`;
   }
   const host = request.host ?? "own";
-  let material: string;
-  if (request.material === undefined) material = "default";
-  else if (request.material === null) material = "null";
-  else material = request.material;
+  const intensity =
+    request.intensity === undefined ? "default" : String(clampIntensity(request.intensity));
   const part =
     request.layer === "chrome" || request.layer === "popover" || request.layer === "modal"
       ? (request.part ?? LAYER_DEFAULT_PART[request.layer])
       : "";
-  return `layer:${request.layer}|n:${nested}|e:${elevation}|i:${interactive}|h:${host}|m:${material}|p:${part}`;
+  return `layer:${request.layer}|n:${nested}|e:${elevation}|i:${interactive}|h:${host}|s:${intensity}|p:${part}`;
 }
 
 /**
  * Resolve a surface from one request: an in-flow role (`card`, `inset`) in a normal view, or a
  * stacking layer (`chrome`, `dock`, `modal`, `popover`, `toast`, `tooltip`) with its host and
- * optional material override.
+ * optional intensity override.
  */
 export function resolveSurface(request: SurfaceRequest): ResolvedSurface {
   const m = cache();
@@ -557,11 +513,10 @@ export function resolveSurface(request: SurfaceRequest): ResolvedSurface {
   const elevation = request.elevation ?? true;
   let role: SurfaceRole;
   let place: SurfacePlace;
-  let material: MaterialName | null | undefined;
+  let intensity: number | undefined;
   if (request.role !== undefined) {
     role = request.role;
     place = { layer: HOME_LAYER[request.role], host: VIEW_HOST };
-    material = undefined;
   } else {
     const resolved = layerRole(request.layer);
     if (resolved === null) throw new Error(`layer ${request.layer} has no surface role`);
@@ -575,12 +530,12 @@ export function resolveSurface(request: SurfaceRequest): ResolvedSurface {
       host: request.host ?? layerHost(request.layer),
       ...(part === undefined ? {} : { part }),
     };
-    material = request.material;
+    intensity = request.intensity === undefined ? undefined : clampIntensity(request.intensity);
   }
   const out: ResolvedSurface = {
     ...compileSurfaceLayerAt(
       mergeSurfaceSpec(activeSpec().surfaces[role]),
-      { ink: ROLE_INK[role], nested, elevation, material, interactive: request.interactive },
+      { ink: ROLE_INK[role], nested, elevation, intensity, interactive: request.interactive },
       place,
     ),
     role,

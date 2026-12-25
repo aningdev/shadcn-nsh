@@ -7,6 +7,7 @@ import {
   type ResolvedSurface,
   resolveSurface,
   selectTheme,
+  setMaterialIntensity,
   type SurfaceRole,
   type ViewSurfaceRole,
 } from "@shadcn-nsh/theme";
@@ -30,7 +31,7 @@ const ROLES = [
   "overlay",
   "modal",
   "raised",
-  "glass",
+  "dock",
   "hint",
   "indicator",
 ] as const satisfies readonly (SurfaceRole | ControlFaceRole | "indicator")[];
@@ -43,7 +44,7 @@ const LAYER_NAMES = {
   chrome: "chrome",
   overlay: "toast",
   modal: "modal",
-  glass: "dock",
+  dock: "dock",
   hint: "tooltip",
 } as const;
 
@@ -92,6 +93,16 @@ const switchLine = () => {
 };
 
 const shown = signal("Build-time");
+const intensity = signal(0.5);
+
+const dockIntensityLine = () => {
+  const surface = resolveSurface({ layer: "dock" });
+  return JSON.stringify({
+    intensity: intensity(),
+    filter: surface.materialStyle.backdropFilter ?? null,
+    background: surface.materialStyle.backgroundColor ?? null,
+  });
+};
 
 function App() {
   return (
@@ -111,10 +122,26 @@ function App() {
           )}
         </Each>
       </View>
+      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 4 }}>
+        <Each of={[0, 0.5, 1]} key="index">
+          {(value) => (
+            <Button
+              variant="ghost"
+              onPress={() => {
+                setMaterialIntensity(value());
+                intensity.set(value());
+              }}
+            >
+              {`Intensity ${value()}`}
+            </Button>
+          )}
+        </Each>
+      </View>
       <ThemeTransition value={shown()} />
       <SurfaceFrame {...surfaceFrameProps({ layer: "dock" })}>
         <Text>live</Text>
       </SurfaceFrame>
+      <Text>{`dock-intensity=${dockIntensityLine()}`}</Text>
       <Each of={ROLES} key="index">
         {(role) => <Text>{`${role()}=${roleLine(role())}`}</Text>}
       </Each>

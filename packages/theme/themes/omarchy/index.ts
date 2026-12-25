@@ -89,12 +89,9 @@ export const omarchy = defineTheme({
   // Omarchy draws no translucent pane. A material an app asks for keeps its fill nearly solid, so
   // Tokyo Night's dim foreground stays readable over any backdrop.
   materials: {
-    clear: { opacity: { light: 0.5, dark: 0.96 } },
-    glass: { opacity: { light: 0.62, dark: 0.96 } },
-    mist: { opacity: { light: 0.66, dark: 0.96 } },
-    frosted: { opacity: { light: 0.74, dark: 0.96 } },
+    "glass-clear": { opacity: { light: 0.5, dark: 0.96 } },
+    "glass-regular": { opacity: { light: 0.62, dark: 0.96 } },
     acrylic: { opacity: { light: 0.7, dark: 0.96 } },
-    smoked: { opacity: { light: 0.63, dark: 0.96 } },
   },
   surfaces: {
     card: { shadow: null },
@@ -110,7 +107,7 @@ export const omarchy = defineTheme({
     overlay: { shadow: null },
     modal: { shadow: null },
     hint: { shadow: null },
-    glass: {
+    dock: {
       material: null,
       shadow: null,
       light: { border: "border" },

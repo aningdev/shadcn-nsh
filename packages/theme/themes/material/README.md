@@ -17,7 +17,7 @@ Android 的平台主题（`id: "material"`）。`nativeTheme()` 在 `platform.os
 | `overlay`        | `elevation` 3                                                                                     |
 | `modal`          | `elevation` 6；自有表面色，亮 `oklch(0.93251 0.01479 312.24)`、暗 `oklch(0.2859 0.01293 298.633)` |
 | `hint`           | 反色，`elevation` 6，`shadow: "xl"`                                                               |
-| `glass`          | 无玻璃、无模糊，`elevation` 3，底 `popover`                                                       |
+| `dock`           | 无玻璃、无模糊，`elevation` 3，底 `popover`                                                       |
 | `primary`        | 无阴影，底 `primary`                                                                              |
 
 **圆角与曲线。** `control` / `container` / `modal` 为 4 / 12 / 28（Corner Extra Small / Medium / Extra Large），`curve: "circular"`。按钮与 `badge` 全档 `"full"`。字段内徽章（`badge.field`）是 M3 input chip：圆角 8（Corner Small）、`border` 描边、空底，因为字段底就是 `muted`。

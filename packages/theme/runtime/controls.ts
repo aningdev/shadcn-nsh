@@ -38,7 +38,7 @@ function shadeShadow(shade: ShadeExpr): ViewStyle["boxShadow"] {
   const layer =
     shade === "chrome"
       ? "chrome"
-      : shade === "glass"
+      : shade === "dock"
         ? "dock"
         : shade === "modal"
           ? "modal"

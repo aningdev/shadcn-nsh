@@ -4,13 +4,16 @@ import { readableForeground, toOklchText } from "../../../packages/theme/relativ
 import { defineTheme } from "../../../packages/theme/schema";
 import {
   BASE_THEMES,
+  baseIntensityOf,
   baseMaterialOf,
   baseParadigmOf,
   baseSeedsOf,
   baseSpecOf,
   type ConfigSection,
   defaultConfig,
+  effectiveIntensityOf,
   effectiveMaterialOf,
+  intensityChanged,
   materialChanged,
   materialSummary,
   PARADIGM_AXES,
@@ -281,68 +284,94 @@ describe("Theme Studio config", () => {
 
   test("material summary names the material or none", () => {
     expect(materialSummary("acrylic")).toBe("acrylic");
-    expect(materialSummary("clear")).toBe("clear");
+    expect(materialSummary("glass-clear")).toBe("glass-clear");
     expect(materialSummary(null)).toBe("no material");
     expect(materialSummary(undefined)).toBe("no material");
   });
 
-  test("the glass intensity is kept only where it differs from the base's", () => {
-    const base = baseSpecOf("glisse");
-    const config = parseConfig({ v: 1, base: "glisse", materialIntensity: 0.8 });
-    expect(toPatch(config, base).materialIntensity).toBe(0.8);
-    expect(toSource(config)).toContain("materialIntensity: 0.8,");
+  test("a role's intensity is kept only where it differs from the base's", () => {
+    const base = baseSpecOf("apple");
+    expect(baseIntensityOf("apple", "modal")).toBe(1);
+    expect(baseIntensityOf("apple", "overlay")).toBe(0.5);
+    const config = parseConfig({
+      v: 1,
+      base: "apple",
+      intensities: { modal: 0.8, overlay: 0.5 },
+    });
+    expect(config.intensities).toEqual({ modal: 0.8, overlay: 0.5 });
+    expect(effectiveIntensityOf(config, "modal")).toBe(0.8);
+    expect(effectiveIntensityOf(config, "overlay")).toBe(0.5);
+    expect(intensityChanged(config, "modal")).toBe(true);
+    expect(intensityChanged(config, "overlay")).toBe(false);
     expect(sectionChanged(config, "surfaces")).toBe(true);
-    expect(resetSection(config, "surfaces").materialIntensity).toBeUndefined();
-    const same = parseConfig({ v: 1, base: "glisse", materialIntensity: 0.5 });
-    expect(toPatch(same, base).materialIntensity).toBeUndefined();
-    expect(parseConfig({ v: 1, materialIntensity: 3 }).materialIntensity).toBeUndefined();
+    const patch = toPatch(config, base);
+    expect(patch.surfaces).toEqual({ modal: { intensity: 0.8 } });
+    expect(defineTheme(patch).spec.surfaces.modal.intensity).toBe(0.8);
+    expect(toSource(config)).toContain("intensity: 0.8,");
+    expect(resetSection(config, "surfaces").intensities).toBeUndefined();
+    const same = parseConfig({ v: 1, base: "apple", intensities: { modal: 1 } });
+    expect(intensityChanged(same, "modal")).toBe(false);
+    expect(toPatch(same, base).surfaces).toBeUndefined();
+    expect(toSource(same)).not.toContain("intensity:");
   });
 
   test("a material override emits a sparse surface patch and source", () => {
     const config = parseConfig({
       v: 1,
       base: "apple",
-      materials: { overlay: "mica" },
+      materials: { overlay: "glass-regular" },
     });
-    expect(config.materials).toEqual({ overlay: "mica" });
+    expect(config.materials).toEqual({ overlay: "glass-regular" });
     expect(materialChanged(config, "overlay")).toBe(true);
     expect(materialChanged(config, "modal")).toBe(false);
-    expect(effectiveMaterialOf(config, "overlay")).toBe("mica");
+    expect(effectiveMaterialOf(config, "overlay")).toBe("glass-regular");
     expect(baseMaterialOf("apple", "overlay")).toBe("acrylic");
 
     const patch = toPatch(config, baseSpecOf("apple"));
-    expect(patch.surfaces).toEqual({ overlay: { material: "mica" } });
-    expect(defineTheme(patch).spec.surfaces.overlay.material).toBe("mica");
+    expect(patch.surfaces).toEqual({ overlay: { material: "glass-regular" } });
+    expect(defineTheme(patch).spec.surfaces.overlay.material).toBe("glass-regular");
     const source = toSource(config);
     expect(source).toContain("surfaces: {");
     expect(source).toContain("overlay: {");
-    expect(source).toContain('material: "mica",');
+    expect(source).toContain('material: "glass-regular",');
   });
 
   test("material equal to the base is left out of both outputs", () => {
     const config = parseConfig({
       v: 1,
       base: "nsh-gallery",
-      materials: { glass: "glass", overlay: null },
+      materials: { dock: "glass-regular", overlay: null },
     });
-    expect(materialChanged(config, "glass")).toBe(false);
+    expect(materialChanged(config, "dock")).toBe(false);
     expect(materialChanged(config, "overlay")).toBe(false);
     const patch = toPatch(config, baseSpecOf("nsh-gallery"));
     expect(patch.surfaces).toBeUndefined();
     expect(toSource(config)).not.toContain("surfaces:");
   });
 
-  test("the old object material format is ignored as an invalid value", () => {
+  test("unknown roles, old names and invalid intensities are dropped", () => {
     const config = parseConfig({
       v: 1,
       base: "nsh-gallery",
       materials: {
-        glass: { blur: "acrylic" },
+        dock: "glass-regular",
+        glass: "glass-regular",
         overlay: "mica",
         modal: "not-a-material",
+        chrome: { blur: 4 },
+      },
+      intensities: {
+        dock: 0.25,
+        glass: 0.4,
+        chrome: 2,
+        modal: "0.5",
+        overlay: Number.NaN,
+        hint: -0.1,
+        bogus: 0.6,
       },
     });
-    expect(config.materials).toEqual({ overlay: "mica" });
+    expect(config.materials).toEqual({ dock: "glass-regular" });
+    expect(config.intensities).toEqual({ dock: 0.25 });
   });
 
   test("a null material override resolves to no material", () => {
@@ -360,11 +389,11 @@ describe("Theme Studio config", () => {
     const config = parseConfig({
       v: 1,
       base: "apple",
-      materials: { overlay: "mica" },
+      materials: { overlay: "glass-clear" },
     });
     const patch = toPatch(config, baseSpecOf("apple"));
-    expect(patch.surfaces).toEqual({ overlay: { material: "mica" } });
-    expect(defineTheme(patch).spec.surfaces.overlay.material).toBe("mica");
+    expect(patch.surfaces).toEqual({ overlay: { material: "glass-clear" } });
+    expect(defineTheme(patch).spec.surfaces.overlay.material).toBe("glass-clear");
   });
 
   test("invalid material names are dropped and null is kept", () => {
@@ -376,14 +405,14 @@ describe("Theme Studio config", () => {
         chrome: "huge",
         overlay: "acrylic",
         modal: null,
-        hint: "clear",
-        glass: 1,
+        hint: "glass-clear",
+        dock: 1,
       },
     });
     expect(parsed.materials).toEqual({
       overlay: "acrylic",
       modal: null,
-      hint: "clear",
+      hint: "glass-clear",
     });
   });
 
@@ -397,16 +426,10 @@ describe("Theme Studio config", () => {
       seeds: { radius: 4, controlHeight: 32, duration: 200 },
       colors: { light: { primary: "oklch(0.546 0.245 262.881)" } },
       font: { sans: "Inter" },
-      materials: { overlay: "mica" },
+      materials: { overlay: "glass-regular" },
+      intensities: { modal: 0.8 },
     });
-    const sections: ConfigSection[] = [
-      "theme",
-      "seeds",
-      "colors",
-      "paradigm",
-      "materials",
-      "fonts",
-    ];
+    const sections: ConfigSection[] = ["theme", "seeds", "colors", "paradigm", "surfaces", "fonts"];
     for (const section of sections) expect(sectionChanged(full, section)).toBe(true);
 
     const afterTheme = resetSection(full, "theme");
@@ -434,15 +457,17 @@ describe("Theme Studio config", () => {
     expect(afterParadigm.paradigm).toBeUndefined();
     expect(afterParadigm.font?.sans).toBe("Inter");
 
-    const afterMaterials = resetSection(full, "materials");
-    expect(afterMaterials.materials).toBeUndefined();
-    expect(afterMaterials.seeds?.radius).toBe(4);
-    expect(afterMaterials.paradigm?.corner).toBe("full");
-    expect(afterMaterials.font?.sans).toBe("Inter");
+    const afterSurfaces = resetSection(full, "surfaces");
+    expect(afterSurfaces.materials).toBeUndefined();
+    expect(afterSurfaces.intensities).toBeUndefined();
+    expect(afterSurfaces.seeds?.radius).toBe(4);
+    expect(afterSurfaces.paradigm?.corner).toBe("full");
+    expect(afterSurfaces.font?.sans).toBe("Inter");
 
     const afterFonts = resetSection(full, "fonts");
     expect(afterFonts.font).toBeUndefined();
     expect(afterFonts.paradigm?.corner).toBe("full");
     expect(afterFonts.materials).toEqual(full.materials);
+    expect(afterFonts.intensities).toEqual(full.intensities);
   });
 });

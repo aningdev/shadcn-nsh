@@ -24,7 +24,7 @@ const roles: Role[] = [
   "overlay",
   "modal",
   "hint",
-  "glass",
+  "dock",
   "primary",
   "chrome",
 ];
@@ -34,7 +34,7 @@ const LAYER_OF = {
   overlay: "toast",
   modal: "modal",
   hint: "tooltip",
-  glass: "dock",
+  dock: "dock",
 } as const;
 
 const look = (role: Role) =>

@@ -99,7 +99,7 @@ export const glisse = defineTheme({
   materials: {
     // `.lg-glass[data-variant="regular"]`: 16px of frost, 1.5 saturation, a fill at about 60%
     // (75% in dark, where muted text needs it).
-    glass: { blur: 16, saturate: 1.5, opacity: { light: 0.6, dark: 0.75 } },
+    "glass-regular": { blur: 16, saturate: 1.5, opacity: { light: 0.6, dark: 0.75 } },
   },
   surfaces: {
     card: {
@@ -108,7 +108,7 @@ export const glisse = defineTheme({
       dark: { border: "oklch(1 0 0 / 0.08)" },
     },
     chrome: {
-      material: "glass",
+      material: "glass-regular",
       light: { background: "oklch(0.9707 0.0027 286.35)", border: "oklch(1 0 0 / 0.6)" },
       dark: { background: "oklch(0.2178 0 0)", border: "oklch(1 0 0 / 0.08)" },
     },
@@ -118,23 +118,23 @@ export const glisse = defineTheme({
       dark: { background: "oklch(0.2858 0.0036 286.17)", border: "transparent" },
     },
     overlay: {
-      material: "glass",
+      material: "glass-regular",
       light: { border: "oklch(1 0 0 / 0.6)" },
       dark: { border: "oklch(1 0 0 / 0.08)" },
     },
     modal: {
       background: "popover",
-      material: "glass",
+      material: "glass-regular",
       light: { border: "oklch(1 0 0 / 0.6)" },
       dark: { border: "oklch(1 0 0 / 0.08)" },
     },
     hint: {
       background: "popover",
-      material: "glass",
+      material: "glass-regular",
       light: { border: "oklch(1 0 0 / 0.6)" },
       dark: { border: "oklch(1 0 0 / 0.08)" },
     },
-    glass: { dark: { background: "popover" } },
+    dock: { dark: { background: "popover" } },
   },
   feedback: {
     hover: {
@@ -262,7 +262,7 @@ export const glisse = defineTheme({
       "A floating pane is lit along its top and bottom, splits a little colour at its sides, and stands on one wide soft shadow; cards and controls stay close to the page.",
     dos: [
       "Put floating glass over a picture, a colour or scrolling content: over a plain page it reads as a faint outline.",
-      "Keep toolbars and docks on the `glass` role, where iOS, macOS and Android draw system glass that really bends.",
+      "Keep toolbars and docks on the `chrome` and `dock` roles, where iOS, macOS and Android draw system glass that really bends.",
     ],
     donts: ["Do not stack glass on glass: a control inside a pane takes a plain fill."],
     contrastWaivers: [

@@ -103,7 +103,7 @@ const squareTheme = defineTheme({
 });
 ```
 
-A surface's `material` is a name from the shared material table in `packages/theme/materials.ts`: `clear`, `glass`, `mist`, `frosted`, `acrylic`, `smoked` or `mica`, or `null` to draw Solid. The table maps each name to the platform's own material (system glass, iOS `backdropMaterial`, macOS material), its CSS blur, saturation, opacity and optional tint. A theme overrides selected fields of an existing material:
+A surface's `material` is `glass-regular`, `glass-clear` or `acrylic`, or `null` to draw Solid. Its `intensity` says how thick that material is, from `0` (clear) to `1` (thick); `0.5` is the default:
 
 ```tsx
 import { defineTheme } from "shadcn-nsh/theme";
@@ -113,33 +113,34 @@ const glassTheme = defineTheme({
   id: "glass",
   label: "Glass",
   extends: apple.spec,
-  materials: {
-    acrylic: {
-      ios: "regular",
-      macos: "popover",
-      blur: 26,
-      saturate: 1.4,
-      opacity: { light: 0.74, dark: 0.92 },
-      tint: { color: "card", alpha: 0.4 },
-    },
-  },
   surfaces: {
-    overlay: { material: "acrylic" },
-    modal: { material: "mica" },
+    dock: { material: "glass-regular", intensity: 0.3 },
+    modal: { material: "acrylic", intensity: 1 },
+  },
+  materials: {
+    acrylic: { blur: 26, opacity: { light: 0.74, dark: 0.92 } },
   },
 });
 ```
 
-`ThemeSpec.materials` overrides fields of existing material names (`glass`, `ios`, `macos`, `blur`, `saturate`, `opacity`, `tint`); `defineTheme()` rejects unknown names and fields. An untinted material draws the system material as-is and its CSS fill stays untinted. A tinted material requires its tint, laid over the layer background at the material opacity, to keep the role's ink at 4.5:1; the runtime and `bun run theme:contrast` enforce the reading and Linux floors. [Theme specification](./theme#material) lists the built-in materials and platform values.
+Reach for `intensity` first: it changes one surface. `materials` changes a material's `blur`, `saturate` and `opacity` everywhere it is used, and is for matching a design language's own numbers. `glass-clear` hides very little: put icons or large text on it, since small text may be unreadable over a busy picture. [Theme specification](./theme#material) says what each material draws on each platform.
 
-`materialIntensity` sets how thick the theme's glass is, from `0` (clear) to `1` (thick); `0.5` is the material table as written. It moves `clear`, `glass`, `mist` and `frosted` and leaves the other materials alone. The app can change it at runtime, for example from a settings slider:
+The app can move every surface at once, for example from a settings slider. Each keeps its place relative to the others:
 
 ```tsx
 import { materialIntensity, setMaterialIntensity } from "@/lib/ui/theme";
 
-setMaterialIntensity(0.3); // clearer glass in the whole app
+setMaterialIntensity(0.3); // clearer than the theme, everywhere
 materialIntensity(); // 0.3
-setMaterialIntensity(null); // back to the theme's own value
+setMaterialIntensity(0.5); // the theme as written
+```
+
+A surface you draw yourself can state its own intensity; the material still comes from the theme:
+
+```tsx
+const look = resolveSurface({ layer: "dock", intensity: 0.2 });
+
+<View {...look.platformProps} style={look.materialStyle}>
 ```
 
 Popups, dialogs, toasts and tooltips keep the reading floors, so they change little. Bars and docks have no floor: under `0.5`, text on them can fall below 4.5:1 over a busy picture. The library does not store the value; keep it in your app's settings.

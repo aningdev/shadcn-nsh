@@ -1,4 +1,4 @@
-import { hasMaterial, isFillTint, materialOf, tintOf } from "../../packages/theme/materials";
+import { hasMaterial, materialOf } from "../../packages/theme/materials";
 /**
  * Structural, pointer/touch ergonomic, and physics motion invariants (`scripts/theme/check.ts`).
  */
@@ -62,7 +62,7 @@ export const SURFACE_ROLES: readonly SurfaceRole[] = [
   "overlay",
   "modal",
   "hint",
-  "glass",
+  "dock",
 ];
 
 function readTier<T>(v: TieredOrFlat<T>, tier: "pointer" | "touch"): T {
@@ -468,13 +468,20 @@ export function validateThemeInvariants(entry: AppTheme): string[] {
     }
   }
 
-  // 7. Surfaces: opaque fills and glass bounds
-  const GLASS_ROLES: ReadonlySet<SurfaceRole> = new Set([
+  for (const [name, override] of Object.entries(spec.materials ?? {})) {
+    if (!hasMaterial(name)) fail(`materials.${name} is not a built-in material`);
+    if ("tint" in override) {
+      fail(`materials.${name} has removed field tint; the material uses the surface face`);
+    }
+  }
+
+  // 7. Surfaces: opaque fills and material bounds
+  const MATERIAL_ROLES: ReadonlySet<SurfaceRole> = new Set([
     "chrome",
     "overlay",
     "modal",
     "hint",
-    "glass",
+    "dock",
   ]);
   for (const role of SURFACE_ROLES) {
     const s = spec.surfaces[role];
@@ -482,6 +489,7 @@ export function validateThemeInvariants(entry: AppTheme): string[] {
       const merged = { ...s, ...s[mode] };
       const at = `surfaces.${role}.${mode}`;
       if ("glass" in merged) fail(`${at} has removed field glass; use material`);
+      if ("tint" in merged) fail(`${at} has removed field tint; the material uses the face`);
       if ("backdropFilter" in merged) {
         fail(`${at} has removed field backdropFilter; use material`);
       }
@@ -493,46 +501,35 @@ export function validateThemeInvariants(entry: AppTheme): string[] {
           `${at} background fill has alpha ${(fill.a ?? 1).toFixed(3)}; surface fills must be opaque`,
         );
       }
-      for (const [name, override] of Object.entries(spec.materials ?? {})) {
-        if (!hasMaterial(name)) fail(`materials.${name} is not a built-in material`);
-        const tint = tintOf(override, mode);
-        if (
-          tint !== undefined &&
-          !isFillTint(tint) &&
-          layerColor(tint as never, entry, mode) === undefined
-        ) {
-          fail(`materials.${name}.${mode} tint must resolve to a colour`);
+      if (merged.intensity !== undefined) {
+        if (!MATERIAL_ROLES.has(role)) {
+          fail(`${at} intensity is only allowed on chrome, overlay, modal, hint and dock`);
+        }
+        if (!Number.isFinite(merged.intensity) || merged.intensity < 0 || merged.intensity > 1) {
+          fail(`${at} intensity=${merged.intensity} outside [0, 1]`);
         }
       }
       if (merged.material) {
         const materialName = merged.material;
-        if (!GLASS_ROLES.has(role)) {
-          fail(`${at} material is only allowed on chrome, overlay, modal, hint and glass`);
+        if (!MATERIAL_ROLES.has(role)) {
+          fail(`${at} material is only allowed on chrome, overlay, modal, hint and dock`);
         }
         if (!hasMaterial(materialName)) {
-          fail(`${at} uses unknown material "${materialName}"`);
+          fail(`${at} uses unknown material ${JSON.stringify(materialName)}`);
           continue;
         }
         const material = materialOf(entry, materialName);
         if (
           role !== "chrome" &&
-          role !== "glass" &&
+          role !== "dock" &&
           (material.ios === "ultraThin" || material.ios === "thin")
         ) {
           fail(
-            `${at} ios ${material.ios} is only allowed on chrome and glass; overlay, modal and hint need regular, thick or chrome`,
+            `${at} ios ${material.ios} is only allowed on chrome and dock; overlay, modal and hint need regular, thick or chrome`,
           );
         }
-        if (material.glass === "clear" && role !== "glass") {
-          fail(`${at} material glass clear is only allowed on glass`);
-        }
-        const tint = tintOf(material, mode);
-        if (
-          tint !== undefined &&
-          !isFillTint(tint) &&
-          layerColor(tint as never, entry, mode) === undefined
-        ) {
-          fail(`${at} material tint must resolve to a colour`);
+        if (material.glass === "clear" && role !== "dock") {
+          fail(`${at} material glass clear is only allowed on dock`);
         }
       }
     }

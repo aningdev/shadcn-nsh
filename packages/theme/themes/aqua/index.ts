@@ -136,7 +136,7 @@ export const aqua = defineTheme({
     },
     inset: { light: { background: "#ffffff" }, dark: { background: "#1f2226" } },
     modal: { background: "background" },
-    glass: {
+    dock: {
       material: null,
       light: { border: "border" },
       dark: { background: "background", border: "border" },

@@ -277,7 +277,7 @@ const carouselSizes = pointer
 
 /** An arrow's options: `glass` over a photo, and its `diameter`. */
 export interface CarouselArrowOptions {
-  /** Over a photo: glass (`finish.glass`), so the photo shows through. Changing it redraws a mounted
+  /** Over a photo: glass (the `dock` surface), so the photo shows through. Changing it redraws a mounted
    * arrow, without taking a new one.
    */
   glass?: boolean;
