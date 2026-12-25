@@ -85,6 +85,7 @@ describe("keyKind and classifyChanges", () => {
 describe("contractSources and contractMoves", () => {
   test("flags core contract files and token exporter", () => {
     const hits = contractSources([
+      "packages/theme/spec.ts",
       "packages/theme/schema.ts",
       "packages/theme/merge-spec.ts",
       "packages/theme/theme.ts",
@@ -95,6 +96,7 @@ describe("contractSources and contractMoves", () => {
       "packages/theme/themes/apple/index.ts",
     ]);
     expect(hits.map((h) => h.file)).toEqual([
+      "packages/theme/spec.ts",
       "packages/theme/schema.ts",
       "packages/theme/merge-spec.ts",
       "packages/theme/theme.ts",

@@ -1,133 +1,27 @@
-import { afterEach, beforeEach, describe, expect, mock, test } from "bun:test";
+import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 
 import { parseCssColorToRgba } from "../effects";
 import { materialOf, materials } from "../materials";
 import { contrastRatio, over, parseOklchValue } from "../relative-color";
-import { defineTheme, type NshThemeFile, resolvePalette, SHARED_TYPE_SCALE } from "../schema";
-import { controlHeights, controlSpacing } from "../terminal-metrics";
+import { defineTheme, resolvePalette, SHARED_TYPE_SCALE } from "../schema";
 import { ALL_THEMES, apple, material, nshGallery, shadcn, winui } from "../themes";
+import {
+  installNshMock,
+  makeSignal,
+  platformMock,
+  signals,
+  themeFile,
+  tokenCalls,
+} from "./nsh-mock";
 
-// Minimal reactive NSH mock installed before dynamically importing `../runtime/*`.
-type Listener = () => void;
-let currentFlush: Listener | null = null;
+await installNshMock({ desktop: true, idiom: "desktop" });
 
-function makeSignal<T>(initial: T) {
-  let value = initial;
-  const listeners = new Set<Listener>();
-  const getter = (() => {
-    if (currentFlush) listeners.add(currentFlush);
-    return value;
-  }) as (() => T) & { set(next: T): void };
-  getter.set = (next: T) => {
-    if (Object.is(value, next)) return;
-    value = next;
-    for (const fn of Array.from(listeners)) fn();
-  };
-  return getter;
-}
-
-function makeComputed<T>(fn: () => T): () => T {
-  let dirty = true;
-  let cached: T;
-  const markDirty = () => {
-    dirty = true;
-  };
-  return () => {
-    if (dirty) {
-      const prev = currentFlush;
-      currentFlush = markDirty;
-      try {
-        cached = fn();
-        dirty = false;
-      } finally {
-        currentFlush = prev;
-      }
-    }
-    return cached;
-  };
-}
-
-function runEffect(fn: () => void | (() => void)): void {
-  let cleanup: void | (() => void);
-  const run = () => {
-    if (typeof cleanup === "function") cleanup();
-    const prev = currentFlush;
-    currentFlush = run;
-    try {
-      cleanup = fn();
-    } finally {
-      currentFlush = prev;
-    }
-  };
-  run();
-}
-
-const colorSchemeSig = makeSignal<"light" | "dark">("light");
-const reduceMotionSig = makeSignal(false);
-const pixelRatioSig = makeSignal(2);
-const shadersSig = makeSignal(true);
-const accentColorSig = makeSignal<string | null>(null);
-/** The `theme.json` the runtime reads its tokens from (`setTheme`, mocked below). */
-let activeThemeFile: NshThemeFile = nshGallery.theme;
-const tokenCalls = new Map<string, number>();
-
-const platformMock = { os: "macos", desktop: true, idiom: "desktop", version: "26.0" };
-
-await mock.module("nsh", () => ({
-  platform: platformMock,
-  colorScheme: () => colorSchemeSig(),
-  reduceMotion: () => reduceMotionSig(),
-  pixelRatio: () => pixelRatioSig(),
-  shadersAvailable: () => shadersSig(),
-  accentColor: () => accentColorSig(),
-  signal: <T>(initial: T) => makeSignal(initial),
-  computed: <T>(fn: () => T) => makeComputed(fn),
-  effect: (fn: () => void | (() => void)) => runEffect(fn),
-  setTheme: (theme: NshThemeFile | null) => {
-    // A test may hand the runtime a file of its own (one written before the paired foregrounds).
-    activeThemeFile = theme ?? nshGallery.theme;
-  },
-  token: (name: string) => {
-    tokenCalls.set(name, (tokenCalls.get(name) ?? 0) + 1);
-    const mode = colorSchemeSig();
-    if (name in activeThemeFile.cssVars.theme) {
-      const raw = activeThemeFile.cssVars.theme[name];
-      if (name.startsWith("radius")) return Number.parseFloat(raw ?? "0");
-      // NSH reads px dimensions and unitless numbers as numbers; keep the mock faithful.
-      if (typeof raw === "string" && /^-?(?:\d+\.?\d*|\.\d+)(?:px)?$/.test(raw)) {
-        return Number.parseFloat(raw);
-      }
-      return raw;
-    }
-    return activeThemeFile.cssVars[mode][name];
-  },
-  createAnimatedValue: (initial = 0) => {
-    let val = initial;
-    return {
-      get value() {
-        return val;
-      },
-      set(next: number) {
-        val = next;
-      },
-      timing(to: number) {
-        val = to;
-        return Promise.resolve({ finished: true });
-      },
-      spring(to: number) {
-        val = to;
-        return Promise.resolve({ finished: true });
-      },
-    };
-  },
-  Easing: {
-    out: (f: (t: number) => number) => f,
-    in: (f: (t: number) => number) => f,
-    inOut: (f: (t: number) => number) => f,
-    cubic: (t: number) => t,
-    bezier: () => (t: number) => t,
-  },
-}));
+const {
+  colorScheme: colorSchemeSig,
+  reduceMotion: reduceMotionSig,
+  pixelRatio: pixelRatioSig,
+  accentColor: accentColorSig,
+} = signals;
 
 const stateMod = await import("../runtime/state");
 const colorsMod = await import("../runtime/colors");
@@ -1299,20 +1193,6 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
     expect(reads).toBe(3);
     expect(anim.value).toBe(5);
   });
-
-  test("terminal metrics return stable frozen cached objects", () => {
-    const h1 = controlHeights(true, { sm: 24, md: 32, lg: 40 }, 16);
-    const h2 = controlHeights(true, { sm: 20, md: 28, lg: 36 }, 16);
-    expect(h1).toBe(h2);
-    expect(h1).toEqual({ sm: 16, md: 16, lg: 16 });
-    expect(Object.isFrozen(h1)).toBe(true);
-
-    const s1 = controlSpacing(true, { padding: 10, gap: 6 }, 8);
-    const s2 = controlSpacing(true, { padding: 12, gap: 4 }, 8);
-    expect(s1).toBe(s2);
-    expect(s1).toEqual({ padding: 8, gap: 8 });
-    expect(Object.isFrozen(s1)).toBe(true);
-  });
 });
 
 /**
@@ -1339,11 +1219,11 @@ describe("paired foregrounds", () => {
       const name = theme?.id ?? "nsh-gallery";
       expect({ name, card: colors.cardForeground }).toEqual({
         name,
-        card: activeThemeFile.cssVars.light["card-foreground"],
+        card: themeFile().cssVars.light["card-foreground"],
       });
       expect({ name, popover: colors.popoverForeground }).toEqual({
         name,
-        popover: activeThemeFile.cssVars.light["popover-foreground"],
+        popover: themeFile().cssVars.light["popover-foreground"],
       });
       // The card and the overlay name their pair; the roles that name none keep the text's.
       expect({ name, ink: resolveSurface({ role: "card" }).ink }).toEqual({

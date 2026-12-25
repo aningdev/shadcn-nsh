@@ -11,7 +11,7 @@ import type {
   ShadeExpr,
   SlotSize,
   TrackSpec,
-} from "../schema";
+} from "../spec";
 import { colors, pairedInk, resolveColor, resolveTokenAliases, tints } from "./colors";
 import { buttonCorner, resolveCorner, shape, snapStroke, stroke } from "./metrics";
 import { activeSpec, cache, readMode, readTiered, terminal } from "./state";
@@ -49,7 +49,7 @@ function shadeShadow(shade: ShadeExpr): ViewStyle["boxShadow"] {
 }
 
 /** A track as a component draws it: its parts, and the style that paints them. */
-export interface ResolvedTrack {
+interface ResolvedTrack {
   /** The fill; `null`, none. */
   readonly face: string | null;
   /** The edge's colour; `null`, none. */

@@ -11,7 +11,7 @@ await mock.module("react/jsx-runtime", () => ({
   Fragment: null,
 }));
 
-import { installNshMock } from "../../theme/tests/runtime-json-harness";
+import { installNshMock } from "../../theme/tests/nsh-mock";
 
 await installNshMock({ desktop: true, idiom: "terminal" });
 await mock.module("nsh/base", () => ({}));

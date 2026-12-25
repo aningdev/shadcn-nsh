@@ -32,7 +32,7 @@ import type {
   SurfaceLayer,
   SurfaceRole,
   SurfaceSpec,
-} from "../../packages/theme/schema";
+} from "../../packages/theme/spec";
 import { ALL_THEMES } from "../../packages/theme/themes";
 
 export type { Mode };

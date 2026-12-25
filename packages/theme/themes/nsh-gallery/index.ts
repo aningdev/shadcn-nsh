@@ -3,7 +3,7 @@
  * inherit sparsely from (`docs/theme.md`).
  */
 import { GLASS_EDGE } from "../../materials";
-import { defineTheme, type ThemeSpec } from "../../schema";
+import { defineTheme } from "../../schema";
 
 // The official gallery's neutral `on` ground (light `#dbdce0`, dark `#4b4f57`): what it draws
 // under a chosen tool, and here under a pressed button and a list's chosen row.
@@ -12,7 +12,7 @@ const ON = {
   dark: "oklch(0.42689 0.01421 264.414)",
 };
 
-export const baseSpec: ThemeSpec = {
+export const base = defineTheme({
   id: "nsh-gallery",
   label: "NSH Gallery",
   accent: "theme",
@@ -573,28 +573,23 @@ export const baseSpec: ThemeSpec = {
       },
     ],
   },
-};
+}).spec;
 
 // NSH Gallery takes the guide's press depth and timing; the shared base keeps the previous press
 // defaults so flat, spring and platform themes inherit no change.
-const gallerySpec: ThemeSpec = {
-  ...baseSpec,
+export const nshGallery = defineTheme({
+  ...base,
   feedback: {
-    ...baseSpec.feedback,
-    press: { ...baseSpec.feedback.press, compactScale: 0.95 },
-  },
-  controls: {
-    ...baseSpec.controls,
+    ...base.feedback,
+    press: { ...base.feedback.press, compactScale: 0.95 },
   },
   motion: {
-    ...baseSpec.motion,
+    ...base.motion,
     presets: {
-      ...baseSpec.motion.presets,
+      ...base.motion.presets,
       press: { timing: { duration: 180, easing: "soft-settle" } },
     },
   },
-};
+});
 
-export const nshGallery = defineTheme(gallerySpec);
-export const base = baseSpec;
 export default nshGallery;

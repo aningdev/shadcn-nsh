@@ -10,7 +10,7 @@ import {
   replaceRelativeColors,
   rgbToOklch,
 } from "../relative-color";
-import type { ThemeSpec } from "../schema";
+import type { ThemeSpec } from "../spec";
 import { ALL_THEMES } from "../themes";
 
 const near = (actual: number, expected: number, tolerance: number) =>

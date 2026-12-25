@@ -1,8 +1,9 @@
 import { afterEach, describe, expect, test } from "bun:test";
 
-import { SHARED_TYPE_SCALE, type TypeRole } from "../schema";
+import { SHARED_TYPE_SCALE } from "../schema";
+import type { TypeRole } from "../spec";
 import { ALL_THEMES, nshGallery } from "../themes";
-import { installNshMock, themeWithVars } from "./runtime-json-harness";
+import { installNshMock, themeWithVars } from "./nsh-mock";
 
 await installNshMock({ desktop: false, idiom: "phone" });
 

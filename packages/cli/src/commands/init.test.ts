@@ -109,8 +109,6 @@ describe("init --theme", () => {
     expect(out.lines).toContain("write theme.json");
     expect(current.read("theme.json")).toBe(neutralTheme);
     expect(current.read("DESIGN.md")).toBe(neutralDesignMd);
-    expect(current.exists("light.tokens.json")).toBe(false);
-    expect(current.exists("dark.tokens.json")).toBe(false);
     expect(current.exists("lib/ui/semantics.json")).toBe(false);
     expect(current.exists("themes/shadcn/theme.json")).toBe(false);
     expect(current.exists("themes/shadcn/DESIGN.md")).toBe(false);

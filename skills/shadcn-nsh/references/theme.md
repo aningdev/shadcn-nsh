@@ -8,13 +8,12 @@ A theme is **one TypeScript module** — the spec `defineTheme()` compiles — p
 
 ## Files
 
-| File                                    | What it holds                                                                                                                                                                                                                                 |
-| --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `themes/<id>/index.ts`                  | The spec: `tokens`, `metrics`, `elevation`, the seven `surfaces`, `feedback`, `motion`, `controls` — full `ThemeSpec` for `nsh-gallery`, a `defineTheme()` delta for the others                                                               |
-| `theme.json`                            | shadcn `cssVars`: `cssVars.theme` (`font-sans`, `font-mono`, `radius`, `radius-md`, `radius-lg`, `radius-xl`, `scrim` and 85 metrics, type, focus and duration variables), `cssVars.light` / `.dark` (19 core roles, paired inks, chart ramp) |
-| `DESIGN.md`                             | Generated Google Labs DESIGN.md (`alpha`) spec for coding agents                                                                                                                                                                              |
-| `light.tokens.json`, `dark.tokens.json` | W3C DTCG 2025.10 files per appearance (in-file aliases, 6-digit `hex` fallbacks) for Figma Variables, Tokens Studio and Style Dictionary v4                                                                                                   |
-| `lib/ui/theme.ts`                       | `colors`, `resolveSurface`, `controlFace`, `control`, `feedback`, `shape`, `font`, `metrics`, `motion` and `alpha`, read reactively                                                                                                           |
+| File                   | What it holds                                                                                                                                                                                                                                 |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `themes/<id>/index.ts` | The spec: `tokens`, `metrics`, `elevation`, the seven `surfaces`, `feedback`, `motion`, `controls` — full `ThemeSpec` for `nsh-gallery`, a `defineTheme()` delta for the others                                                               |
+| `theme.json`           | shadcn `cssVars`: `cssVars.theme` (`font-sans`, `font-mono`, `radius`, `radius-md`, `radius-lg`, `radius-xl`, `scrim` and 85 metrics, type, focus and duration variables), `cssVars.light` / `.dark` (19 core roles, paired inks, chart ramp) |
+| `DESIGN.md`            | Generated Google Labs DESIGN.md (`alpha`) spec for coding agents                                                                                                                                                                              |
+| `lib/ui/theme.ts`      | `colors`, `resolveSurface`, `controlFace`, `control`, `feedback`, `shape`, `font`, `metrics`, `motion` and `alpha`, read reactively                                                                                                           |
 
 `bun run theme:build` writes these exports from `themes/<id>/index.ts`; edit the spec, not them.
 

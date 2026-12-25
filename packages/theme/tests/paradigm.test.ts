@@ -2,10 +2,9 @@ import { describe, expect, test } from "bun:test";
 
 import { validateThemeInvariants } from "../../../scripts/theme/invariants";
 import { expandParadigm, type ThemeParadigm } from "../paradigm";
-import { defineTheme, EASING_BEZIERS, type ElevationScale } from "../schema";
-import { baseSpec } from "../themes/nsh-gallery";
-
-const base = baseSpec;
+import { defineTheme, EASING_BEZIERS } from "../schema";
+import type { ElevationScale } from "../spec";
+import { base } from "../themes/nsh-gallery";
 
 const themed = (id: string, paradigm: ThemeParadigm) =>
   defineTheme({

@@ -56,6 +56,7 @@ export function changedFiles(ref: string, base = mergeBase(ref)): string[] {
 
 function contractWhy(file: string): string | undefined {
   if (
+    file === "packages/theme/spec.ts" ||
     file === "packages/theme/schema.ts" ||
     file === "packages/theme/merge-spec.ts" ||
     file === "packages/theme/theme.ts" ||

@@ -2,7 +2,8 @@ import { describe, expect, test } from "bun:test";
 
 import { chooseSystemAccent, withSystemAccent } from "../accent";
 import { contrastRatio } from "../relative-color";
-import { type AppTheme, defineTheme } from "../schema";
+import { defineTheme } from "../schema";
+import type { AppTheme } from "../spec";
 import { apple, material, shadcn, winui } from "../themes";
 
 describe("system accent", () => {

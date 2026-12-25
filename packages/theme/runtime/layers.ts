@@ -7,7 +7,7 @@
 import type { MacOsBackdrop } from "nsh";
 
 import type { Material } from "../materials";
-import type { ShadowPart, SurfaceRole } from "../schema";
+import type { ShadowPart, SurfaceRole } from "../spec";
 import type { MaterialHost, MaterialMode, MaterialModeOptions } from "./surfaces";
 
 /** The eight stacking layers, in stacking order. */
@@ -22,7 +22,7 @@ export type PopoverPart = "menu" | "popover";
 export type ModalPart = "dialog" | "fullscreen";
 
 /** The named part of each layer that has parts. */
-export interface LayerParts {
+interface LayerParts {
   readonly chrome: ChromePart;
   readonly popover: PopoverPart;
   readonly modal: ModalPart;
@@ -39,10 +39,10 @@ export const LAYER_DEFAULT_PART: { readonly [L in keyof LayerParts]: LayerParts[
 };
 
 /** How a part's material draws on Windows. */
-export type WindowsPartDraw = "window" | "popup-blur" | "surface";
+type WindowsPartDraw = "window" | "popup-blur" | "surface";
 
 /** One row of the part table: the macOS material name and the Windows drawing. */
-export interface PartMaterial {
+interface PartMaterial {
   readonly macos: NonNullable<MacOsBackdrop["material"]>;
   readonly windows: WindowsPartDraw;
 }

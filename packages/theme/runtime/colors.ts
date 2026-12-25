@@ -5,7 +5,7 @@ import type { Tokens } from "nsh";
 import { token } from "nsh";
 
 import { replaceRelativeColors } from "../relative-color";
-import type { ColorExpr, Mode, ModeOrFlat, ToneColorKey } from "../schema";
+import type { ColorExpr, Mode, ModeOrFlat, ToneColorKey } from "../spec";
 import { activeSpec, cache, isDark, readMode } from "./state";
 
 /** Reactive token proxy object backed by NSH `token()`. */

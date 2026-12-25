@@ -6,6 +6,9 @@ import {
   readableForeground,
   toOklchText,
 } from "../../../packages/theme/relative-color";
+import { defineTheme } from "../../../packages/theme/schema";
+import { applySeeds } from "../../../packages/theme/seeds";
+import type { ThemeSeeds } from "../../../packages/theme/seeds";
 import type {
   AccentSource,
   AppTheme,
@@ -14,10 +17,7 @@ import type {
   PairedForegroundKey,
   ThemePatch,
   ThemeSpec,
-} from "../../../packages/theme/schema";
-import { defineTheme } from "../../../packages/theme/schema";
-import { applySeeds } from "../../../packages/theme/seeds";
-import type { ThemeSeeds } from "../../../packages/theme/seeds";
+} from "../../../packages/theme/spec";
 import { ALL_THEMES } from "../../../packages/theme/themes";
 // The Theme Studio's configuration: the state the inspector edits and the two forms it takes —
 // a sparse `ThemePatch` to apply live, and the TypeScript source of the theme it describes.

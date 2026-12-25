@@ -12,13 +12,13 @@ import {
 } from "../materials";
 import { defineTheme } from "../schema";
 import { nshGallery } from "../themes";
-import { baseSpec } from "../themes/nsh-gallery";
+import { base } from "../themes/nsh-gallery";
 
 const theme = (overrides?: unknown, surfaces?: unknown) =>
   defineTheme({
     id: "test-materials",
     label: "Test Materials",
-    extends: baseSpec,
+    extends: base,
     ...(overrides === undefined ? {} : { materials: overrides }),
     ...(surfaces === undefined ? {} : { surfaces }),
   } as never);

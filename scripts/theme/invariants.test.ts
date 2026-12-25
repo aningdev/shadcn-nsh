@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 
-import { defineTheme, type ThemePatch } from "../../packages/theme/schema";
+import { defineTheme } from "../../packages/theme/schema";
+import type { ThemePatch } from "../../packages/theme/spec";
 import { ALL_THEMES, nshGallery } from "../../packages/theme/themes";
 import { base } from "../../packages/theme/themes/nsh-gallery";
 import { validateThemeInvariants } from "./invariants";

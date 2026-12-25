@@ -1,7 +1,6 @@
 /**
  * One-way compiler from TS specs (`packages/theme/themes/`) to:
  * - `theme.json` (NSH runtime CSS vars, always including `font-sans` / `font-mono`)
- * - `{light,dark}.tokens.json` (W3C DTCG 2025.10 exports)
  * - `DESIGN.md` (Google Labs DESIGN.md spec)
  *
  *   bun run theme:build
@@ -10,9 +9,9 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import type { AppTheme } from "../../packages/theme/schema";
+import type { AppTheme } from "../../packages/theme/spec";
 import { ALL_THEMES, BUILD_ROOT_THEME } from "../../packages/theme/themes";
-import { exportDesignMd, exportDtcgTokens } from "./export";
+import { exportDesignMd } from "./export";
 
 const defaultRepoRoot = path.resolve(import.meta.dir, "..", "..");
 
@@ -24,22 +23,16 @@ export interface CompiledTarget {
 /** Build compiled targets for one `AppTheme`. */
 export function buildThemeTargets(entry: AppTheme): CompiledTarget[] {
   const themeText = `${JSON.stringify(entry.theme, null, 2)}\n`;
-  const lightTokensText = `${JSON.stringify(exportDtcgTokens(entry, "light"), null, 2)}\n`;
-  const darkTokensText = `${JSON.stringify(exportDtcgTokens(entry, "dark"), null, 2)}\n`;
   const designMdText = exportDesignMd(entry);
 
+  const dir = `packages/theme/themes/${entry.id}`;
   const targets: CompiledTarget[] = [
-    { relPath: `packages/theme/themes/${entry.id}/theme.json`, content: themeText },
-    { relPath: `packages/theme/themes/${entry.id}/light.tokens.json`, content: lightTokensText },
-    { relPath: `packages/theme/themes/${entry.id}/dark.tokens.json`, content: darkTokensText },
-    { relPath: `packages/theme/themes/${entry.id}/DESIGN.md`, content: designMdText },
+    { relPath: `${dir}/theme.json`, content: themeText },
+    { relPath: `${dir}/DESIGN.md`, content: designMdText },
   ];
-
   if (entry.id === BUILD_ROOT_THEME) {
     targets.unshift(
       { relPath: "packages/theme/theme.json", content: themeText },
-      { relPath: "packages/theme/light.tokens.json", content: lightTokensText },
-      { relPath: "packages/theme/dark.tokens.json", content: darkTokensText },
       { relPath: "packages/theme/DESIGN.md", content: designMdText },
     );
   }

@@ -48,8 +48,6 @@ describe("add", () => {
     expect(current.exists("lib/ui/schema.ts")).toBe(true);
     expect(current.exists("lib/ui/base.ts")).toBe(true);
     expect(current.exists("lib/ui/preset.ts")).toBe(true);
-    expect(current.exists("light.tokens.json")).toBe(false);
-    expect(current.exists("dark.tokens.json")).toBe(false);
     expect(current.exists("lib/ui/semantics.json")).toBe(false);
     expect(current.read("components/ui/button.tsx")).toContain('from "../../lib/ui/theme"');
     expect(out.lines).toContain("write components/ui/button.tsx");

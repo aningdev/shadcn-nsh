@@ -6,7 +6,7 @@
  * a source. A theme switch is the only GPU path: surfaces draw their fill, edge, sheen, shadow and
  * backdrop blur in CSS.
  */
-import type { ThemeSwitchKind } from "./schema";
+import type { ThemeSwitchKind } from "./spec";
 
 // The noise a dissolve dissolves through.
 const HASH = /* wgsl */ `

@@ -12,10 +12,7 @@ ignorePatterns = [
   # TanStack Router writes this file on every build in its own style and asks to be left out of
   # formatters; formatting it would dirty the tree after a build.
   "apps/website/src/routeTree.gen.ts",
-  # The compiled runtime files, per-appearance DTCG files, and per-theme DESIGN.md docs are
-  # theme:build output in their own style (check:theme owns them).
-  "packages/theme/*.tokens.json",
-  "packages/theme/themes/*/*.tokens.json",
+  # The per-theme DESIGN.md docs are theme:build output in their own style (check:theme owns them).
   "packages/theme/DESIGN.md",
   "packages/theme/themes/*/DESIGN.md",
   # The values page is scripts/theme/semantics.ts output (check:theme owns it): one cell per

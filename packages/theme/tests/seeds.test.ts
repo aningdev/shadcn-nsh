@@ -3,10 +3,10 @@ import { describe, expect, test } from "bun:test";
 import { validateThemeInvariants } from "../../../scripts/theme/invariants";
 import { defineTheme, inheritedSpec, themePatch } from "../schema";
 import type { ThemeSeeds } from "../seeds";
-import { baseSpec } from "../themes/nsh-gallery";
+import { base } from "../themes/nsh-gallery";
 
 const seeded = (id: string, seeds: ThemeSeeds) =>
-  defineTheme({ id, label: id, extends: baseSpec, seeds });
+  defineTheme({ id, label: id, extends: base, seeds });
 
 /**
  * Every `SlotCorner` in the control tree, walked by field name the same way `seeds.ts` walks it,
@@ -74,27 +74,27 @@ function numericCorners(node: unknown): Map<string, number> {
 describe("seeds.radius", () => {
   test("moves the radius roles and every numeric corner by the same delta", () => {
     const theme = seeded("radius", { radius: 12 });
-    const base = numericCorners(baseSpec.controls);
+    const resting = numericCorners(base.controls);
     const corners = numericCorners(theme.spec.controls);
-    expect([...numericCorners(baseSpec.controls).keys()].toSorted()).toEqual([
+    expect([...resting.keys()].toSorted()).toEqual([
       "chart.legend.corner",
       "choice.corner.pointer",
       "choice.corner.touch",
     ]);
-    for (const [path, value] of base) expect(corners.get(path), path).toBe(value + 4);
+    for (const [path, value] of resting) expect(corners.get(path), path).toBe(value + 4);
 
     expect(theme.spec.tokens.radius).toEqual({
       control: 12,
       container: 16,
       modal: 18,
-      curve: baseSpec.tokens.radius.curve,
+      curve: base.tokens.radius.curve,
     });
     expect(theme.spec.controls.choice.corner).toEqual({ pointer: 9, touch: 11 });
     expect(theme.spec.controls.chart.legend.corner).toBe(6.5);
   });
 
   test("finds every corner field, with none left for a future rename to skip", () => {
-    expect(cornerSites(baseSpec.controls).toSorted()).toEqual(CORNER_SITES.toSorted());
+    expect(cornerSites(base.controls).toSorted()).toEqual(CORNER_SITES.toSorted());
   });
 
   test("keeps role references and `full`", () => {
@@ -114,7 +114,7 @@ describe("seeds.radius", () => {
       control: 2,
       container: 6,
       modal: 8,
-      curve: baseSpec.tokens.radius.curve,
+      curve: base.tokens.radius.curve,
     });
     expect(theme.spec.controls.choice.corner).toEqual({ pointer: 0, touch: 1 });
     expect(theme.spec.controls.chart.legend.corner).toBe(0);
@@ -168,7 +168,7 @@ describe("seeds.duration", () => {
     expect(theme.spec.motion.slow.duration).toBe(300);
     expect(theme.spec.motion.slower.duration).toBe(417);
     expect(theme.spec.motion.presets.themeSwitch.duration).toBe(167);
-    expect(theme.spec.motion.base.easing).toBe(baseSpec.motion.base.easing);
+    expect(theme.spec.motion.base.easing).toBe(base.motion.base.easing);
   });
 
   test("rounds to whole milliseconds, never below 1", () => {
@@ -179,13 +179,13 @@ describe("seeds.duration", () => {
   });
 
   test("keeps a theme switch that does not animate at 0", () => {
-    const still: typeof baseSpec = {
-      ...baseSpec,
+    const still: typeof base = {
+      ...base,
       motion: {
-        ...baseSpec.motion,
+        ...base.motion,
         presets: {
-          ...baseSpec.motion.presets,
-          themeSwitch: { ...baseSpec.motion.presets.themeSwitch, duration: 0 },
+          ...base.motion.presets,
+          themeSwitch: { ...base.motion.presets.themeSwitch, duration: 0 },
         },
       },
     };
@@ -208,11 +208,11 @@ describe("seeds merge order", () => {
     const theme = defineTheme({
       id: "l2-wins",
       label: "l2-wins",
-      extends: baseSpec,
+      extends: base,
       seeds: { radius: 12, controlHeight: 32, duration: 200 },
       tokens: { radius: { control: 20 } },
       metrics: { height: { pointer: { md: 36 } } },
-      motion: { base: { duration: 300, easing: baseSpec.motion.base.easing } },
+      motion: { base: { duration: 300, easing: base.motion.base.easing } },
     });
     expect(theme.spec.tokens.radius.control).toBe(20);
     expect(theme.spec.tokens.radius.container).toBe(16);
@@ -225,7 +225,7 @@ describe("seeds merge order", () => {
       defineTheme({
         id: "soft",
         label: "soft",
-        extends: baseSpec,
+        extends: base,
         paradigm: { corner: "lg", shadow: "lg" },
         seeds,
       });
@@ -253,7 +253,7 @@ describe("seeds merge order", () => {
     const redundant = defineTheme({
       id: "redundant",
       label: "redundant",
-      extends: baseSpec,
+      extends: base,
       seeds: { radius: 12 },
       tokens: { radius: { control: 12 } },
     });
@@ -272,11 +272,11 @@ describe("seeds merge order", () => {
 
   test("no seeds is exactly the previous merge", () => {
     const id = "no-seeds";
-    const plain = defineTheme({ id, label: id, extends: baseSpec });
-    const empty = defineTheme({ id, label: id, extends: baseSpec, seeds: {} });
+    const plain = defineTheme({ id, label: id, extends: base });
+    const empty = defineTheme({ id, label: id, extends: base, seeds: {} });
     expect(empty.spec).toEqual(plain.spec);
 
-    const { id: _id, label: _label, meta: _meta, ...baseRest } = baseSpec;
+    const { id: _id, label: _label, meta: _meta, ...baseRest } = base;
     const { id: _themeId, label: _themeLabel, meta: _themeMeta, ...specRest } = plain.spec;
     expect(specRest).toEqual(baseRest);
   });

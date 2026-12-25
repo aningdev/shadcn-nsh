@@ -2,13 +2,8 @@ import { describe, expect, test } from "bun:test";
 
 import { withSystemAccent } from "../accent";
 import { parseOklchValue, replaceRelativeColors } from "../relative-color";
-import {
-  compileNshTheme,
-  type CorePalette,
-  defineTheme,
-  type Mode,
-  resolvePalette,
-} from "../schema";
+import { compileNshTheme, defineTheme, resolvePalette } from "../schema";
+import type { CorePalette, Mode } from "../spec";
 import { material } from "../themes";
 
 const NEUTRALS = [

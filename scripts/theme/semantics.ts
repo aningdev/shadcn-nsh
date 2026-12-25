@@ -4,7 +4,7 @@
  *   bun run docs:semantics           # write the page
  *   bun run docs:semantics --check   # exit 1 when the page is stale
  *
- * Reads the compiled Theme v7 objects directly from `packages/theme/themes` (`docs/theme.md`):
+ * Reads the compiled themes directly from `packages/theme/themes` (`docs/theme.md`):
  * 1. colours   (`theme.json` `cssVars`)
  * 2. shape     (`tokens.radius`)
  * 3. typography (`metrics.typography`)
@@ -13,12 +13,12 @@
  * 6. motion    (`motion` timings, spring, and presets)
  * 7. surfaces  (7 surface roles, light/dark folded)
  * 8. elevation (`elevation` shadow scales, light/dark folded)
- * 9. controls  (19 sparse control recipes and the 2 control faces)
+ * 9. controls  (the control slots and the 2 control faces)
  */
 import fs from "node:fs";
 import path from "node:path";
 
-import type { AppTheme, SurfaceSpec } from "../../packages/theme/schema";
+import type { AppTheme, SurfaceSpec } from "../../packages/theme/spec";
 import { CORE_THEMES } from "../../packages/theme/themes";
 
 const ROOT = path.resolve(import.meta.dir, "../..");
@@ -179,7 +179,7 @@ function resolveSurfaceSide(spec: SurfaceSpec, mode: "light" | "dark"): Json {
   return out;
 }
 
-/** Walk a Theme v7 sub-object, folding `{ pointer, touch }`, `{ light, dark }`, and `SurfaceSpec`. */
+/** Walk a part of a spec, folding `{ pointer, touch }`, `{ light, dark }`, and `SurfaceSpec`. */
 export function walkCells(node: unknown, prefix: string, cells: Cells = new Map()): Cells {
   if (isObject(node)) {
     const faceField = /(?:^|\.)(?:face|edge|shade|[A-Za-z]+Face)$/.test(prefix);
@@ -732,7 +732,7 @@ function intro(themes: Theme[]): string {
 
 > 本页由 \`bun run docs:semantics\` 生成，请勿手改：修改 \`packages/theme/themes/\` 源码或生成器 \`scripts/theme/semantics.ts\` 后重新生成。\`bun run check:theme\` 会校验一致性。
 
-本页列出 Theme v7 下${chineseCount(themes.length)}套主题（${names}）解析后的语义字段。架构与角色见 [\`theme.md\`](theme.md)，组件怎么读这些值见 [\`component-authoring.md\`](component-authoring.md)。
+本页列出${chineseCount(themes.length)}套主题（${names}）解析后的语义字段。架构与角色见 [\`theme.md\`](theme.md)，组件怎么读这些值见 [\`component-authoring.md\`](component-authoring.md)。
 
 - **两值折叠**：\`a / b\` 表示两组取值不同（颜色与 \`surfaces\`/\`elevation\` 为 \`light / dark\`，\`metrics\` 为 \`pointer / touch\`）；一致时仅写一项。
 - **缺省标记**：\`—\` 表示该字段未设置或为 \`null\`。

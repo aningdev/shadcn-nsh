@@ -25,7 +25,7 @@ import type {
   SurfaceRole,
   SurfaceSpec,
   ThemeSpec,
-} from "../../../../packages/theme/schema";
+} from "../../../../packages/theme/spec";
 import { ALL_THEMES } from "../../../../packages/theme/themes/index";
 import { type Palette, type PaletteId, PALETTES } from "../../../showcase/lib/palettes";
 

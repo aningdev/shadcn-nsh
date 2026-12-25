@@ -5,7 +5,7 @@
  * Durations and hit targets stay inside `scripts/theme/invariants.ts`.
  */
 import { mergeSpec } from "./merge-spec";
-import type { EasingName, ElevationScale, SlotCorner, ThemePatch, TimingSpec } from "./schema";
+import type { EasingName, ElevationScale, SlotCorner, ThemePatch, TimingSpec } from "./spec";
 
 /** Corner family for controls and containers, on five levels. */
 export type ParadigmCorner = "none" | "sm" | "md" | "lg" | "full";
