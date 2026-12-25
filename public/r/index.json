@@ -921,6 +921,19 @@
       ]
     },
     {
+      "name": "segment-look",
+      "type": "registry:lib",
+      "title": "Segment look",
+      "description": "The segmented track, its sliding plate and its segments, shared by `Tabs` and `SegmentedControl`.",
+      "files": [
+        {
+          "path": "packages/ui/lib/segment-look.ts",
+          "type": "registry:lib",
+          "target": "lib/ui/segment-look.ts"
+        }
+      ]
+    },
+    {
       "name": "calendar-look",
       "type": "registry:lib",
       "title": "Calendar look",

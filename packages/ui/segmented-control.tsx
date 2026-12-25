@@ -9,28 +9,16 @@ import {
   type RadioProps as BaseSegmentedControlItemProps,
 } from "nsh/base";
 
-import {
-  CAPSULE_RADIUS,
-  colors,
-  control,
-  controlHeight,
-  feedback,
-  follow,
-  font,
-  iconSize,
-  motion,
-  rounded,
-  stroke,
-} from "../theme";
-import { disabledClass, enabledStateClass } from "./lib/feedback";
+import { colors, control, follow, iconSize, motion } from "../theme";
 import { joinFieldState, useFieldControl } from "./lib/field-state";
 import { selectionHaptic } from "./lib/haptics";
 import { Icon, type IconSource } from "./lib/icons";
-import { inkClass, joinClass, lookClasses, weightClass } from "./lib/look";
+import { joinClass } from "./lib/look";
 import { cssMotion, motionClass } from "./lib/motion";
-import { BAR_TEXT_CAP, controlSize } from "./lib/sizes";
+import { segmentLabelSize, segmentTrack } from "./lib/segment-look";
+import { BAR_TEXT_CAP } from "./lib/sizes";
 import { baseChange, type ChangeDetails, type ChangeReport, createControllable } from "./lib/state";
-import { type Live, partTestID, pointer, read } from "./lib/utils";
+import { type Live, partTestID, read } from "./lib/utils";
 
 /**
  * How tall a segment is: `sm` (`controlHeight.sm`), `md` (the theme's tab strip,
@@ -99,23 +87,6 @@ export type SegmentedControlItemProps = Omit<
 interface SegmentedControlBox {
   readonly x: number;
   readonly width: number;
-}
-
-/** The props a segment's look is asked for. */
-interface SegmentState {
-  selected: Live<boolean | undefined>;
-  disabled?: Live<boolean | undefined>;
-}
-
-/** The props a segment's look gives it. */
-interface SegmentLook {
-  /** The segment's paint (its corner, its edge, its resting and `checked:` ink) as classes. */
-  readonly class: string;
-  readonly style: ViewStyle;
-  readonly hoverStyle: ViewStyle | undefined;
-  readonly activeStyle: ViewStyle | undefined;
-  readonly focusVisibleStyle: ViewStyle;
-  readonly hitSlop?: { top: number; bottom: number };
 }
 
 /** What a `SegmentedControlItem` takes from its control. */
@@ -359,171 +330,37 @@ function SegmentLabel(props: {
 
 // Private looks
 
-/** The icon at a segment's side, and the room it keeps in the label row. */
-const SEGMENT_ICON = 14;
-/** A segment's label: 13, or 12 on a small control (no type role has this size: a segment's label
- * is the tab strip's); `lg` takes the theme's label role. */
-const SEGMENT_LABEL = 13;
-const SEGMENT_LABEL_SMALL = 12;
-
 /**
- * A segmented control's look: a sunken track with a plate that slides to the chosen segment, and
- * the segment's own box as that plate — the pointer's hover lands exactly where the plate does. A
- * `md` track is `controlSize.tabs` high, its corners concentric with the plate; `sm` is
- * `controlHeight.sm` high with a smaller label and `lg` is `controlHeight.lg` high with the
- * theme's label role and the middle icon (`inset` and padding continue the step symmetrically;
- * the theme has no larger track step). The track is as wide as its segments with a
- * pointer (`fill` shares it, as a touch screen always does). The theme's `tabs` recipe draws it
- * (`control("tabs")`: the track's face and edge, the plate's surface, the chosen label's weight),
- * because a strip of tabs and a row of segments are the same control to the theme.
- *
- * The track's and the plate's paint are classes (the app's `class` comes after them); where the
- * plate sits and its backdrop blur stay style. `item(state)`: a segment's props (its paint as
- * classes, hover on the others, the focus ring, dimmed while disabled).
+ * A segmented control's look: the shared segmented track (`segmentTrack`) with a plate that slides
+ * to the chosen segment, and the label and icon sizes of its step.
  */
 function segmentedLook(size?: Live<SegmentedControlSize>, fill?: Live<boolean>) {
-  const small = () => read(size) === "sm";
-  const large = () => read(size) === "lg";
-  const spread = () => !pointer || !!read(fill);
-  // The track's padding, and the room the plate keeps inside it: the same step, so a segment's own
-  // box is the plate's box — the one the pointer's hover paints. `lg` continues the 2/3/4
-  // symmetric step (no theme value above the `md` track).
-  const inset = () => (small() ? 2 : large() ? 4 : 3);
-  const height = () => (small() ? controlHeight.sm : large() ? controlHeight.lg : controlSize.tabs);
-  const pill = () => control("tabs").track.corner === CAPSULE_RADIUS;
-  const plateHeight = () => height() - inset() * 2;
-  // The track's corner, and the plate's one step inside it — concentric: `tabs.track.corner`
-  // (`full` snaps to half the strip's height), with the curve the theme states for corners.
-  const radius = () => {
-    const corner = control("tabs").track.corner;
-    return corner === CAPSULE_RADIUS ? height() / 2 : corner;
-  };
-  const corners = (step = 0) => rounded(radius(), step);
-  const plate = () => control("tabs").indicator.style;
-  const plateBorderWidth = () => {
-    const edge = plate().borderColor;
-    return edge === undefined || edge === "transparent" ? 0 : stroke.control;
-  };
-  // The track's paint: the theme's corner, face and edge, as the class an app's `class` restyles.
-  const trackFace = (): ViewStyle => ({ ...corners(), ...control("tabs").track.style });
-  const face = (): ViewStyle => ({
-    ...corners(inset()),
-    borderWidth: plateBorderWidth(),
-    borderColor: "transparent",
-  });
-  // The plate's paint, as the class the control's own view wears.
-  const plateFace = (): ViewStyle => ({ ...face(), ...plate() });
+  const track = segmentTrack({ chosen: "checked", size, fill });
   return {
     get class(): string {
-      return lookClasses(trackFace()).class;
+      return track.class;
     },
     get style(): ViewStyle {
-      return {
-        minHeight: height(),
-        flexDirection: "row",
-        alignSelf: spread() ? "stretch" : "flex-start",
-        gap: 2,
-        padding: inset(),
-        ...lookClasses(trackFace()).rest,
-      };
+      return track.style;
     },
-    /** A segment's label size: the small control's beside a smaller track, the theme's label role
-     * on `lg`. */
     get labelSize(): number {
-      return small() ? SEGMENT_LABEL_SMALL : large() ? font.size("label") : SEGMENT_LABEL;
+      return segmentLabelSize(read(size));
     },
     /** A segment's icon side: 14 at `sm` and `md`, the middle theme icon at `lg`. */
     get iconSize(): number {
-      return large() ? iconSize.md : SEGMENT_ICON;
+      return read(size) === "lg" ? iconSize.md : 14;
     },
     /** The plate's frame: the track's inside, where the plate's segment sits. */
     get frameStyle(): ViewStyle {
-      return { position: "absolute", top: inset(), bottom: inset(), start: inset(), end: inset() };
+      const step = track.inset;
+      return { position: "absolute", top: step, bottom: step, start: step, end: step };
     },
     get plateClass(): string {
-      return lookClasses(plateFace()).class;
+      return track.plateClass;
     },
     get plateStyle(): ViewStyle {
-      return { ...lookClasses(plateFace()).rest };
+      return track.plateStyle;
     },
-    item(state: SegmentState, iconOnly?: boolean): SegmentLook {
-      // The segment's box: its corner and its (transparent) edge, and the label's ink and weight —
-      // the resting ones and the `checked:` ones, so an app's `class` on the segment (plain or
-      // under `checked:`) restyles the label.
-      return {
-        get class(): string {
-          return [
-            lookClasses(face()).class,
-            inkClass(colors.mutedForeground),
-            inkClass(control("tabs").indicator.ink, "checked"),
-            weightClass(font.weight("label")),
-            control("tabs").selectedWeight
-              ? weightClass(control("tabs").selectedWeight, "checked")
-              : "",
-            enabledStateClass(read(state.disabled) ?? false, hoverOf(state), "hover"),
-            enabledStateClass(read(state.disabled) ?? false, pressed(), "active"),
-            disabledClass(),
-          ]
-            .filter(Boolean)
-            .join(" ");
-        },
-        get style(): ViewStyle {
-          return {
-            flexDirection: "row",
-            alignItems: "center",
-            justifyContent: "center",
-            gap: SEGMENT_GAP,
-            // A shared track divides between its segments; otherwise each is as wide as its label.
-            ...(spread() ? { flex: 1 } : { flexShrink: 0 }),
-            // Concentric with a capsule track: a segment's plate is never narrower than it is tall,
-            // so a short label ("10", "1") stays a round or horizontal capsule instead of standing
-            // on end against the track's semicircle.
-            ...(pill() || iconOnly ? { minWidth: plateHeight() } : {}),
-            // An icon-only segment has no label to pad: its box is the plate's height square.
-            ...(iconOnly
-              ? { paddingHorizontal: 0 }
-              : {
-                  paddingHorizontal: pill()
-                    ? small()
-                      ? 10
-                      : large()
-                        ? 16
-                        : 12
-                    : spread()
-                      ? large()
-                        ? 10
-                        : 8
-                      : large()
-                        ? 12
-                        : 10,
-                }),
-            ...lookClasses(face()).rest,
-          };
-        },
-        get hoverStyle() {
-          return read(state.disabled) ? undefined : lookClasses(hoverOf(state)).rest;
-        },
-        get activeStyle(): ViewStyle | undefined {
-          return read(state.disabled) ? undefined : lookClasses(pressed()).rest;
-        },
-        get focusVisibleStyle(): ViewStyle {
-          return feedback.focusRing();
-        },
-        get hitSlop() {
-          const slop = feedback.touchSlop(height());
-          return slop === undefined ? undefined : { top: slop, bottom: slop };
-        },
-      };
-    },
+    item: track.segment,
   };
 }
-
-/** The room between a segment's icon and its label. */
-const SEGMENT_GAP = 6;
-
-/** A pressed segment dims, as a pressed tab does. */
-const pressed = (): ViewStyle => ({ opacity: feedback.passive.pressedOpacity });
-
-/** Under the pointer, a segment that is neither chosen nor disabled. */
-const hoverOf = (state: SegmentState) =>
-  read(state.selected) || read(state.disabled) ? undefined : feedback.hoverStyle();
