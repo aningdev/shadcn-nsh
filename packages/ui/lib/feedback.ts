@@ -17,8 +17,8 @@ import { arbitraryValue, lookClasses, type LookState, type LookVariant, stateCla
 /** The states a focus ring can hang on. */
 type FocusState = "focus" | "focus-within" | "focus-visible";
 
-/** The theme role a ring draws in: the accent `ring`, a field's `primary-ink`, or the danger tone. */
-type FocusTone = "ring" | "primary-ink" | "destructive";
+/** The theme role a ring draws in: the accent `ring`, a field's `primary-line`, or the danger tone. */
+type FocusTone = "ring" | "primary-line" | "destructive";
 
 /** Options of `focusRingClass`. */
 interface FocusRingClassOptions {
@@ -28,7 +28,7 @@ interface FocusRingClassOptions {
   offset?: number;
   /** Draw the ring inside the node: its offset is its width, negated. */
   inset?: boolean;
-  /** Draw another ring than the active `feedback.focus` (a field's accent-ink outline). */
+  /** Draw another ring than the active `feedback.focus` (a field's accent outline). */
   values?: FocusRingValues;
   /** Include the invisible ring at rest, so a field's edge can fade into it. */
   rest?: boolean;

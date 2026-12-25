@@ -470,7 +470,7 @@ function interactionPatch(interaction: ParadigmInteraction): ParadigmPatch {
       feedback: { focus: { style: "outline", width: 2, offset: 0 } },
       controls: {
         field: {
-          edge: { sides: false, bottom: "primary-ink" },
+          edge: { sides: false, bottom: "primary-line" },
           focus: { line: true, width: 2, shape: "edge" },
         },
       },

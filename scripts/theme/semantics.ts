@@ -268,7 +268,7 @@ export const SECTIONS: Section[] = [
     id: "colours",
     title: "颜色角色（`theme.json`）",
     field: "角色",
-    note: "`theme.json` 的 `cssVars`：28 个亮暗角色（19 个调色板键、4 个配对前景、5 个图表系列）与 1 个外观无关角色（`scrim`）。`primary` 是主操作的填充；`primary-ink` 是强调色的墨色（链接、指示条、选中标记），未设时等于 `primary`。",
+    note: "`theme.json` 的 `cssVars`：29 个亮暗角色（19 个调色板键、编译派生的 `primary-line`、4 个配对前景、5 个图表系列）与 1 个外观无关角色（`scrim`）。`primary` 是主操作的填充；`primary-ink` 是强调色的墨色（链接、强调文字），未设时等于 `primary`；`primary-line` 是强调色的线与标记（字段获焦边、caret、指示条、勾），由编译器派生：`primary` 对页面、卡片与浮层都达到 `3:1` 时就是它，否则取 `primary-ink`。",
     rows: colourCells,
   },
   {
@@ -322,7 +322,7 @@ export const SECTIONS: Section[] = [
 ];
 
 const DESCRIPTIONS: Record<string, string> = {
-  // theme.json 28 per-mode colour roles
+  // theme.json 29 per-mode colour roles
   background: "页面画布的底",
   card: "卡片与面板的底",
   popover: "浮层与菜单的底",
@@ -331,7 +331,9 @@ const DESCRIPTIONS: Record<string, string> = {
   "muted-foreground": "次要文字与图标",
   primary: "主操作与强调色的填充",
   "primary-foreground": "主操作填充上的字与图标",
-  "primary-ink": "强调色的墨色：链接、指示条、选中标记、图标与边线（缺省 `primary`）",
+  "primary-ink": "强调色的墨色：链接、强调文字与随文字的图标（缺省 `primary`）",
+  "primary-line":
+    "强调色的线与标记：字段获焦边、caret、指示条、勾（派生：`primary` 达到 3:1 时取它，否则 `primary-ink`）",
   secondary: "次操作控件的填充",
   accent: "悬停与选中项的浅高亮底",
   border: "容器与控件的常规发丝线",
@@ -501,7 +503,7 @@ const DESCRIPTIONS: Record<string, string> = {
   "controls.field.focus.line": "输入框获焦时是否加粗底线",
   "controls.field.focus.width": "输入框获焦线宽",
   "controls.field.focus.shape":
-    "输入框获焦的画法：edge 为边加两道描边，ring 为主题焦点环；颜色恒为 primary-ink",
+    "输入框获焦的画法：edge 为边加两道描边，ring 为主题焦点环；颜色恒为 primary-line",
   "controls.field.focus.face": "输入框获焦时底色；none 沿用静止底色",
   "controls.choice.size": "选择控件命中或视觉方框外尺寸",
   "controls.choice.box": "选择控件框体尺寸",

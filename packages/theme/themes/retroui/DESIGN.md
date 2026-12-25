@@ -24,6 +24,7 @@ colors:
     warning: "#8e5400"
     destructive: "#e63946"
     primary-ink: "#866300"
+    primary-line: "#866300"
     card-foreground: "#000000"
     popover-foreground: "#000000"
     secondary-foreground: "#ffffff"
@@ -53,6 +54,7 @@ colors:
     warning: "#f0ba59"
     destructive: "#e63946"
     primary-ink: "#ffdb33"
+    primary-line: "#ffdb33"
     card-foreground: "#f5f5f5"
     popover-foreground: "#f5f5f5"
     secondary-foreground: "#f5f5f5"
@@ -223,6 +225,7 @@ RetroUI's neo-brutalist light and dark: warm paper and ink black, a yellow `prim
 - **`warning`**: light `#8e5400`, dark `#f0ba59`
 - **`destructive`**: light `#e63946`, dark `#e63946`
 - **`primary-ink`**: light `#866300`, dark `#ffdb33`
+- **`primary-line`**: light `#866300`, dark `#ffdb33`
 - **`card-foreground`**: light `#000000`, dark `#f5f5f5`
 - **`popover-foreground`**: light `#000000`, dark `#f5f5f5`
 - **`secondary-foreground`**: light `#ffffff`, dark `#f5f5f5`

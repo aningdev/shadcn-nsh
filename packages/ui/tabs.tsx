@@ -554,7 +554,7 @@ function underlineTabsLook(o?: { orientation?: Live<"horizontal" | "vertical"> }
   // The accent line, and the hairline under the strip.
   const line = (): ViewStyle => ({
     borderRadius: TAB_LINE / 2,
-    backgroundColor: colors.primaryInk,
+    backgroundColor: colors.primaryLine,
   });
   const rule = (): ViewStyle => ({ backgroundColor: colors.line });
   return {

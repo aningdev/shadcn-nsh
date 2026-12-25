@@ -59,12 +59,14 @@ const roles: [string, string, number, string][] = [
   ["popover-foreground", "popover", TEXT, "a paired ink on its surface"],
   ["secondary-foreground", "secondary", TEXT, "a paired ink on its surface"],
   ["accent-foreground", "accent", TEXT, "a paired ink on its surface"],
-  // `primary` is the emphasis fill; `primary-ink` is that accent as ink for links, indicators
-  // and selected marks. The ink has to read as text on every ground a component lays it on; the
-  // mark floor (3:1, WCAG 1.4.11) is the same check one step down, so it needs no rows of its own.
+  // `primary` is the emphasis fill; `primary-ink` is that accent as text, and `primary-line` as a
+  // line or a mark (a focused field's edge, an indicator, a check), at the non-text floor.
   ["primary-ink", "background", TEXT, "the emphasis ink on the page"],
   ["primary-ink", "card", TEXT, "the emphasis ink on a card"],
   ["primary-ink", "popover", TEXT, "the emphasis ink on a popover"],
+  ["primary-line", "background", NON_TEXT, "an accent line on the page"],
+  ["primary-line", "card", NON_TEXT, "an accent line on a card"],
+  ["primary-line", "popover", NON_TEXT, "an accent line on a popover"],
   ["ring", "background", NON_TEXT, "the focus ring on the page"],
   ["ring", "card", NON_TEXT, "the focus ring on a card"],
   ["ring", "popover", NON_TEXT, "the focus ring on a popover"],

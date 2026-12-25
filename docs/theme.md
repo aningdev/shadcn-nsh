@@ -41,7 +41,7 @@ flowchart TB
 
   subgraph L2 ["L2 语义规范层 · ThemeSpec"]
     direction LR
-    S_Tok["tokens\n19 调色板键 + 派生前景与图表 + 圆角 + 字体"]
+    S_Tok["tokens\n19 调色板键 + 派生线条色、前景与图表 + 圆角 + 字体"]
     S_Met["metrics & elevation\n双端尺寸刻度 + 投影表"]
     S_Surf["surfaces（7 个结构面）\n填充 + 材质通道"]
     S_Ctrl["controls（17 组控件槽）\n支持 { surface } 引用材质"]
@@ -68,7 +68,7 @@ flowchart TB
 
 | 层级                | 模块路径                                          | 职责边界                                                                                                                                                                                                                                                                                                                |
 | ------------------- | ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **L0 基线输出层**   | `theme.json`                                      | 92 个共享变量（7 个字体 / 圆角 / scrim，加 85 个数值、字号、焦点与时长）与明暗各 28 个语义色（19 个调色板键、4 个配对前景、5 个图表系列），供 Tailwind 类名与纯 CSS 兜底消费                                                                                                                                            |
+| **L0 基线输出层**   | `theme.json`                                      | 92 个共享变量（7 个字体 / 圆角 / scrim，加 85 个数值、字号、焦点与时长）与明暗各 29 个语义色（19 个调色板键、派生的 `primary-line`、4 个配对前景、5 个图表系列），供 Tailwind 类名与纯 CSS 兜底消费                                                                                                                     |
 | **L1 范式组合层**   | `packages/theme/paradigm.ts`、`seeds.ts`          | 8 个正交的创作轴：`corner`（圆角）、`size`（尺寸档位）、`border`（边宽）、`borderContrast`（边显隐）、`shadow`（阴影深度）、`interaction`（交互反馈）、`speed`（时长与切换）、`bounce`（弹簧与按压形变）；以及 3 个连续旋钮 `seeds`（`radius`、`controlHeight`、`duration`）。两者展开后都不留在解析后的 `ThemeSpec` 上 |
 | **L2 语义规范层**   | `packages/theme/spec.ts`                          | 解析后的完整 `ThemeSpec`。`SurfaceLayer` 是不透明底色加可选的 `material` 与 `intensity`（见下文「材质」）；`sheen` 是内光通道                                                                                                                                                                                           |
 | **L3 响应式编译层** | `packages/theme/runtime/*`                        | `epoch` 订阅 `selectedTheme`、`colorScheme`、`pixelRatio`、`shadersAvailable`、`reduceMotion` 五个信号。任一变化，整张派生缓存表作废重算；`compileSurfaceLayer` 直接产出对应档位的样式与 uniform                                                                                                                        |
@@ -107,8 +107,9 @@ flowchart TB
 
 `theme.json` 里的数值可以直接在类名里读，例如在 `cssVars.theme` 把 `height-md` 改成 `40px`、`height-md-touch` 改成 `48px` 后使用 `h-(--height-md)`；组件经 `metrics.height.md` 读到同一个值。**编辑 `theme.json` 只改构建时主题**：`selectTheme(theme)` 换掉整套主题，不会与编辑后的 `theme.json` 合并；它也绕过了 `defineTheme()` 的检查（4pt 网格、触屏不小于指针等），这些检查只发生在 TypeScript spec 经 `defineTheme()` 编译时。反过来，应用改构建时主题复制来的 spec 里这些数值时，要同时改 `theme.json` 的同名键（与颜色、圆角一样），否则仍以旧 token 为准。
 
-`cssVars.light` 与 `cssVars.dark` 各 28 键。19 个调色板键来自 `tokens.light` / `tokens.dark`：`background`、`card`、`popover`、`muted`、`foreground`、`muted-foreground`、`primary`、`primary-foreground`、`primary-ink`、`secondary`、`accent`、`border`、`line`、`input`、`ring`、`info`、`success`、`warning`、`destructive`。`primary` 是主操作的填充；`primary-ink` 是强调色当墨用的角色（链接、图标、指示条、选中标记、焦点边与 caret），调色板里可选，缺省 `var(--primary)`。其余是编译出的派生键，每个面都有配对的墨色：
+`cssVars.light` 与 `cssVars.dark` 各 29 键。19 个调色板键来自 `tokens.light` / `tokens.dark`：`background`、`card`、`popover`、`muted`、`foreground`、`muted-foreground`、`primary`、`primary-foreground`、`primary-ink`、`secondary`、`accent`、`border`、`line`、`input`、`ring`、`info`、`success`、`warning`、`destructive`。`primary` 是主操作的填充；`primary-ink` 是强调色当字用的角色（链接、强调文字与随它的图标），调色板里可选，缺省 `var(--primary)`。其余是编译出的派生键，每个面都有配对的墨色：
 
+- `primary-line`：强调色当线与标记用（字段获焦边、caret、指示条、拖放线、勾）。主题不能写：`primary` 对 `background` / `card` / `popover` 都达到 `3:1` 时是 `var(--primary)`，否则是 `var(--primary-ink)`（官方画廊亮色的青柠）。
 - `card-foreground`、`popover-foreground`、`secondary-foreground`、`accent-foreground`：调色板里可选，缺省 `var(--foreground)`。
 - `chart-1` … `chart-5`：调色板里可选，缺省依次为 `var(--primary)`、`var(--info)`、`var(--success)`、`var(--warning)`、`var(--destructive)`；设计语言有自己图表色的主题写上（shadcn/ui）。
 
@@ -132,7 +133,7 @@ flowchart TB
 
 - `accent: "system"` 的内置主题 Apple、Material、WinUI 3 运行时读 NSH 的 `accentColor()`；值为 `null` 时或在 Web 上用主题自己的 `primary`（Web 上 `accentColor()` 分不出用户设置与浏览器默认）。
 - 要固定品牌色，在 patch 的 `tokens.light.primary` / `tokens.dark.primary` 显式写 `primary`：该 patch 解析为 `accent: "theme"`，除非同时写了 `accent: "system"`；`nsh-gallery` 与 `shadcn` 默认 `accent: "theme"`。
-- 替换系统色时 `primary` 取系统色，`primary-foreground` 取白（白对系统色达到 `3:1` 时；达不到如黄色则按对比度选白或近黑）；`ring` 与 `primary-ink` 在同色相上调整明度直到对各个面达到非文字 `3:1` / 文字 `4.5:1`，`tints.primary` 等派生色一并重算。
+- 替换系统色时 `primary` 取系统色，`primary-foreground` 取白（白对系统色达到 `3:1` 时；达不到如黄色则按对比度选白或近黑）；`ring` 与 `primary-ink` 在同色相上调整明度直到对各个面达到非文字 `3:1` / 文字 `4.5:1`，`primary-line`、`tints.primary` 等派生色一并重算。
 - 系统色变化经响应式值触发重新应用主题，运行时缓存随 `accentColor()` 失效。
 - `packages/ui/system-*` 把 `accentColor` 设为当前主题的 `primary`。
 
@@ -168,7 +169,7 @@ flowchart TB
 
 **键先取 NSH 的。** NSH 主题已有的键能承载就不加自己的键。
 
-- 强调色两个：`primary` 是主操作填充；`primary-ink` 是当字用的强调（链接、当前页、选中标记、指示）与 `Tone` 的 `"primary"`，缺省等于 `primary`。
+- 强调色按用途分三个：`primary` 是主操作填充；`primary-ink` 是当字用的强调（链接、当前页）与 `Tone` 的 `"primary"`，缺省等于 `primary`；`primary-line` 是线与标记（字段获焦边、caret、指示条、勾），由编译器派生。字要 `4.5:1`，线只要 `3:1`，所以线能用主题色本身时不加深。
 - 焦点环与控件边仍由 `ring` / 控件槽决定。
 - 没有另一个 `brand` 或 `accent` 色调。
 - 安静的字只有一级，用 `muted-foreground`；凸起控制面与控制悬停取 `secondary`。
@@ -178,9 +179,9 @@ flowchart TB
 
 `bun run theme:contrast` 查 WCAG 2.2 对比，每一对带自己的 `required` 档。对子按主题角色命名，不按组件：
 
-- **文字**与它所在的面至少 `4.5:1`（1.4.3）。强调色当字也是文字：`primary-ink` 对 `background` / `card` / `popover`。图标随所在文字角色一起查，不单列。
+- **文字**与它所在的面至少 `4.5:1`（1.4.3）。强调色当字也是文字：`primary-ink` 对 `background` / `card` / `popover`。随文字的图标随所在文字角色一起查，不单列。
 - **配对墨色**各自与它的填充成为一对：`card-foreground` / `popover-foreground` / `secondary-foreground` / `accent-foreground` 对各自的面。
-- **非文字**至少 `3:1`（1.4.11）：焦点环 `ring` 对 `background` / `card` / `popover`；画出来的控件边（`controls.field.edge`、`controls.choice.edge`）对 `background` / `card`，但只在控件的填充**不**与所在的面分离（达不到下面的填充分离门槛，或没有填充）时才查。边为 `"none"` 的纯填充控件不查边。
+- **非文字**至少 `3:1`（1.4.11）：焦点环 `ring` 与强调线 `primary-line` 对 `background` / `card` / `popover`；画出来的控件边（`controls.field.edge`、`controls.choice.edge`）对 `background` / `card`，但只在控件的填充**不**与所在的面分离（达不到下面的填充分离门槛，或没有填充）时才查。边为 `"none"` 的纯填充控件不查边。
 - **填充分离**：选中或悬停的填充与 `background` / `card` / `popover` 的 OKLCH 亮度差至少 `0.015`，没有豁免。
 - **豁免**：平台官方画法或主题有意的外观低于所在档的对子写在该主题的 `meta.contrastWaivers`（`fg`、`bg`、`source`）。不再失败的豁免或指向不存在的角色都是错误。
 
@@ -577,7 +578,7 @@ flowchart LR
 - 解析后的边在 `edge` 下：`switch.edge.{off,on,color}`、`choice.edge.{width,color,disabledColor}`、`dot.edge.{width,color}`；取表面阴影的槽（`button`、`choice`、`track`）解析出的阴影叫 `shadow`，`choice.edge.color` 与 `disabledColor` 为 `null` 时无边。
 - 字段边按解析后的颜色拼类名，调色板 token、`oklch()` 字面量、按明暗写的值都得到有效边框类。
 
-`field.focus` 只管字段获焦的形：`line` 只加粗底线（宽 `width`），否则 `shape` 为 `"edge"`（边加两道控件描边）或 `"ring"`（主题的 `feedback.focus` 环）。颜色不归主题：字段获焦恒为 `primary-ink`（报错时 `destructive`），控件的键盘焦点恒为 `ring`。
+`field.focus` 只管字段获焦的形：`line` 只加粗底线（宽 `width`），否则 `shape` 为 `"edge"`（边加两道控件描边）或 `"ring"`（主题的 `feedback.focus` 环）。颜色不归主题：字段获焦恒为 `primary-line`（报错时 `destructive`），控件的键盘焦点恒为 `ring`。
 
 `field.face` 是字段静止底色，`field.hover.face` / `field.focus.face` 是悬停与焦点在字段里时的底色，`"none"` 沿用静止底色；`field.hover.edge` 是字段与选择器触发器悬停/打开时的边框色，`"none"` 不描边；ghost 与 soft 字段不换焦点底色。
 

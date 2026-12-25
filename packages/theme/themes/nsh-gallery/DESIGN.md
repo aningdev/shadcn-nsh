@@ -24,6 +24,7 @@ colors:
     warning: "#b26a00"
     destructive: "#d43a4a"
     primary-ink: "#457f00"
+    primary-line: "#457f00"
     card-foreground: "#101319"
     popover-foreground: "#101319"
     secondary-foreground: "#101319"
@@ -53,6 +54,7 @@ colors:
     warning: "#ffb547"
     destructive: "#ff6170"
     primary-ink: "#c4ec6a"
+    primary-line: "#c4ec6a"
     card-foreground: "#eeeff1"
     popover-foreground: "#eeeff1"
     secondary-foreground: "#eeeff1"
@@ -223,6 +225,7 @@ NSH Gallery: graphite dark and paper light surfaces with a lime primary (`#b4e04
 - **`warning`**: light `#b26a00`, dark `#ffb547`
 - **`destructive`**: light `#d43a4a`, dark `#ff6170`
 - **`primary-ink`**: light `#457f00`, dark `#c4ec6a`
+- **`primary-line`**: light `#457f00`, dark `#c4ec6a`
 - **`card-foreground`**: light `#101319`, dark `#eeeff1`
 - **`popover-foreground`**: light `#101319`, dark `#eeeff1`
 - **`secondary-foreground`**: light `#101319`, dark `#eeeff1`

@@ -24,6 +24,7 @@ colors:
     warning: "#a94d06"
     destructive: "#ff383c"
     primary-ink: "#0088ff"
+    primary-line: "#0088ff"
     card-foreground: "#1f1f1f"
     popover-foreground: "#1f1f1f"
     secondary-foreground: "#1f1f1f"
@@ -53,6 +54,7 @@ colors:
     warning: "#ff9f0a"
     destructive: "#ff4245"
     primary-ink: "#0091ff"
+    primary-line: "#0091ff"
     card-foreground: "#ffffff"
     popover-foreground: "#ffffff"
     secondary-foreground: "#ffffff"
@@ -223,6 +225,7 @@ Glisse: Liquid Glass drawn for the web, with capsule controls, a lit rim on ever
 - **`warning`**: light `#a94d06`, dark `#ff9f0a`
 - **`destructive`**: light `#ff383c`, dark `#ff4245`
 - **`primary-ink`**: light `#0088ff`, dark `#0091ff`
+- **`primary-line`**: light `#0088ff`, dark `#0091ff`
 - **`card-foreground`**: light `#1f1f1f`, dark `#ffffff`
 - **`popover-foreground`**: light `#1f1f1f`, dark `#ffffff`
 - **`secondary-foreground`**: light `#1f1f1f`, dark `#ffffff`

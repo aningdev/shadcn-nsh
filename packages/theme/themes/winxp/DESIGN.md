@@ -24,6 +24,7 @@ colors:
     warning: "#845000"
     destructive: "#b3261e"
     primary-ink: "#003c74"
+    primary-line: "#2267cb"
     card-foreground: "#000000"
     popover-foreground: "#000000"
     secondary-foreground: "#000000"
@@ -53,6 +54,7 @@ colors:
     warning: "#f0b95c"
     destructive: "#ff8a7a"
     primary-ink: "#8fb4ff"
+    primary-line: "#8fb4ff"
     card-foreground: "#ebf1f7"
     popover-foreground: "#ebf1f7"
     secondary-foreground: "#ebf1f7"
@@ -223,6 +225,7 @@ Windows XP Luna: a warm grey page, white wells, 3 pt corners, pale three-stop bu
 - **`warning`**: light `#845000`, dark `#f0b95c`
 - **`destructive`**: light `#b3261e`, dark `#ff8a7a`
 - **`primary-ink`**: light `#003c74`, dark `#8fb4ff`
+- **`primary-line`**: light `#2267cb`, dark `#8fb4ff`
 - **`card-foreground`**: light `#000000`, dark `#ebf1f7`
 - **`popover-foreground`**: light `#000000`, dark `#ebf1f7`
 - **`secondary-foreground`**: light `#000000`, dark `#ebf1f7`

@@ -24,6 +24,7 @@ colors:
     warning: "#98981c"
     destructive: "#b7513d"
     primary-ink: "#115959"
+    primary-line: "#115959"
     card-foreground: "#152828"
     popover-foreground: "#152828"
     secondary-foreground: "#0c0c08"
@@ -53,6 +54,7 @@ colors:
     warning: "#e2e268"
     destructive: "#df664e"
     primary-ink: "#37d9d9"
+    primary-line: "#37d9d9"
     card-foreground: "#d4f7f7"
     popover-foreground: "#d4f7f7"
     secondary-foreground: "#f4f4c3"
@@ -223,6 +225,7 @@ Arwes' dark sci-fi console: a cyan-tinted near-black page, bright cyan readings 
 - **`warning`**: light `#98981c`, dark `#e2e268`
 - **`destructive`**: light `#b7513d`, dark `#df664e`
 - **`primary-ink`**: light `#115959`, dark `#37d9d9`
+- **`primary-line`**: light `#115959`, dark `#37d9d9`
 - **`card-foreground`**: light `#152828`, dark `#d4f7f7`
 - **`popover-foreground`**: light `#152828`, dark `#d4f7f7`
 - **`secondary-foreground`**: light `#0c0c08`, dark `#f4f4c3`

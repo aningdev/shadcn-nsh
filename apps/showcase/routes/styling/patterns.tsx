@@ -541,7 +541,7 @@ function PlatformInfo() {
       <RowGroup>
         <Each of={rows()}>{(row) => <PlatformRow label={row()[0]} value={row()[1]} />}</Each>
       </RowGroup>
-      <View style={{ height: hairline(), backgroundColor: colors.primaryInk }} />
+      <View style={{ height: hairline(), backgroundColor: colors.primaryLine }} />
       <CaptionRow
         label="The line above is one device pixel tall"
         note={`${hairline().toFixed(3)} pt`}

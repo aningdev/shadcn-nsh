@@ -28,7 +28,7 @@ npx shadcn-nsh@latest init
 
 ## Colors
 
-`theme.json` is a shadcn theme: `cssVars.theme` holds shared values, `cssVars.light` / `.dark` the same 19 roles per appearance plus paired inks and chart ramp. Paired inks default to `foreground`; `primary-ink` to `primary`.
+`theme.json` is a shadcn theme: `cssVars.theme` holds shared values, `cssVars.light` / `.dark` the same 19 roles per appearance plus paired inks and chart ramp. Paired inks default to `foreground`; `primary-ink` to `primary`; `primary-line` is derived.
 
 | Token                                | What it controls                            |
 | ------------------------------------ | ------------------------------------------- |
@@ -36,7 +36,8 @@ npx shadcn-nsh@latest init
 | `card` / `card-foreground`           | Elevated surfaces and their content.        |
 | `popover` / `popover-foreground`     | Floating surfaces and their content.        |
 | `primary` / `primary-foreground`     | High-emphasis actions and brand surfaces.   |
-| `primary-ink`                        | The accent as ink. Defaults to `primary`.   |
+| `primary-ink`                        | The accent as text. Defaults to `primary`.  |
+| `primary-line`                       | The accent as lines and marks. Derived.     |
 | `secondary` / `secondary-foreground` | Lower-emphasis filled actions and surfaces. |
 | `muted` / `muted-foreground`         | Subtle surfaces and lower-emphasis content. |
 | `accent` / `accent-foreground`       | Hover and selected surfaces.                |
@@ -50,7 +51,8 @@ npx shadcn-nsh@latest init
 | `warning`                            | Caution and warning.                        |
 
 - A palette entry in `tokens.light` / `tokens.dark` may be `oklch(from {primary} <L> <C> <H>)`; only `{primary}` may be referenced, and `theme.json` resolves it per appearance.
-- `theme()` exposes the shadcn/ui fields — the table's tokens plus `chart-1`…`chart-5`, `sidebar-*`, `radius`, `font-sans` and `font-mono`. `line`, `info`, `success`, `warning`, `primary-ink` and `scrim` are read with `theme().color("line")` in Rust and `token("line")` in TSX.
+- `theme()` exposes the shadcn/ui fields — the table's tokens plus `chart-1`…`chart-5`, `sidebar-*`, `radius`, `font-sans` and `font-mono`. `line`, `info`, `success`, `warning`, `primary-ink`, `primary-line` and `scrim` are read with `theme().color("line")` in Rust and `token("line")` in TSX.
+- `primary-line` draws a focused field's edge, the caret, indicators and checks. A theme does not state it: it is `primary` where that reaches `3:1` on `background`, `card` and `popover`, else `primary-ink`.
 - `sidebar-*` are not emitted; a window frame is `resolveSurface({ layer: "chrome" })`. `chart-1`…`chart-5` take the theme's own series, or its five role colors where it states none; `Plot` reads them. `scrim` is the one fixed color; `MEDIA_GROUND` and `MEDIA_INK` are constants, not tokens.
 - `tints.*` are low fills behind text; `toneColor(tone)` / `toneTint(tone)` map a `Tone` to a color or tint (`toneColor("primary")` is `primary-ink`; `toneTint("neutral")` washes `muted-foreground`).
 
@@ -67,7 +69,8 @@ colors.foreground; // body text
 colors.mutedForeground; // secondary text
 colors.primary; // the accent as a fill
 colors.primaryForeground; // what reads on that fill
-colors.primaryInk; // the accent as ink (defaults to primary)
+colors.primaryInk; // the accent as text (defaults to primary)
+colors.primaryLine; // the accent as a line or a mark (derived)
 colors.destructive; // a failure
 colors.success; // a gain
 colors.warning; // a caution
@@ -79,7 +82,7 @@ MEDIA_INK; // ink on a photo
 
 - `accent` chooses where `primary` comes from: `"theme"` keeps the palette — default for `nsh-gallery`, `shadcn` and every style preset; `"system"` follows NSH's `accentColor()` for Apple, Material and WinUI 3, keeping its `primary` where the platform reports none (iOS, terminal, web).
 - A patch that states `tokens.light.primary` or `tokens.dark.primary` resolves to `"theme"` unless it also sets `accent: "system"`; `selectTheme(theme, accent)`'s second argument chooses `"theme"`, `"system"` or a color for the running app.
-- With the system color, `primary` takes it; `primary-foreground` keeps the theme's label while it reaches `3:1`, else white or near-black; `primary-ink` and `ring` keep `4.5:1` text and `3:1` non-text contrast; `tints.primary` follows; Material's `{primary}` neutrals re-tint.
+- With the system color, `primary` takes it; `primary-foreground` keeps the theme's label while it reaches `3:1`, else white or near-black; `primary-ink` and `ring` keep `4.5:1` text and `3:1` non-text contrast; `primary-line` and `tints.primary` follow; Material's `{primary}` neutrals re-tint.
 - System color changes update the active theme immediately; `system-*` controls advertise the active `primary` as `accentColor`. Theme Studio exposes Inherit / Theme / System.
 
 ## Surfaces

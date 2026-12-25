@@ -71,8 +71,15 @@ export type PairedForegroundKey =
  */
 export type ChartColorKey = "chart-1" | "chart-2" | "chart-3" | "chart-4" | "chart-5";
 
-/** Any color key a recipe may reference: the core and fixed keys, plus the paired inks. */
-export type AnyColorKey = CoreColorKey | FixedColorKey | PairedForegroundKey;
+/**
+ * The accent as a line or a mark (a focused field's edge, the caret, an indicator, a check). No
+ * theme states it: `primary` where that reads at 3:1 on the page, a card and a popover, else
+ * `primary-ink`.
+ */
+export type DerivedColorKey = "primary-line";
+
+/** Any color key a recipe may reference: the core, fixed and derived keys, plus the paired inks. */
+export type AnyColorKey = CoreColorKey | FixedColorKey | DerivedColorKey | PairedForegroundKey;
 
 /** Palette written by each theme per appearance. */
 export interface CorePalette {
@@ -85,8 +92,8 @@ export interface CorePalette {
   readonly primary: string;
   readonly "primary-foreground": string;
   /**
-   * Ink for the accent used as text, icons, indicators and edges; omitted, `var(--primary)`.
-   * `primary` stays the emphasis fill.
+   * Ink for the accent used as text and the icons beside it; omitted, `var(--primary)`. `primary`
+   * stays the emphasis fill, and lines and marks take the derived `primary-line`.
    */
   readonly "primary-ink"?: string;
   readonly secondary: string;
@@ -611,7 +618,7 @@ export interface ControlsSpec {
       readonly line: boolean;
       readonly width: number;
       /**
-       * How the edge shows the keys, always in `primary-ink` (`destructive` while invalid):
+       * How the edge shows the keys, always in `primary-line` (`destructive` while invalid):
        * `"edge"`, the edge and an outline two control strokes wide; `"ring"`, the theme's focus ring
        * (`feedback.focus`). A `line` field draws its bottom line instead.
        */

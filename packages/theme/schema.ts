@@ -6,7 +6,12 @@
 import { hasMaterial, type MaterialName, type MaterialOverride, mergeMaterial } from "./materials";
 import { mergeSpec } from "./merge-spec";
 import { expandParadigm, type ParadigmPatch } from "./paradigm";
-import { evaluateRelativeOklch, parseOklchValue, parseRelativeOklch } from "./relative-color";
+import {
+  contrastRatio,
+  evaluateRelativeOklch,
+  parseOklchValue,
+  parseRelativeOklch,
+} from "./relative-color";
 import { applySeeds } from "./seeds";
 import type {
   AppTheme,
@@ -127,6 +132,28 @@ export function resolvePalette(palette: CorePalette): CorePalette {
   return (out ?? palette) as CorePalette;
 }
 
+/** A line or a mark must reach the WCAG non-text ratio on the surfaces it is drawn on. */
+const LINE_CONTRAST = 3;
+
+/**
+ * The accent for lines and marks: the theme's own `primary` where it reads on the page, a card and a
+ * popover, else the deeper `primary-ink` (a lime on white). A colour that cannot be measured takes
+ * the ink; a palette with no ink of its own has only `primary`.
+ */
+function accentLine(palette: CorePalette): string {
+  const { primary, background, card, popover } = palette;
+  if (palette["primary-ink"] === undefined) return "var(--primary)";
+  try {
+    return [background, card, popover].every(
+      (surface) => contrastRatio(primary, surface) >= LINE_CONTRAST,
+    )
+      ? "var(--primary)"
+      : "var(--primary-ink)";
+  } catch {
+    return "var(--primary-ink)";
+  }
+}
+
 function compilePalette(palette: CorePalette): Record<string, string> {
   const resolved = resolvePalette(palette);
   const out: Record<string, string> = {};
@@ -135,6 +162,7 @@ function compilePalette(palette: CorePalette): Record<string, string> {
     out[key] = resolved[key];
   }
   out["primary-ink"] = resolved["primary-ink"] ?? "var(--primary)";
+  out["primary-line"] = accentLine(resolved);
   for (const key of PAIRED_FOREGROUNDS) {
     out[key] = resolved[key] ?? "var(--foreground)";
   }

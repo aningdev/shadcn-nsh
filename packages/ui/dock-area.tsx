@@ -144,7 +144,7 @@ export function DockTab(props: {
       <If when={props.active}>
         <View
           style={{ pointerEvents: "none" }}
-          class="bg-primary-ink absolute right-3 bottom-0 left-3 h-0.5 rounded-full"
+          class="bg-primary-line absolute right-3 bottom-0 left-3 h-0.5 rounded-full"
         />
       </If>
     </View>
@@ -313,7 +313,7 @@ const dockClasses = {
   },
   dockClass: "bg-muted",
   // fixed: a drop target's frame is 2 points, its own weight; no theme slot states it.
-  dropIndicatorClass: "rounded-(--radius-lg) border-2 border-primary-ink bg-primary/15",
+  dropIndicatorClass: "rounded-(--radius-lg) border-2 border-primary-line bg-primary/15",
   drawerClass: `${strokeWidthClass("right", stroke.hairline)} border-border bg-card`,
   sheetClass: `rounded-t-(--radius-xl) ${strokeWidthClass("top", stroke.hairline)} border-border bg-card`,
   backdropClass: "bg-scrim",

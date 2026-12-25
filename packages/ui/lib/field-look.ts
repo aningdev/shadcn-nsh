@@ -468,8 +468,8 @@ export function fieldText(o?: FieldTextOptions): InputStyle {
     paddingHorizontal: size.pad,
     fontSize: size.font,
     placeholderColor: alpha(colors.mutedForeground, PLACEHOLDER_ALPHA),
-    caretColor: colors.primaryInk,
-    selectionColor: colors.primaryInk,
+    caretColor: colors.primaryLine,
+    selectionColor: colors.primaryLine,
     // The text starts where the writing direction does: a right-to-left app types from the right.
     // The hosts align a field's text to the left unless told otherwise.
     textAlign: "start",

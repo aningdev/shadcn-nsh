@@ -24,6 +24,7 @@ colors:
     warning: "#8f4e00"
     destructive: "#b3261e"
     primary-ink: "#6750a4"
+    primary-line: "#6750a4"
     card-foreground: "#1d1b20"
     popover-foreground: "#1d1b20"
     secondary-foreground: "#1d1b20"
@@ -53,6 +54,7 @@ colors:
     warning: "#ffb951"
     destructive: "#f2b8b5"
     primary-ink: "#d0bcff"
+    primary-line: "#d0bcff"
     card-foreground: "#e6e0e9"
     popover-foreground: "#e6e0e9"
     secondary-foreground: "#e6e0e9"
@@ -222,6 +224,7 @@ Material 3 Expressive (`material-web` / Compose M3) with tonal surface container
 - **`warning`**: light `#8f4e00`, dark `#ffb951`
 - **`destructive`**: light `#b3261e`, dark `#f2b8b5`
 - **`primary-ink`**: light `#6750a4`, dark `#d0bcff`
+- **`primary-line`**: light `#6750a4`, dark `#d0bcff`
 - **`card-foreground`**: light `#1d1b20`, dark `#e6e0e9`
 - **`popover-foreground`**: light `#1d1b20`, dark `#e6e0e9`
 - **`secondary-foreground`**: light `#1d1b20`, dark `#e6e0e9`
