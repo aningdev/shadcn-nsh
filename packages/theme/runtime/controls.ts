@@ -354,6 +354,8 @@ const RESOLVERS: ResolverMap = {
       height: size[1],
       smallWidth: smallSize[0],
       smallHeight: smallSize[1],
+      corner: resolveCorner(sw.corner),
+      thumbCorner: resolveCorner(sw.thumb.corner),
       trackOffFace: faceColor(sw.trackOffFace) ?? colors.muted,
       trackOffShadow: shadeShadow(sw.trackOffShade) ?? "none",
       edge: {
@@ -653,6 +655,10 @@ export interface ResolvedControlMap {
     readonly height: number;
     readonly smallWidth: number;
     readonly smallHeight: number;
+    /** The track's corner; `"full"` resolves past half any track. */
+    readonly corner: number;
+    /** The thumb's corner, on the same terms. */
+    readonly thumbCorner: number;
     readonly trackOffFace: string;
     readonly trackOffShadow: NonNullable<ViewStyle["boxShadow"]>;
     readonly edge: ResolvedSwitchEdge;

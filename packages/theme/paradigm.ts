@@ -320,6 +320,7 @@ function cornerPatch(corner: ParadigmCorner): ParadigmPatch {
       controls: {
         ...corners(0),
         choice: { corner: { pointer: 0, touch: 0 } },
+        switch: { corner: 0, thumb: { corner: 0 } },
         popup: { corner: 0 },
       },
     };

@@ -191,10 +191,12 @@ export const arwes = defineTheme({
       radio: { checked: { face: "primary" } },
     },
     switch: {
+      corner: 0,
       trackOffFace: "muted",
       trackOffShade: "none",
       edge: { color: "input" },
       thumb: {
+        corner: 0,
         face: "foreground",
         gradient: null,
         edge: "foreground",

@@ -206,10 +206,12 @@ export const webtui = defineTheme({
     },
     dot: { inset: { pointer: 6, touch: 8 } },
     switch: {
+      corner: 0,
       size: { pointer: [40, 20] },
       edge: { off: 0, on: 0, color: "none" },
       trackOffShade: "none",
       thumb: {
+        corner: 0,
         size: { pointer: 20, touch: 24 },
         on: { pointer: 20, touch: 24 },
         press: { pointer: 20, touch: 24 },
@@ -217,7 +219,10 @@ export const webtui = defineTheme({
         gradient: { light: null, dark: null },
         edge: "transparent",
         shadow: null,
-        checked: { face: { dark: "oklch(0 0 0)" }, edge: "transparent" },
+        checked: {
+          face: { light: "oklch(0.62675 0 0)", dark: "oklch(0.68295 0 0)" },
+          edge: "transparent",
+        },
       },
     },
     track: {

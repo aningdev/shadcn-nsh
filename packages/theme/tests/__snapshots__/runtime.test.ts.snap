@@ -324,6 +324,7 @@ exports[`resolved looks stay put nshGallery light 1`] = `
       "handleWidth": 3,
     },
     "switch": {
+      "corner": 999,
       "edge": {
         "color": "oklch(0.84192 0.00298 264.54)",
         "off": 1,
@@ -332,6 +333,7 @@ exports[`resolved looks stay put nshGallery light 1`] = `
       "height": 20,
       "smallHeight": 16,
       "smallWidth": 28,
+      "thumbCorner": 999,
       "thumbFace": {
         "fn": {
           "[\\"lg\\"]": {
@@ -981,6 +983,7 @@ exports[`resolved looks stay put nshGallery dark 1`] = `
       "handleWidth": 3,
     },
     "switch": {
+      "corner": 999,
       "edge": {
         "color": "oklch(0.32447 0.01141 264.404)",
         "off": 1,
@@ -989,6 +992,7 @@ exports[`resolved looks stay put nshGallery dark 1`] = `
       "height": 20,
       "smallHeight": 16,
       "smallWidth": 28,
+      "thumbCorner": 999,
       "thumbFace": {
         "fn": {
           "[\\"lg\\"]": {
@@ -1631,6 +1635,7 @@ exports[`resolved looks stay put shadcn light 1`] = `
       "handleWidth": 3,
     },
     "switch": {
+      "corner": 999,
       "edge": {
         "color": null,
         "off": 0,
@@ -1639,6 +1644,7 @@ exports[`resolved looks stay put shadcn light 1`] = `
       "height": 18,
       "smallHeight": 14,
       "smallWidth": 24,
+      "thumbCorner": 999,
       "thumbFace": {
         "fn": {
           "[\\"lg\\"]": {
@@ -2268,6 +2274,7 @@ exports[`resolved looks stay put shadcn dark 1`] = `
       "handleWidth": 3,
     },
     "switch": {
+      "corner": 999,
       "edge": {
         "color": null,
         "off": 0,
@@ -2276,6 +2283,7 @@ exports[`resolved looks stay put shadcn dark 1`] = `
       "height": 18,
       "smallHeight": 14,
       "smallWidth": 24,
+      "thumbCorner": 999,
       "thumbFace": {
         "fn": {
           "[\\"lg\\"]": {
@@ -2915,6 +2923,7 @@ exports[`resolved looks stay put apple light 1`] = `
       "handleWidth": 3,
     },
     "switch": {
+      "corner": 999,
       "edge": {
         "color": null,
         "off": 0,
@@ -2923,6 +2932,7 @@ exports[`resolved looks stay put apple light 1`] = `
       "height": 24,
       "smallHeight": 20,
       "smallWidth": 44,
+      "thumbCorner": 999,
       "thumbFace": {
         "fn": {
           "[\\"lg\\"]": {
@@ -3634,6 +3644,7 @@ exports[`resolved looks stay put apple dark 1`] = `
       "handleWidth": 3,
     },
     "switch": {
+      "corner": 999,
       "edge": {
         "color": null,
         "off": 0,
@@ -3642,6 +3653,7 @@ exports[`resolved looks stay put apple dark 1`] = `
       "height": 24,
       "smallHeight": 20,
       "smallWidth": 44,
+      "thumbCorner": 999,
       "thumbFace": {
         "fn": {
           "[\\"lg\\"]": {
@@ -4351,6 +4363,7 @@ exports[`resolved looks stay put winui light 1`] = `
       "handleWidth": 3,
     },
     "switch": {
+      "corner": 999,
       "edge": {
         "color": "oklch(0.62006 0 0)",
         "off": 1,
@@ -4359,6 +4372,7 @@ exports[`resolved looks stay put winui light 1`] = `
       "height": 20,
       "smallHeight": 16,
       "smallWidth": 32,
+      "thumbCorner": 999,
       "thumbFace": {
         "fn": {
           "[\\"lg\\"]": {
@@ -5073,6 +5087,7 @@ exports[`resolved looks stay put winui dark 1`] = `
       "handleWidth": 3,
     },
     "switch": {
+      "corner": 999,
       "edge": {
         "color": "oklch(0.68622 0 0)",
         "off": 1,
@@ -5081,6 +5096,7 @@ exports[`resolved looks stay put winui dark 1`] = `
       "height": 20,
       "smallHeight": 16,
       "smallWidth": 32,
+      "thumbCorner": 999,
       "thumbFace": {
         "fn": {
           "[\\"lg\\"]": {
@@ -5788,6 +5804,7 @@ exports[`resolved looks stay put material light 1`] = `
       "handleWidth": 3,
     },
     "switch": {
+      "corner": 999,
       "edge": {
         "color": "oklch(0.56675 0.01627 308.142)",
         "off": 2,
@@ -5796,6 +5813,7 @@ exports[`resolved looks stay put material light 1`] = `
       "height": 24,
       "smallHeight": 20,
       "smallWidth": 32,
+      "thumbCorner": 999,
       "thumbFace": {
         "fn": {
           "[\\"lg\\"]": {
@@ -6449,6 +6467,7 @@ exports[`resolved looks stay put material dark 1`] = `
       "handleWidth": 3,
     },
     "switch": {
+      "corner": 999,
       "edge": {
         "color": "oklch(0.65664 0.01531 304.011)",
         "off": 2,
@@ -6457,6 +6476,7 @@ exports[`resolved looks stay put material dark 1`] = `
       "height": 24,
       "smallHeight": 20,
       "smallWidth": 32,
+      "thumbCorner": 999,
       "thumbFace": {
         "fn": {
           "[\\"lg\\"]": {

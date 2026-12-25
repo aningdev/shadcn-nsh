@@ -231,12 +231,14 @@ export const win98 = defineTheme({
       edge: { color: "input", disabled: "input" },
     },
     switch: {
+      corner: 0,
       trackOffFace: {
         light: "oklch(1 0 0)",
         dark: "oklch(0.2393 0 89.9)",
       },
       edge: { color: "input" },
       thumb: {
+        corner: 0,
         face: "secondary",
         gradient: null,
         edge: "border",

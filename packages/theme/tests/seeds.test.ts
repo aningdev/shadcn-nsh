@@ -23,6 +23,8 @@ const CORNER_SITES = [
   "choice.corner.pointer",
   "choice.corner.touch",
   "popup.corner",
+  "switch.corner",
+  "switch.thumb.corner",
   "tabs.track.corner",
   "toolbar.track.corner",
 ] as const;

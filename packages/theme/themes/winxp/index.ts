@@ -267,9 +267,11 @@ const winxp = defineTheme({
       },
     },
     switch: {
+      corner: 3,
       trackOffFace: { light: "card", dark: "oklch(0.2410 0.0242 256.4)" },
       edge: { color: "input" },
       thumb: {
+        corner: 2,
         face: "secondary",
         gradient: { light: BUTTON_GRAD_LIGHT, dark: BUTTON_GRAD_DARK },
         edge: { light: "#003c74", dark: "#6b7a92" },

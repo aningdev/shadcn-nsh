@@ -41,6 +41,8 @@ test("control dimensions and component looks follow the active theme", async () 
 
   const assertBase = () => {
     const sw = find(app.texts(), "switch=") ?? "";
+    // A capsule track and a round thumb.
+    expect(find(app.texts(), "corner=")).toBe("999/999");
     // The gallery's thumb grows 16 → 18 under a press.
     expect(sw).toBe("36x20|1|16|checked:translate-x-[16px] active:scale-[1.125]");
     // A small switch is the theme's `switch.small.*` slots: a thumb one icon step down, its
@@ -111,6 +113,11 @@ test("control dimensions and component looks follow the active theme", async () 
   assertLine();
   expect(find(app.texts(), "grabber=")).toBe("36x5");
   expect(find(app.texts(), "calendar=")).toBe("32");
+
+  // RetroUI's switch is square: the theme states the track's and the thumb's corner.
+  await app.press("text:RetroUI");
+  expect(find(app.texts(), "corner=")).toBe("0/0");
+  expect(app.layout("label:Track")).toMatchObject({ width: 44, height: 24 });
 
   // Revert to the build-time theme ("base")
   await app.press("text:NSH Gallery");
