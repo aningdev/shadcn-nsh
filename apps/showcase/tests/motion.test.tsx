@@ -101,7 +101,7 @@ test("the shadcn palette redraws an Animations caption", async () => {
   await app.press("label:Animations");
   await app.waitFor("text:Orbits, one turn in 3.2 s");
   const ink = app.spanStyle("text:Orbits, one turn in 3.2 s").color;
-  await app.press("label:App settings");
+  await app.press("label:Palette");
   await app.press("text:shadcn/ui");
   await app.clock!.runFor(300);
   expect(kept(app).theme).toBe("shadcn");

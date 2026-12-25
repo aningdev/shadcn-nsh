@@ -192,8 +192,8 @@ test("the shadcn palette redraws a Navigation demo's themed color", async () => 
   await app.press("label:Tabs");
   await app.waitFor("text:Visitors");
   const ink = app.spanStyle("text:Visitors").color;
-  // The palette choices of `palettes.ts`, from the settings menu at the foot of the navigation column.
-  await app.press("label:App settings");
+  // The palette choices of `palettes.ts`, from the switch in the window's top corner.
+  await app.press("label:Palette");
   await app.press("text:shadcn/ui");
   await app.clock!.runFor(300);
   expect(app.spanStyle("text:Visitors").color).not.toBe(ink);

@@ -4,7 +4,7 @@
 // a press pushes the demo onto a nav stack. A search field filters the sidebar.
 //
 // The parts are the installed components, and the colors come from the theme, never a literal; the
-// palette and the appearance are chosen from one settings menu, at the foot of the sidebar or in a
+// palette, the accent and the appearance are chosen at the window's top trailing corner, or from a
 // phone's header (`lib/preferences.ts`), and switch live. What is not here: sounds, and the Gallery's own
 // demo-adapter layer (`Stage`, `Split`, …), which belongs to the docs demos alone.
 
@@ -56,9 +56,8 @@ function App() {
               color: colors.foreground,
             }}
           >
-            Showcase
+            Shadcn NSH
           </Text>
-          <Text style={{ fontSize: 11, color: colors.mutedForeground }}>shadcn-nsh</Text>
         </TitleBar>
       </If>
       <If when={desktop()} else={<Phone />}>

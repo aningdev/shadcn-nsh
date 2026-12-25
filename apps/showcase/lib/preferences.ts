@@ -1,4 +1,4 @@
-// What the settings menu offers, as the library's preferences store: the palette, where its primary
+// What the theme switches offer, as the library's preferences store: the palette, where its primary
 // comes from, and the appearance. Each choice switches live and is kept for the next start.
 import { createPreferences } from "@/lib/ui/preferences";
 

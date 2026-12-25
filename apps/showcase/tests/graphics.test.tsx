@@ -81,7 +81,7 @@ test("Canvas and Photos push onto a phone's stack", async () => {
 test("every graphics scene draws in the dark and the shadcn palette", async () => {
   const app = await open("../App.tsx", wide);
   await app.setColorScheme("dark");
-  await app.press("label:App settings");
+  await app.press("label:Palette");
   await app.press("text:shadcn/ui");
   await app.waitUntil(() => kept(app).theme === "shadcn");
   for (const [name, marker] of [
