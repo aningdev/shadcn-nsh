@@ -41,7 +41,7 @@ import { hasModalRoot, registerLayer } from "./lib/layer";
 import { joinClass, lookClasses } from "./lib/look";
 import { motionClass, pressTransition } from "./lib/motion";
 import { tabularNumerals } from "./lib/numerals";
-import { grooveRadius } from "./lib/progress-look";
+import { grooveRadius } from "./lib/sizes";
 import { titleBarInset } from "./lib/surface-look";
 import { partTestID, pointer } from "./lib/utils";
 import { Spinner } from "./spinner";

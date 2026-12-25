@@ -224,12 +224,6 @@ export function fieldFocusEdge(field: FieldLook, tone: string): ViewStyle {
   return look.width > 0 ? ring : { ...ring, borderColor: undefined };
 }
 
-/** The ground a field turns over to while it has the keys, where the theme states one. */
-export function fieldFocusFace(field: FieldLook): ViewStyle {
-  const { focusFace } = fieldDrawn(field);
-  return focusFace ? { backgroundColor: focusFace } : {};
-}
-
 /** Options of `wellEdgeClasses`. */
 interface EdgeOptions {
   /** The edge at rest: a border color class (`border-input`). */
@@ -340,7 +334,7 @@ const FOCUS_CLASSES = {
 } as const;
 
 /** The field's hover edge as a static Tailwind class; `""` where the theme draws none. */
-export function fieldHoverEdgeClass(variant: "hover" | "enabled:hover" | "" = "hover"): string {
+function fieldHoverEdgeClass(variant: "hover" | "enabled:hover" | "" = "hover"): string {
   const color = control("field").hoverEdge;
   if (color === null) return "";
   const prefix = variant === "" ? "" : `${variant}:`;

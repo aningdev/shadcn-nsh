@@ -101,18 +101,6 @@ export function disabledFadeClass(state = "disabled"): string {
 }
 
 /**
- * The whole disabled look as classes: the theme's replacing face, where the component has one,
- * plus the shared content fade where the theme dims instead of replacing the face.
- */
-export function disabledFaceClass(
-  face: ViewStyle | null | undefined,
-  state: LookState = "disabled",
-): string {
-  const faceClass = face ? lookClasses(face, state).class : "";
-  return [faceClass, disabledFadeClass(state)].filter(Boolean).join(" ");
-}
-
-/**
  * A pressed row's dim as a class, at `feedback.passive.pressedOpacity`, for a node that takes only
  * classes. The `enabled:` variant keeps it off while disabled, so disabled wins over pressed even
  * when a static item class carries both states.

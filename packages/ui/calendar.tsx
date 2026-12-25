@@ -12,19 +12,15 @@ import { t } from "nsh/i18n";
 import { buttonCorner, colors, control, cornerCurve, font, rounded, stroke } from "../theme";
 import {
   calendarCell,
-  calendarDayColorsClass,
   calendarLook,
   calendarMonthGap,
-  calendarQuietFill,
-  calendarQuietHover,
-  listHighlightEdge,
-  listHighlightFill,
+  listHoverClass,
   weekStart,
 } from "./lib/calendar-look";
 import { formatMonthName, formatWeekdayName } from "./lib/date-format";
 import { disabledClass } from "./lib/feedback";
 import { ChevronRight, Icon } from "./lib/icons";
-import { joinClass, lookClasses, weightClass } from "./lib/look";
+import { joinClass, lookClasses, type LookVariant, stateClass, weightClass } from "./lib/look";
 import { motionClass } from "./lib/motion";
 import { controlSize } from "./lib/sizes";
 import { baseChange, type ChangeDetails } from "./lib/state";
@@ -204,7 +200,7 @@ function Arrow(props: { at: "start" | "end" }) {
   const corner = lookClasses(rounded(cellRadius()));
   return (
     <View
-      class={`${motionClass("colors")} ${calendarQuietHover()} group-disabled:bg-transparent ${disabledClass("group-disabled")} ${corner.class}`}
+      class={`${motionClass("colors")} ${quietHover()} group-disabled:bg-transparent ${disabledClass("group-disabled")} ${corner.class}`}
       // At its end of the header, which shares out what the items leave (`calendarLook.itemClass`'s `grow`).
       style={{
         width: calendarCell(),
@@ -239,7 +235,7 @@ function MonthOrYear(props: { kind: "month" | "year"; value: number }) {
       }}
     >
       <View
-        class={`${motionClass("colors")} ${calendarQuietHover()} group-selected:bg-primary group-selected:group-hover:bg-primary ${disabledClass("group-disabled")} ${corner.class}`}
+        class={`${motionClass("colors")} ${quietHover()} group-selected:bg-primary group-selected:group-hover:bg-primary ${disabledClass("group-disabled")} ${corner.class}`}
         style={{
           height: calendarCell(),
           alignItems: "center",
@@ -306,12 +302,12 @@ function Day(props: { item: CalendarEntry; firstDayOfWeek?: number }) {
   );
   // The theme's today: the class its fill is drawn in and the role its number is inked in. Today
   // takes no hover fill.
-  const colorsMotion = calendarDayColorsClass();
+  const colorsMotion = motionClass("colors");
   const boxClass = () => {
     const restBase = props.item.today
       ? `${todayFace} border-transparent`
       : "border-transparent group-disabled:bg-transparent";
-    const hoverCls = props.item.today ? "" : calendarQuietHover();
+    const hoverCls = props.item.today ? "" : quietHover();
     const focusFill = listHighlightFill("group-focus-visible");
     const focusEdge = listHighlightEdge("group-focus-visible");
     const disabledFocusFill = props.item.today
@@ -338,7 +334,7 @@ function Day(props: { item: CalendarEntry; firstDayOfWeek?: number }) {
       <View style={{ height: calendarCell(), alignItems: "center", justifyContent: "center" }}>
         <View
           class={
-            `absolute inset-y-0 start-0 end-0 hidden ${calendarQuietFill} ${disabledClass("group-disabled")} group-data-range-middle:flex group-data-range-start:start-1/2 group-data-range-start:flex ` +
+            `absolute inset-y-0 start-0 end-0 hidden ${quietFill} ${disabledClass("group-disabled")} group-data-range-middle:flex group-data-range-start:start-1/2 group-data-range-start:flex ` +
             "group-data-range-end:end-1/2 group-data-range-end:flex group-data-range-start:group-data-range-end:hidden " +
             "group-data-range-preview-middle:flex group-data-range-preview-start:start-1/2 group-data-range-preview-start:flex " +
             "group-data-range-preview-end:end-1/2 group-data-range-preview-end:flex group-data-range-preview-start:group-data-range-preview-end:hidden " +
@@ -412,3 +408,24 @@ function heading(props: CalendarItemProps) {
       ? month(props.item.value)
       : String(props.item.value);
 }
+
+/**
+ * The quiet fill of a range's band (shadcn's `accent`): the text color at 8%, which stands off
+ * the popup in both appearances as shadcn's does (the theme's `accent` is all but the popup's own
+ * color in dark). A hover or keyboard highlight takes the list's own slots instead. The states
+ * are written whole: Tailwind reads a class's name, not a template's.
+ */
+const quietFill = "bg-foreground/8";
+
+/** The list's transient highlight fill under a variant, for a day whose group has the keys. */
+const listHighlightFill = (variant: LookVariant): string =>
+  stateClass(control("list").fillClass, variant);
+
+/** The list highlight's edge under a variant; empty where the theme draws none. */
+const listHighlightEdge = (variant: LookVariant): string => {
+  const edge = control("list").edgeClass;
+  return edge === null ? "" : stateClass(edge, variant);
+};
+
+/** The quiet fill under the pointer, where the pointer is over a group. */
+const quietHover = (): string => listHoverClass("group-hover");

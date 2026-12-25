@@ -736,19 +736,6 @@
       ]
     },
     {
-      "name": "progress-look",
-      "type": "registry:lib",
-      "title": "Bar look",
-      "description": "The track and the fill a Progress draws: the shared groove at the recipe's height, the fill's glide, and the tone that colors it.",
-      "files": [
-        {
-          "path": "packages/ui/lib/progress-look.ts",
-          "type": "registry:lib",
-          "target": "lib/ui/progress-look.ts"
-        }
-      ]
-    },
-    {
       "name": "press-stretch",
       "type": "registry:lib",
       "title": "Press stretch and follow",

@@ -53,11 +53,11 @@ bun run new:component <id> --view [--family]
 **默认私有 Look。**
 
 - `*Look`、`*Sizes`、`*Classes` 和内部几何函数不导出。
-- 只复用样式或几何的辅助放进 `packages/ui/lib/`。
+- 只有一个组件用的 look 写在该组件文件里；至少两个文件用的才放进 `packages/ui/lib/`。`lib/` 里的 look 只剩一个组件在读时，搬回那个组件。
 - 整个样式 API 给应用或另一组件拼的公开 look（`buttonLook`、`menuItemLook`、`toggleSizes`）留在组件文件，并在 `scripts/lint/ui-rules.ts` 的 `allowlist` 写明理由；`check:ui` 的 `private-look` 只放行这些。
 - 组件文件不重新导出 `lib/` 的声明（`lib-reexport`）。
 - 导出一个值（不是类型，也不是 `nsh/base` 的重导出）的判据是**别的文件读它，或文档页点它的名**；只被某个应用读、又没有页面提过，就是为那个应用留在产品里（[`ARCHITECTURE.md`](ARCHITECTURE.md#产品与应用)）。
-- `scripts/lint/exports.ts` 在单元测试里逐文件检查。
+- 单元测试逐文件检查：`scripts/lint/exports.ts` 查组件文件的导出，`scripts/lint/lib-readers.ts` 查 `lib/` 里 look 模块的导出（例外写在它的 `KEEP`，附理由）。
 
 **文件拆分。** 一个组件一个文件，平台分叉也在同一文件；独立控制族拆成自己的文件。跨至少两个组件复用的原语归入 `packages/ui/lib/`。`lib/` 不 import 任何 `packages/ui/<component>`。
 
@@ -70,7 +70,7 @@ bun run new:component <id> --view [--family]
 - 不解构 props。`split(props, […])` 取走外壳处理的键，其余 `{...rest}` 透传。look 选项传读取函数（`size: () => props.size`）。
 - 样式类 props 写成数组，调用方在后：`style={[look.style, props.style ?? null]}`。`hoverStyle`、`activeStyle`、`focusVisibleStyle`、`disabledStyle` 同理。
 - 状态的静态外观进对应 state 样式，不在 `style` 里按 `disabled`、`open`、`selected` 再算一遍。用平台 class 表达状态时该行写 `// state:`。
-- 焦点环、禁用态与按下读 `feedback`：`feedback.focusRing()`（取自 `../theme`）与 `focusRingClass()`、`disabledFace()` / `disabledClass()` / `disabledFadeClass()` / `disabledFaceClass()`、`pressedClass()` / `enabledStateClass()`（`lib/feedback`）。禁用外观一律是 class（应用的 `disabled:opacity-…` 写在后面就能覆盖），按下与悬停经 `enabled:` 门控，禁用压过它们。不写 `focus-visible:outline-N`、`outline-ring/N`、`disabled:opacity-N` 或 `active:opacity-N`；`replaceFace` 的控件换用主题禁用面，其余按 `contentOpacity` 淡出。
+- 焦点环、禁用态与按下读 `feedback`：`feedback.focusRing()`（取自 `../theme`）与 `focusRingClass()`、`disabledFace()` / `disabledClass()` / `disabledFadeClass()`、`pressedClass()` / `enabledStateClass()`（`lib/feedback`）。禁用外观一律是 class（应用的 `disabled:opacity-…` 写在后面就能覆盖），按下与悬停经 `enabled:` 门控，禁用压过它们。不写 `focus-visible:outline-N`、`outline-ring/N`、`disabled:opacity-N` 或 `active:opacity-N`；`replaceFace` 的控件换用主题禁用面，其余按 `contentOpacity` 淡出。
 - **按下深度与状态蒙色由主题给。** 按下走 `feedback.press(...)`（样式）或 `pressSink(...)`（只沉不换面）；不传数值 `scale`，小控件传 `compact: true` 读 `press.compactScale`，主题 `press.scale` 为 1 时两者都不缩，`press.translateX` / `translateY` 的位移照做。主色填充面的悬停走 `feedback.hoverPrimary()`，裸控件蒙色读 `hoverDestructiveTint` / `press.tint` / `press.destructiveTint`。
 - 字符串 children 渲染成带 look 字体的 `Text`，其余原样。函数 child（`<View>{() => …}</View>`）是一次响应式插入，只重跑它读到的值；需要自己的状态或 cleanup 的部分写成组件。读 `props.children` 的函数 child 只有两种，并带 `children-lint: <原因>`：门户的内容构建函数；交给存在变量里的宿主标签的正文（`const Body = … : Scroll` 会读两遍 children，写死的 `<Scroll>` 只读一遍）。多处需要 children 时写 `const kids = computed(() => props.children)`，之后读 `kids()`；把 `props.children` 放进普通函数并调用两次及以上算违规，`children-lint:` 不豁免。
 - **主题在绘制时读。**

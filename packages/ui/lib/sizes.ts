@@ -2,7 +2,7 @@
 
 import { computed, fontScale, windowSize } from "nsh";
 
-import { font, metrics, terminal, TERMINAL_COLUMN, TERMINAL_ROW } from "../../theme";
+import { control, font, metrics, terminal, TERMINAL_COLUMN, TERMINAL_ROW } from "../../theme";
 
 /**
  * The page's density: compact with a pointer (desktops), roomier on a touch
@@ -137,6 +137,10 @@ export function textScaleCap(cap = BAR_TEXT_CAP): number {
 export function capsuleHeight(rest: number, cap = BAR_TEXT_CAP): number {
   return Math.max(rest, Math.round(rest * textScaleCap(cap)));
 }
+
+/** The corner of a groove `height` points tall and of its fill: `track.corner`, at most half the height. */
+export const grooveRadius = (height: number): number =>
+  Math.min(control("track").corner, height / 2);
 
 /** The widest window that takes the phone's layout (a phone, or a narrow
  * desktop window), in points. */

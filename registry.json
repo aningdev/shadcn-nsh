@@ -786,21 +786,6 @@
       ]
     },
     {
-      "name": "progress-look",
-      "type": "registry:lib",
-      "title": "Bar look",
-      "description": "The track and the fill a Progress draws: the shared groove at the recipe's height, the fill's glide, and the tone that colors it.",
-      "dependencies": [],
-      "registryDependencies": ["motion", "theme", "utils", "look"],
-      "files": [
-        {
-          "path": "packages/ui/lib/progress-look.ts",
-          "type": "registry:lib",
-          "target": "lib/ui/progress-look.ts"
-        }
-      ]
-    },
-    {
       "name": "press-stretch",
       "type": "registry:lib",
       "title": "Press stretch and follow",
@@ -1513,7 +1498,7 @@
         "i18n",
         "icons",
         "motion",
-        "progress-look",
+        "sizes",
         "spinner",
         "surface-look",
         "theme",
@@ -1697,16 +1682,18 @@
         "calendar",
         "calendar-look",
         "date-format",
+        "field-edge",
         "field-look",
         "field-state",
         "i18n",
         "icons",
         "list-popup",
+        "look",
         "popup",
         "select",
         "state",
-        "utils",
-        "look"
+        "theme",
+        "utils"
       ],
       "files": [
         {
@@ -1840,7 +1827,6 @@
         "choice",
         "i18n",
         "motion",
-        "progress-look",
         "sizes",
         "theme",
         "utils",
@@ -1941,7 +1927,15 @@
       "type": "registry:ui",
       "title": "Table",
       "description": "A composition table wearing the shared table look.",
-      "registryDependencies": ["motion", "table-look", "utils", "look", "typography", "numerals"],
+      "registryDependencies": [
+        "look",
+        "motion",
+        "numerals",
+        "table-look",
+        "theme",
+        "typography",
+        "utils"
+      ],
       "files": [
         {
           "path": "packages/ui/table.tsx",

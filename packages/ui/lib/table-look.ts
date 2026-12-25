@@ -12,10 +12,7 @@ import { pointer } from "./utils";
 const sortChosen = `text-muted-foreground opacity-[${feedback.passive.valueOpacity}] selected:text-foreground selected:opacity-100`;
 
 /** The header's and the footer's fill and ink: one band, above and below the rows. */
-const band = "bg-muted/70 text-muted-foreground";
-
-/** A composition row's rule: the header's line and every body line sit on the row's bottom edge. */
-export const tableRowClass = `${strokeWidthClass("bottom", stroke.hairline)} border-line`;
+export const tableBand = "bg-muted/70 text-muted-foreground";
 
 /**
  * The table's frame: the card surface's fill and edge (`cardSurface`), the container's
@@ -55,7 +52,7 @@ export const dataTableClasses: DataTableClasses = {
   get root() {
     return tableFrame().class;
   },
-  header: band,
+  header: tableBand,
   // On touch the resize handle at a column's trailing edge takes a finger 10 points into the cell
   // (its hit slop), so the sort button ends before it.
   headerCell: pointer ? "ps-2 pe-1" : "ps-2 pe-4",
@@ -100,6 +97,3 @@ export const dataTableClasses: DataTableClasses = {
   rowHeader: "text-muted-foreground",
   fixedEdge: "bg-line",
 };
-
-/** The footer band: the header's fill and ink; the last body row's rule closes it above. */
-export const tableFooterClass = band;
