@@ -4,7 +4,7 @@
 
 **动手前先读。** 写或改组件、主题、演示：[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)（目录、分层、规则、词汇）、[`docs/baseline.md`](docs/baseline.md)（所有主题共用的交互基线：组件必须做到什么）、[`docs/component-authoring.md`](docs/component-authoring.md)（怎么写出来）、[`docs/theme.md`](docs/theme.md)；设计或改一套主题至少读 `theme.md`。现行文档就这六篇：上面四篇，加上生成的两篇 —— [`docs/theme-values.md`](docs/theme-values.md)（`docs:semantics`）与 [`docs/theme-materials.md`](docs/theme-materials.md)（`docs:materials`）。
 
-**产品与应用分开。** `packages/ui`（含 `lib/`、`locales/ui.yml`）、`packages/theme`、`packages/cli` 是给用户的产品；`apps/website/demos`、`apps/showcase`、`apps/gallery` 是用它的应用，地位与用户的应用相同。依赖只从应用指向产品。见 [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md#产品与应用)。
+**产品与应用分开。** `packages/ui`（含 `lib/`、`locales/ui.yml`）、`packages/theme`、`packages/cli` 是给用户的产品；`apps/website/demos`、`apps/showcase`、`apps/gallery`、`apps/studio` 是用它的应用，地位与用户的应用相同。依赖只从应用指向产品。见 [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md#产品与应用)。
 
 **核心主题优先。** 优先还原并保证的是五套核心主题：NSH Gallery、shadcn/ui、Apple、Material、WinUI。其余（HeroUI、coss、98.css 等）是风格预设，只是主题配置：重点做好核心控件，不为预设改核心主题、组件画法或基线。见 [`docs/theme.md`](docs/theme.md#核心主题与风格预设)。
 
