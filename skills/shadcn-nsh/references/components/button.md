@@ -151,12 +151,12 @@ import { Plus } from "lucide";
 
 | Prop       | Type                                                                | Default     |
 | ---------- | ------------------------------------------------------------------- | ----------- |
-| `onPress`  | `() => unknown`                                                     |             |
 | `variant`  | `"default" \| "secondary" \| "outline" \| "ghost" \| "destructive"` | `"default"` |
 | `size`     | `"sm" \| "md" \| "lg"`                                              | `"md"`      |
+| `children` | `string \| JSX.Element`                                             |             |
+| `onPress`  | `() => unknown`                                                     |             |
 | `icon`     | `IconSource` (`IconNode` or an image source)                        |             |
 | `pending`  | `boolean`                                                           | `false`     |
-| `children` | `string \| JSX.Element`                                             |             |
 
 A string child is the label and the button's name for screen readers; drawn children are named by the texts inside them, and `accessibilityLabel` wins. A test finds a string label as `role:button[Retry]`, and `buttonLabel` and `buttonGlyph` give drawn children the button's type and icon size.
 
@@ -169,12 +169,12 @@ A string child is the label and the button's name for screen readers; drawn chil
 
 | Prop                 | Type                                                   | Default   |
 | -------------------- | ------------------------------------------------------ | --------- |
-| `onPress`            | `() => unknown`                                        |           |
 | `variant`            | `"ghost" \| "secondary" \| "outline" \| "destructive"` | `"ghost"` |
 | `size`               | `"sm" \| "md" \| "lg"`                                 | `"md"`    |
-| `accessibilityLabel` | `string` (required: an icon names nothing)             |           |
+| `onPress`            | `() => unknown`                                        |           |
 | `icon`               | `IconSource` (`IconNode` or an image source)           |           |
 | `pending`            | `boolean`                                              | `false`   |
+| `accessibilityLabel` | `string` (required: an icon names nothing)             |           |
 | `children`           | `JSX.Element`                                          |           |
 
 Pass an icon of your own as `children` and spread `iconButtonGlyph` on it. Sizes: 24 / 28 / 32 across with a pointer and 32 / 40 / 48 on a touch screen, where a hit slop makes the target 44. A bare square is `IconButton` at `size="sm"` and a bare text button is `Button` at `size="sm"`; there is no separate bare variant.
@@ -183,13 +183,13 @@ Pass an icon of your own as `children` and spread `iconButtonGlyph` on it. Sizes
 
 | Prop                 | Type                                         | Default     |
 | -------------------- | -------------------------------------------- | ----------- |
-| `onPress`            | `() => unknown`                              |             |
 | `variant`            | `"default" \| "secondary"`                   | `"default"` |
 | `size`               | `"sm" \| "md" \| "lg"`                       | `"md"`      |
 | `diameter`           | `number`                                     |             |
+| `onPress`            | `() => unknown`                              |             |
 | `icon`               | `IconSource` (`IconNode` or an image source) |             |
-| `accessibilityLabel` | `string` (required: an icon names nothing)   |             |
 | `pending`            | `boolean`                                    | `false`     |
+| `accessibilityLabel` | `string` (required: an icon names nothing)   |             |
 | `children`           | `JSX.Element`                                |             |
 
 `size` is the scale; `diameter` sets an exact size. A filled or custom icon is a `children` icon,

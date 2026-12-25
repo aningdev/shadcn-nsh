@@ -151,12 +151,12 @@ import { Plus } from "lucide";
 
 | Prop       | Type                                                                | Default     |
 | ---------- | ------------------------------------------------------------------- | ----------- |
-| `onPress`  | `() => unknown`                                                     |             |
 | `variant`  | `"default" \| "secondary" \| "outline" \| "ghost" \| "destructive"` | `"default"` |
 | `size`     | `"sm" \| "md" \| "lg"`                                              | `"md"`      |
+| `children` | `string \| JSX.Element`                                             |             |
+| `onPress`  | `() => unknown`                                                     |             |
 | `icon`     | `IconSource` (`IconNode` or an image source)                        |             |
 | `pending`  | `boolean`                                                           | `false`     |
-| `children` | `string \| JSX.Element`                                             |             |
 
 <!-- /api -->
 
@@ -173,12 +173,12 @@ A string child is the label and the button's name for screen readers; drawn chil
 
 | Prop                 | Type                                                   | Default   |
 | -------------------- | ------------------------------------------------------ | --------- |
-| `onPress`            | `() => unknown`                                        |           |
 | `variant`            | `"ghost" \| "secondary" \| "outline" \| "destructive"` | `"ghost"` |
 | `size`               | `"sm" \| "md" \| "lg"`                                 | `"md"`    |
-| `accessibilityLabel` | `string` (required: an icon names nothing)             |           |
+| `onPress`            | `() => unknown`                                        |           |
 | `icon`               | `IconSource` (`IconNode` or an image source)           |           |
 | `pending`            | `boolean`                                              | `false`   |
+| `accessibilityLabel` | `string` (required: an icon names nothing)             |           |
 | `children`           | `JSX.Element`                                          |           |
 
 <!-- /api -->
@@ -191,13 +191,13 @@ Pass an icon of your own as `children` and spread `iconButtonGlyph` on it. Sizes
 
 | Prop                 | Type                                         | Default     |
 | -------------------- | -------------------------------------------- | ----------- |
-| `onPress`            | `() => unknown`                              |             |
 | `variant`            | `"default" \| "secondary"`                   | `"default"` |
 | `size`               | `"sm" \| "md" \| "lg"`                       | `"md"`      |
 | `diameter`           | `number`                                     |             |
+| `onPress`            | `() => unknown`                              |             |
 | `icon`               | `IconSource` (`IconNode` or an image source) |             |
-| `accessibilityLabel` | `string` (required: an icon names nothing)   |             |
 | `pending`            | `boolean`                                    | `false`     |
+| `accessibilityLabel` | `string` (required: an icon names nothing)   |             |
 | `children`           | `JSX.Element`                                |             |
 
 <!-- /api -->
