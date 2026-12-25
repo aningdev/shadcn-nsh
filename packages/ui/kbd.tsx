@@ -4,9 +4,9 @@ import type { JSX, TextStyle, ViewProps, ViewStyle } from "nsh";
 import { split, token, View } from "nsh";
 
 import { colors, rounded, shape, stroke } from "../theme";
-import { kbdKeyText } from "./lib/kbd-look";
 import { inkClass, joinClass, lookClasses } from "./lib/look";
 import { BAR_TEXT_CAP, capsuleHeight } from "./lib/sizes";
+import { kbdKeyText } from "./lib/typography";
 import { AsText } from "./lib/utils";
 
 /** A key's props: a string is its name, drawn in the look's type; anything else (an icon) is drawn as given. */

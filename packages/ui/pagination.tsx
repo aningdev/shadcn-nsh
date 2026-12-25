@@ -14,10 +14,9 @@ import { fieldSize } from "./lib/field-look";
 import { ChevronRight, Icon } from "./lib/icons";
 import { inkClass, joinClass, lookClasses, strokeWidthClass } from "./lib/look";
 import { buttonStateTransition } from "./lib/motion";
-import { tabularNumerals } from "./lib/numerals";
 import { outlineHover, outlineStyle } from "./lib/outline-look";
 import { type ChangeDetails, createControllable } from "./lib/state";
-import { typeClass } from "./lib/typography";
+import { tabularNumerals, typeClass } from "./lib/typography";
 import { pointer } from "./lib/utils";
 
 /** A pagination's variants: `default`, quiet items; `outline`, an edge on each. */

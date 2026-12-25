@@ -9,9 +9,9 @@ import {
 } from "nsh/base";
 
 import { joinClass, mergeClasses } from "./lib/look";
-import { tabularNumerals } from "./lib/numerals";
 import { baseChange, type ChangeDetails } from "./lib/state";
 import { dataTableClasses, tableFrame } from "./lib/table-look";
+import { tabularNumerals } from "./lib/typography";
 
 /** A column of a table (`columns`), from `nsh/base`. */
 export type { DataTableColumn } from "nsh/base";

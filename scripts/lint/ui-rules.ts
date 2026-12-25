@@ -346,7 +346,6 @@ const inLib = (file: string): boolean => file.startsWith("packages/ui/lib/");
 const LAYERS: Record<string, number> = {
   utils: 0,
   look: 0,
-  numerals: 0,
   state: 0,
   "date-format": 0,
   collection: 0,
@@ -361,7 +360,6 @@ const LAYERS: Record<string, number> = {
   "surface-look": 1,
   popup: 1,
   icons: 1,
-  "kbd-look": 1,
   typography: 1,
   reorder: 1,
   "outline-look": 1,

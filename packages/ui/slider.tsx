@@ -26,8 +26,8 @@ import { impactHaptic, selectionHaptic } from "./lib/haptics";
 import { inkClass, joinClass, lookClasses } from "./lib/look";
 import { motionClass } from "./lib/motion";
 import { formatNumber } from "./lib/number-format";
-import { tabularNumerals } from "./lib/numerals";
 import { baseChange, type ChangeDetails, createControllable } from "./lib/state";
+import { tabularNumerals } from "./lib/typography";
 
 /** A slider's value: one number, or a range's two (`value`, `onValueChange`), from `nsh/base`. */
 export type SliderNumbers = BaseSliderValue;

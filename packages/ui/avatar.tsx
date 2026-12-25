@@ -11,7 +11,7 @@ import {
 
 import { colors, font, identityColor, stroke } from "../theme";
 import { joinClass, lookClasses, weightClass } from "./lib/look";
-import { tabularNumerals } from "./lib/numerals";
+import { tabularNumerals } from "./lib/typography";
 
 /**
  * `nsh/base`'s Avatar with identity colors for a named fallback. Every base prop passes through.

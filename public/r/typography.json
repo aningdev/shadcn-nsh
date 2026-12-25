@@ -1,8 +1,8 @@
 {
   "name": "typography",
   "type": "registry:lib",
-  "title": "Type roles as classes",
-  "description": "A type role's size, line height, tracking and weight as one class string (`typeClass`), read from the active theme, so a part never writes `text-sm` or `font-semibold`.",
+  "title": "Typography",
+  "description": "A type role's size, line height, tracking and weight as one class string (`typeClass`), read from the active theme, so a part never writes `text-sm` or `font-semibold`; the class for figures of one width (`tabularNumerals`); and the type of a key's name (`kbdKeyText`).",
   "dependencies": [],
   "registryDependencies": ["theme", "look"],
   "files": [
@@ -10,7 +10,7 @@
       "path": "packages/ui/lib/typography.ts",
       "type": "registry:lib",
       "target": "lib/ui/typography.ts",
-      "content": "// A type role as classes.\n\nimport type { TypeRole } from \"../../theme\";\nimport { font } from \"../../theme\";\nimport { weightClass } from \"./look\";\n\n/**\n * A type role as a class string: `text-[14px] leading-[20px] tracking-[0px] font-[500]`.\n * `size` picks the role's size, leading and tracking; `weight` the role whose weight it takes — the\n * same role unless a host takes a size from one and a weight from another, as a table cell does\n * (`typeClass(\"label\", \"body\")`).\n */\nexport function typeClass(size: TypeRole, weight: TypeRole = size): string {\n  return [\n    `text-[${font.size(size)}px]`,\n    `leading-[${font.lineHeight(size)}px]`,\n    `tracking-[${font.letterSpacing(size)}px]`,\n    weightClass(font.weight(weight)),\n  ]\n    .filter(Boolean)\n    .join(\" \");\n}\n"
+      "content": "// Text roles as classes and styles: a type role, digits of one width, a key's name.\n\nimport type { TextStyle } from \"nsh\";\n\nimport type { TypeRole } from \"../../theme\";\nimport { font } from \"../../theme\";\nimport { weightClass } from \"./look\";\n\n/** Tailwind's `tabular-nums` utility, the one class every component's figures wear. */\nexport const tabularNumerals = \"tabular-nums\";\n\n/**\n * A type role as a class string: `text-[14px] leading-[20px] tracking-[0px] font-[500]`.\n * `size` picks the role's size, leading and tracking; `weight` the role whose weight it takes — the\n * same role unless a host takes a size from one and a weight from another, as a table cell does\n * (`typeClass(\"label\", \"body\")`).\n */\nexport function typeClass(size: TypeRole, weight: TypeRole = size): string {\n  return [\n    `text-[${font.size(size)}px]`,\n    `leading-[${font.lineHeight(size)}px]`,\n    `tracking-[${font.letterSpacing(size)}px]`,\n    weightClass(font.weight(weight)),\n  ]\n    .filter(Boolean)\n    .join(\" \");\n}\n\n/** A key's name: the detail role's size, the label role's weight, one line. */\nexport function kbdKeyText(): TextStyle {\n  return {\n    fontSize: font.size(\"detail\"),\n    fontWeight: font.weight(\"label\"),\n    numberOfLines: 1,\n  };\n}\n"
     }
   ]
 }
