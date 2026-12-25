@@ -1,3 +1,4 @@
+import { Star } from "lucide";
 // Every component with a `size` axis at its three sizes, so a test can read that `lg` is the step
 // above `md` while `sm` and `md` keep their old geometry.
 import { mount, View } from "nsh";
@@ -147,6 +148,32 @@ function tabs(size: Size) {
   );
 }
 
+/** The same label with and without an icon, so their widths differ by the icon and its gap. */
+function icons(size: Size) {
+  return (
+    <View style={{ gap: 12 }}>
+      <Tabs value="none">
+        <TabsList size={size}>
+          <TabsTrigger value="plain" testID={`tab-plain-${size}`}>
+            Label
+          </TabsTrigger>
+          <TabsTrigger value="icon" icon={Star} testID={`tab-icon-${size}`}>
+            Label
+          </TabsTrigger>
+        </TabsList>
+      </Tabs>
+      <SegmentedControl accessibilityLabel={`Icons ${size}`} size={size}>
+        <SegmentedControlItem value="plain" testID={`seg-plain-${size}`}>
+          Label
+        </SegmentedControlItem>
+        <SegmentedControlItem value="icon" icon={Star} testID={`seg-icon-${size}`}>
+          Label
+        </SegmentedControlItem>
+      </SegmentedControl>
+    </View>
+  );
+}
+
 function App() {
   return (
     <View style={{ padding: 12, gap: 12 }}>
@@ -160,6 +187,7 @@ function App() {
       {SIZES.map(systemToggle)}
       {SIZES.map(pagination)}
       {SIZES.map(tabs)}
+      {SIZES.map(icons)}
     </View>
   );
 }

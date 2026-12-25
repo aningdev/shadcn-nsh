@@ -18,6 +18,7 @@ import {
   segmentActiveStyle,
   segmentClass,
   segmentHoverStyle,
+  segmentIconSize,
   segmentLabelSize,
   type SegmentLook,
   type SegmentState,
@@ -64,8 +65,8 @@ export type TabsListProps = BaseTabsProps & {
   variant?: TabsListVariant;
   /**
    * Height of the `md` track: `sm` is the theme's small control height with a smaller label,
-   * `md` is `controlSize.tabs`, and `lg` is `controlHeight.lg` with the label role and larger
-   * padding. The `line` variant ignores it (including `lg`).
+   * `md` is `controlSize.tabs`, and `lg` is `controlHeight.lg` with the label role, a larger
+   * icon and larger padding. The `line` variant ignores it (including `lg`).
    * @default "md"
    */
   size?: TabsSize;
@@ -380,11 +381,12 @@ export function TabsContent(props: TabsContentProps) {
   );
 }
 
-/** A tab title's icon: 14 points square. */
-const TAB_ICON = 14;
+/** The gap between a tab title's icon and its label. */
+const TAB_ICON_GAP = 6;
 
-/** The room a tab title's icon takes: the icon and the gap after it. */
-export const TAB_ICON_ROOM = TAB_ICON + 6;
+/** The room a tab title's icon takes at `sm` and `md`: the icon and the gap after it. At `lg` the
+ * icon is the theme's middle one (`iconSize.md`). */
+export const TAB_ICON_ROOM = segmentIconSize("md") + TAB_ICON_GAP;
 
 /**
  * A tab's label (with its icon, and what the app puts after it): the icon's two tints
@@ -418,6 +420,7 @@ export function TabTitle(props: {
 }) {
   const on = follow(() => (props.selected ? 1 : 0), motion.base);
   const size = SizeContext();
+  const iconSide = () => segmentIconSize(size());
   // The tab states the label's weight when there is one around it (`TabsTrigger`); a label on its
   // own states its own, as a plain class the caller's `class` still overrides.
   const tabWeight = TabWeightContext();
@@ -437,19 +440,19 @@ export function TabTitle(props: {
       class={joinClass(ownWeight(), props.class)}
       classList={props.classList}
       onLayout={({ bounds }) =>
-        props.onWidth?.(bounds.size.width - (props.icon ? TAB_ICON_ROOM : 0))
+        props.onWidth?.(bounds.size.width - (props.icon ? iconSide() + TAB_ICON_GAP : 0))
       }
       style={[
-        { flexDirection: "row", alignItems: "center", gap: 6, flexShrink: 0 },
+        { flexDirection: "row", alignItems: "center", gap: TAB_ICON_GAP, flexShrink: 0 },
         props.style ?? null,
       ]}
     >
       <If when={props.icon}>
-        <View style={{ width: TAB_ICON, height: TAB_ICON }}>
+        <View style={{ width: iconSide(), height: iconSide() }}>
           <View style={{ position: "absolute", opacity: away }}>
             <Icon
               icon={props.icon!}
-              size={TAB_ICON}
+              size={iconSide()}
               tint={colors.mutedForeground}
               class={tintClass(props.class)}
             />
@@ -457,7 +460,7 @@ export function TabTitle(props: {
           <View style={{ position: "absolute", opacity: on }}>
             <Icon
               icon={props.icon!}
-              size={TAB_ICON}
+              size={iconSide()}
               tint={chosenInk()}
               class={tintClass(props.class)}
             />

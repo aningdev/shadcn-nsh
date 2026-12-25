@@ -9,6 +9,7 @@ import {
   controlHeight,
   feedback,
   font,
+  iconSize,
   rounded,
   stroke,
 } from "../../theme";
@@ -55,6 +56,11 @@ interface SegmentTrackOptions {
  * is sized for the first two (`label` is 14 / 15). */
 export function segmentLabelSize(size: SegmentSize | undefined): number {
   return size === "sm" ? 12 : size === "lg" ? font.size("label") : 13;
+}
+
+/** A segment's icon side: 14 at `sm` and `md`, the theme's middle icon at `lg`. */
+export function segmentIconSize(size: SegmentSize | undefined): number {
+  return size === "lg" ? iconSize.md : 14;
 }
 
 /**

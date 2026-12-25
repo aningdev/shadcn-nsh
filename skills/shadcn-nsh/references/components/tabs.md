@@ -164,7 +164,7 @@ Put a [`Badge`](badge.md) after the label; the words stay the tab's label.
 | `TabsContent` | `value`                                                                 | The panel for one value, hidden (not unmounted) while another is selected                             |
 | `TabTitle`    | `name`, `selected`, `icon`, `underline`, `onWidth`, `children`          | The label to pair with a tab; its children follow the label                                           |
 
-`TabTitle` reports its label's width without the icon (`onWidth`); the room an icon takes is `TAB_ICON_ROOM`, which a row of tabs adds to that width.
+`TabTitle` reports its label's width without the icon (`onWidth`); the room an icon takes is `TAB_ICON_ROOM` (at `lg` the icon is larger: `iconSize.md` and the same gap), which a row of tabs adds to that width.
 
 ### Tabs
 

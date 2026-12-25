@@ -9,13 +9,13 @@ import {
   type RadioProps as BaseSegmentedControlItemProps,
 } from "nsh/base";
 
-import { colors, control, follow, iconSize, motion } from "../theme";
+import { colors, control, follow, motion } from "../theme";
 import { joinFieldState, useFieldControl } from "./lib/field-state";
 import { selectionHaptic } from "./lib/haptics";
 import { Icon, type IconSource } from "./lib/icons";
 import { joinClass } from "./lib/look";
 import { cssMotion, motionClass } from "./lib/motion";
-import { segmentLabelSize, segmentTrack } from "./lib/segment-look";
+import { segmentIconSize, segmentLabelSize, segmentTrack } from "./lib/segment-look";
 import { BAR_TEXT_CAP } from "./lib/sizes";
 import { baseChange, type ChangeDetails, type ChangeReport, createControllable } from "./lib/state";
 import { type Live, partTestID, read } from "./lib/utils";
@@ -346,9 +346,8 @@ function segmentedLook(size?: Live<SegmentedControlSize>, fill?: Live<boolean>) 
     get labelSize(): number {
       return segmentLabelSize(read(size));
     },
-    /** A segment's icon side: 14 at `sm` and `md`, the middle theme icon at `lg`. */
     get iconSize(): number {
-      return read(size) === "lg" ? iconSize.md : 14;
+      return segmentIconSize(read(size));
     },
     /** The plate's frame: the track's inside, where the plate's segment sits. */
     get frameStyle(): ViewStyle {
