@@ -17,8 +17,8 @@ import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "
 import { fieldCorners, fieldEdgeWidths, fieldRestEdge } from "./lib/field-edge";
 import { ArrowDown, ArrowUp, Replace, ReplaceAll, X } from "./lib/icons";
 import { joinClass, lookClasses, mergeClasses, placeholderInkClass } from "./lib/look";
-import { tabularNumerals } from "./lib/numerals";
 import { baseChange, type ChangeDetails } from "./lib/state";
+import { tabularNumerals } from "./lib/typography";
 import { Toggle } from "./toggle";
 import { tooltipBubble } from "./tooltip";
 

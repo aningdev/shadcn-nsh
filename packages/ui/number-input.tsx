@@ -22,8 +22,8 @@ import { controlAccessibilityState, joinFieldState, useFieldControl } from "./li
 import { ChevronDown, ChevronUp, Icon, type IconNode, Minus, Plus } from "./lib/icons";
 import { inkClass, joinClass, PLACEHOLDER_ALPHA, strokeWidthClass } from "./lib/look";
 import { motionClass } from "./lib/motion";
-import { tabularNumerals } from "./lib/numerals";
 import { baseChange, type ChangeDetails, createControllable } from "./lib/state";
+import { tabularNumerals } from "./lib/typography";
 import { type Live, pointer, read } from "./lib/utils";
 
 /**

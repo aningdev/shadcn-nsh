@@ -30,11 +30,10 @@ import {
   strokeWidthClass,
 } from "./lib/look";
 import { motionClass } from "./lib/motion";
-import { tabularNumerals } from "./lib/numerals";
 import { itemRadius, itemSpacing, listPadding, rowVerticalPad } from "./lib/popup";
 import { controlSize } from "./lib/sizes";
 import { baseChange, type ChangeDetails } from "./lib/state";
-import { typeClass } from "./lib/typography";
+import { tabularNumerals, typeClass } from "./lib/typography";
 
 /** Every prop of `nsh/base` Command, its row choice in the standard's form. */
 export type CommandProps = Omit<BaseCommandProps, "onSelect"> & {

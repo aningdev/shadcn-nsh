@@ -14,8 +14,8 @@ import { fieldDisabledClass, fieldLook, type FieldSize, type FieldVariant } from
 import { controlAccessibilityState, joinFieldState, useFieldControl } from "./lib/field-state";
 import { joinClass, lookClasses, weightClass } from "./lib/look";
 import { createRejectShake } from "./lib/motion";
-import { tabularNumerals } from "./lib/numerals";
 import { baseChange, type ChangeDetails, createControllable } from "./lib/state";
+import { tabularNumerals } from "./lib/typography";
 import { type Live, pointer, read } from "./lib/utils";
 
 /**

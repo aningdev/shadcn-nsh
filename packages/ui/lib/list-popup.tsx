@@ -28,7 +28,6 @@ import { Check, ChevronRight, Icon, X } from "./icons";
 import { popupHost } from "./layer";
 import { inkClass, joinClass, lookClasses, strokeWidthClass, weightClass } from "./look";
 import { motionClass } from "./motion";
-import { tabularNumerals } from "./numerals";
 import {
   backdrop,
   itemRadius,
@@ -42,6 +41,7 @@ import {
   sheetTopBand,
 } from "./popup";
 import { controlSize } from "./sizes";
+import { tabularNumerals } from "./typography";
 import { type Live, pointer, read } from "./utils";
 
 /** Options of `listPopup` and `listPopupProps`. */

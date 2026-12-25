@@ -33,8 +33,8 @@ import { CheckboxMark, choiceFaceStyle } from "./lib/choice";
 import { joinClass, lookClasses } from "./lib/look";
 import { motionClass, motionScale, Roll, Swap } from "./lib/motion";
 import { formatPercent } from "./lib/number-format";
-import { tabularNumerals } from "./lib/numerals";
 import { controlSize, grooveRadius } from "./lib/sizes";
+import { tabularNumerals } from "./lib/typography";
 import { AsText, type Live, read } from "./lib/utils";
 
 /** An indeterminate bar's sweep (`progressSweep()`), for the `Progress`'s `sweep`. */

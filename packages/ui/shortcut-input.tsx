@@ -18,9 +18,9 @@ import {
   type FieldVariant,
 } from "./lib/field-look";
 import { controlAccessibilityState, joinFieldState, useFieldControl } from "./lib/field-state";
-import { kbdKeyText } from "./lib/kbd-look";
 import { joinClass, lookClasses, placeholderInkClass } from "./lib/look";
 import { baseChange, type ChangeDetails, createControllable } from "./lib/state";
+import { kbdKeyText } from "./lib/typography";
 import { read } from "./lib/utils";
 
 /**

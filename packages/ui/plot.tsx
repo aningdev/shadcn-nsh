@@ -21,7 +21,7 @@ import {
   surfaceBorderWidth,
 } from "../theme";
 import { hairlineSize, joinClass, lookClasses } from "./lib/look";
-import { tabularNumerals } from "./lib/numerals";
+import { tabularNumerals } from "./lib/typography";
 
 // Every mark, so a chart asks one module for its parts and their look.
 export {

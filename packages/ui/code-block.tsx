@@ -29,9 +29,9 @@ import { IconButton, iconButtonGlyph, type IconButtonProps } from "./button";
 import { Check, Copy, IconLabel } from "./lib/icons";
 import { joinClass, lookClasses, selectionClass } from "./lib/look";
 import { Swap } from "./lib/motion";
-import { tabularNumerals } from "./lib/numerals";
 import { density } from "./lib/sizes";
 import { useCopied } from "./lib/state";
+import { tabularNumerals } from "./lib/typography";
 import { AsText } from "./lib/utils";
 
 /** A code block's variants: `default`, an inset well; `destructive`, the danger tone's, for an error log. */

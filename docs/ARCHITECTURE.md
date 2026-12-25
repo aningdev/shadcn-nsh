@@ -45,29 +45,45 @@ _Avoid_: 把组件做成 npm 包、为旧 registry id 留别名
   - `bun run theme:build` 单向导出 `theme.json`、W3C DTCG `{light,dark}.tokens.json` 与 `DESIGN.md`（生成，不手改）。`theme.json` 的 `cssVars.theme` 含颜色、字体、圆角，以及 `metrics` / 字号 / `stroke` / `focus` / `motion` 时长的 85 个数值变量；运行时先读 token、缺省回落 spec。
   - 契约与材质见 [`theme.md`](theme.md)。词汇：**Surface** 是主题解析出的一个表面（`materialStyle` / `style` / `platformProps`）；**Layer** 是堆叠层级（`LAYERS` 决定角色、host、windowLevel 与嵌套）；**Material** 是 `materials.ts` 的 3 种材质（`glass-regular` / `glass-clear` / `acrylic`），每一面另有强度（`intensity`，0..1）；**CSS** 档是 `materialMode === "css"`（半透明填充 + `backdropFilter: blur/saturate`，Linux 无 `backdropFilter`，玻璃类加高光）；**Solid** 是落到 `opaque` 的表面（`material: null`、嵌套、终端与无平台材质的路径），只画角色不透明底。chrome 不写死 Solid，按 `window → glass → native → css → opaque` 五档与其他层同一阶梯。
 - `packages/ui/<id>.tsx`：一个组件 = 私有 Look + 外壳，一个 registry 条目一个文件。起源于 NSH gallery 的文件列在根 `NOTICE`，代码归本库。
-- `packages/ui/lib/`：没有所属控件、且至少两个组件复用的原语（零层 `utils`、`look`、`state`、`collection`、`selection`、`measure`、`haptics`、`numerals`、`date-format`；一层 `number-format`、`feedback`、`motion`、`sizes`、`layer`、`surface-look`、`popup`、`icons`、`kbd-look`、`typography`、`reorder`、`outline-look`、`preferences`；二层 `choice`、`field-edge`、`field-look`、`field-state`、`list-popup`、`rows`、`disclosure`、`calendar-look`、`table-look`、`press-stretch`、`message`），作为 `registry:lib` 分发。只被一个控件用的 look 收回该控件（`scripts/lint/lib-readers.ts` 检查）。一个模块一件事，边界不显然的几个：
-  - `look`：`lookClasses`、`joinClass` / `mergeClasses`、`lookStateClass` / `inkClass` / `tintClass` / `weightClass`、`arbitraryValue`、部件映射、`stateProps`
-  - `utils`：`Live` / `read`、`AsText`、`pointer`、部件测试 id
-  - `measure`：`createMeasure`（盒子的宽、高、页面位置）
-  - `sizes`：密度、控件尺寸、药丸圆角、窄窗断点、`grooveRadius`、`textScaleCap`、`capsuleHeight`、两个上限
-  - `press-stretch`：按下的拉伸与跟随（`feedback.press.stretch` / `follow`）
-  - `rows`：列表行、标签、行间发丝线
-  - `field-edge`：边角、静息与焦点线、焦点色与焦点环；`field-look`：配方、井、文本、时间字段
-  - `kbd-look`：`Kbd` 的字形（字号、字重、单行），`Kbd` 与 `ShortcutInput` 共用
-  - `field-state`：`Field` 状态；`Label` 按 `id` 聚焦或切换控件的登记
-  - `calendar-look`：日期格、时间行、预设列；`disclosure`：折叠行与面板
-  - `collection`：键盘走法与高亮（方向键、Home/End、`activation: "automatic"`）；`selection`：选中键、Shift 区间、全选；只有 `Listbox` 用
-  - `reorder`：指针或按键重排行，`Listbox` / `ItemGroup` 共用；`onReorder({ from, to })`
-  - `outline-look`：`outline` 变体唯一画法，`Button` / `Toggle` / `Pagination` / `Bubble` 共用
-  - `date-format`：日期与月份（`Intl`、ICU 短日期、`hourCycle`）；`number-format`：组件自己写出的数字与百分比（`Intl`）；`numerals`：`tabular-nums`
-  - `list-popup`：弹层选项列表（`Select` / `Combobox` / `DatePicker`）
-  - `preferences`：主题、强调色、明暗、语言；存 app `Storage`，启动读回；给应用
-  - `layer`：`resolveSurface`、`popupHost`、根层登记，按叠放顺序画（toast 在对话框之上）
-  - `surface-look`：断面、着色器渲染器、模糊带、工具条轨道；`SurfaceFrame` 是库内共用表面渲染器
+- `packages/ui/lib/`：没有所属控件、且至少两个组件复用的原语（零层 `utils`、`look`、`state`、`collection`、`selection`、`measure`、`haptics`、`date-format`；一层 `number-format`、`feedback`、`motion`、`sizes`、`layer`、`surface-look`、`popup`、`icons`、`typography`、`reorder`、`outline-look`、`preferences`；二层 `choice`、`field-edge`、`field-look`、`field-state`、`list-popup`、`rows`、`disclosure`、`calendar-look`、`table-look`、`press-stretch`、`message`），作为 `registry:lib` 分发。只被一个控件用的 look 收回该控件（`scripts/lint/lib-readers.ts` 检查）。文件平铺，不分子目录：应用按 `@/lib/ui/<name>` 引用。按用途分五类，新模块先归类，再在 `scripts/lint/ui-rules.ts` 的 `LAYERS` 写明层：
+
+  | 类别           | 模块            | 管什么                                                                                                                           |
+  | -------------- | --------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+  | 基础工具       | `utils`         | `Live` / `read`、`AsText`、`pointer`、部件测试 id                                                                                |
+  |                | `look`          | `lookClasses`、`joinClass` / `mergeClasses`、`lookStateClass` / `inkClass` / `tintClass` / `weightClass`、部件映射、`stateProps` |
+  |                | `state`         | 受控状态、部件插槽、条目登记、复制确认                                                                                           |
+  |                | `measure`       | `createMeasure`（盒子的宽、高、页面位置）                                                                                        |
+  | 基础外观       | `typography`    | 字号角色的类（`typeClass`）、等宽数字（`tabularNumerals`）、按键字样（`kbdKeyText`）                                             |
+  |                | `sizes`         | 密度、控件尺寸、药丸圆角、窄窗断点、`grooveRadius`、`textScaleCap`、`capsuleHeight`、两个上限                                    |
+  |                | `feedback`      | 悬停、按下、焦点环、禁用                                                                                                         |
+  |                | `outline-look`  | `outline` 变体唯一画法（`Button` / `Toggle` / `Pagination` / `Bubble`）                                                          |
+  |                | `surface-look`  | 断面、着色器渲染器、模糊带、工具条轨道；`SurfaceFrame` 是库内共用表面渲染器                                                      |
+  | 同族外观与部件 | `field-edge`    | 输入框的边角、静息与焦点线、焦点色与焦点环                                                                                       |
+  |                | `field-look`    | 输入框的配方、井、文本、时间字段                                                                                                 |
+  |                | `popup`         | 菜单、浮层、对话框的面、动效与遮罩                                                                                               |
+  |                | `list-popup`    | 弹层选项列表（`Select` / `Combobox` / `DatePicker`）                                                                             |
+  |                | `layer`         | `resolveSurface`、`popupHost`、根层登记，按叠放顺序画（toast 在对话框之上）                                                      |
+  |                | `rows`          | 列表行、标签、行间发丝线                                                                                                         |
+  |                | `disclosure`    | 折叠行与面板                                                                                                                     |
+  |                | `choice`        | 勾选与单选的外观和按下                                                                                                           |
+  |                | `calendar-look` | 日期格、时间行、预设列                                                                                                           |
+  |                | `table-look`    | `Table` 与 `DataTable` 的类                                                                                                      |
+  |                | `icons`         | 内置图标与 `Icon`                                                                                                                |
+  | 行为           | `collection`    | 键盘走法与高亮（方向键、Home/End、`activation: "automatic"`）；组件里只有 `Listbox` 用，也给应用                                 |
+  |                | `selection`     | 选中键、Shift 区间、全选；组件里只有 `Listbox` 用，也给应用                                                                      |
+  |                | `reorder`       | 指针或按键重排行，`Listbox` / `ItemGroup` 共用；`onReorder({ from, to })`                                                        |
+  |                | `press-stretch` | 按下的拉伸与跟随（`feedback.press.stretch` / `follow`）                                                                          |
+  |                | `motion`        | 过渡、按下反馈、扩大命中区                                                                                                       |
+  |                | `haptics`       | 触感反馈                                                                                                                         |
+  |                | `field-state`   | `Field` 状态；`Label` 按 `id` 聚焦或切换控件的登记                                                                               |
+  |                | `message`       | `Message` 传给其中 `Bubble` 的状态                                                                                               |
+  | 格式与偏好     | `date-format`   | 日期与月份（`Intl`、ICU 短日期、`hourCycle`）                                                                                    |
+  |                | `number-format` | 组件自己写出的数字与百分比（`Intl`）                                                                                             |
+  |                | `preferences`   | 主题、强调色、明暗、语言；存 app `Storage`，启动读回；给应用                                                                     |
 
   公开给应用的原语见 Layers。演示排版（井、无按压的行、列表搜索与页脚）留在 `apps/website/demos/look.ts`，不进 `lib`。showcase 用安装的 `@/lib/ui/*`。
 
-  命名：只画外观的模块叫 `<family>-look`，外观加同族共用部件用族名（`choice`、`rows`、`list-popup`）；基础模块叫 `look`、`measure`、`state`、`utils`；组件自己的 look 是 `function <component>Look()`。拆分时机见 [`component-authoring.md`](component-authoring.md#三条原则)。`lib/` 四层，`check:ui` 只放行向下的 import：零层（`utils`、`look`、`state`、`measure`、`haptics`、`numerals`、`date-format` 与 `collection` 等行为原语）不读主题；一层从主题搭；二层各族 look 与共用部件；组件在最上。新增 `lib/` 模块要在 `scripts/lint/ui-rules.ts` 的 `LAYERS` 写明层。
+  命名：只画外观的模块叫 `<family>-look`，外观加同族共用部件用族名（`choice`、`rows`、`list-popup`）；基础模块叫 `look`、`measure`、`state`、`utils`；组件自己的 look 是 `function <component>Look()`。拆分时机见 [`component-authoring.md`](component-authoring.md#三条原则)。`lib/` 四层，`check:ui` 只放行向下的 import：零层（`utils`、`look`、`state`、`measure`、`haptics`、`date-format` 与 `collection` 等行为原语）不读主题；一层从主题搭；二层各族 look 与共用部件；组件在最上。各模块的层写在 `scripts/lint/ui-rules.ts` 的 `LAYERS`。
 
 - `packages/ui/locales/ui.yml`：组件自己说的话（可见文字、`placeholder`、无障碍标签）的真源，`_version: 2`，`en`、`zh`、`zh-Hant`、`ja`、`ko`、`de`、`fr`、`es` 八种语言。作为 `registry:file` 的 `i18n` 条目分发，`target` 为 `locales/ui.yml`（`nsh/i18n` 在应用 `nsh.json` 旁读的那份）；调 `t("ui.…")` 的组件在 `registryDependencies` 里声明它，写法见 [`component-authoring.md`](component-authoring.md#文案)。
 - `apps/website/demos/`：每个组件一份 `<id>.tsx`。`kit.tsx` 是页面外框，`stage.tsx` 是演示适配层（`Stage` / `Split` / `Inspector` / `Panel` / `Log` / `Segmented` / `Chips`）。`photos.ts` 等数据只供演示，不进 registry。窄屏截图在 `shots/narrow/`，不提交。

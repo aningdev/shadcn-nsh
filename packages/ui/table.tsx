@@ -24,9 +24,8 @@ import {
 import { stroke } from "../theme";
 import { joinClass, selectionClass, strokeWidthClass } from "./lib/look";
 import { motionClass } from "./lib/motion";
-import { tabularNumerals } from "./lib/numerals";
 import { dataTableClasses, tableBand, tableFrame } from "./lib/table-look";
-import { typeClass } from "./lib/typography";
+import { tabularNumerals, typeClass } from "./lib/typography";
 import { AsText } from "./lib/utils";
 
 /** Theme layer on `nsh/base` Table: a bordered card. Sorting and selection belong to `DataTable`. */

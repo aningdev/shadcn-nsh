@@ -5,7 +5,7 @@ import { context, split, Text, View } from "nsh";
 
 import { colors, type Tone, toneColor } from "../theme";
 import { joinClass, lookClasses, selectionClass } from "./lib/look";
-import { tabularNumerals } from "./lib/numerals";
+import { tabularNumerals } from "./lib/typography";
 import { type Live, read } from "./lib/utils";
 
 /** A figure: its label, its value and the quieter lines around them. */

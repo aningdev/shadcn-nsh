@@ -17,7 +17,6 @@ import { disabledFadeClass, pressedClass } from "./lib/feedback";
 import { ChevronRight, Icon, type IconSource } from "./lib/icons";
 import { joinClass, lookClasses, stateProps } from "./lib/look";
 import { cssMotion, loopMotionStyle, motionClass } from "./lib/motion";
-import { tabularNumerals } from "./lib/numerals";
 import {
   createOpenState,
   createReactiveSlot,
@@ -25,6 +24,7 @@ import {
   type OpenState,
   type Slot,
 } from "./lib/state";
+import { tabularNumerals } from "./lib/typography";
 import { AsText } from "./lib/utils";
 import { Spinner } from "./spinner";
 

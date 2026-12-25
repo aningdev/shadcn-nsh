@@ -621,8 +621,8 @@
     {
       "name": "typography",
       "type": "registry:lib",
-      "title": "Type roles as classes",
-      "description": "A type role's size, line height, tracking and weight as one class string (`typeClass`), read from the active theme, so a part never writes `text-sm` or `font-semibold`.",
+      "title": "Typography",
+      "description": "A type role's size, line height, tracking and weight as one class string (`typeClass`), read from the active theme, so a part never writes `text-sm` or `font-semibold`; the class for figures of one width (`tabularNumerals`); and the type of a key's name (`kbdKeyText`).",
       "files": [
         {
           "path": "packages/ui/lib/typography.ts",
@@ -654,19 +654,6 @@
           "path": "packages/ui/lib/field-state.tsx",
           "type": "registry:lib",
           "target": "lib/ui/field-state.tsx"
-        }
-      ]
-    },
-    {
-      "name": "numerals",
-      "type": "registry:lib",
-      "title": "Tabular numerals",
-      "description": "The `tabular-nums` class for figures that line up in columns or change in place.",
-      "files": [
-        {
-          "path": "packages/ui/lib/numerals.ts",
-          "type": "registry:lib",
-          "target": "lib/ui/numerals.ts"
         }
       ]
     },
@@ -810,19 +797,6 @@
           "path": "packages/ui/lib/feedback.ts",
           "type": "registry:lib",
           "target": "lib/ui/feedback.ts"
-        }
-      ]
-    },
-    {
-      "name": "kbd-look",
-      "type": "registry:lib",
-      "title": "Kbd look",
-      "description": "The type of a key's name, shared by `Kbd` and `ShortcutInput`.",
-      "files": [
-        {
-          "path": "packages/ui/lib/kbd-look.ts",
-          "type": "registry:lib",
-          "target": "lib/ui/kbd-look.ts"
         }
       ]
     },
