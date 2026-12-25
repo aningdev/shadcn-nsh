@@ -72,7 +72,7 @@ function Index() {
     return typeof color === "string" ? color : undefined;
   };
   return (
-    <NavPage title="Showcase" headerRight={<SettingsMenu bar />}>
+    <NavPage title="Showcase" headerRight={<SettingsMenu />}>
       <Scroll
         keyboardShouldPersistTaps="handled"
         style={{ flex: 1, backgroundColor: colors.background }}

@@ -2985,6 +2985,7 @@
       "description": "Every component at work, as an app to take apart: a scene for each, four whole apps (stocks, an AI chat, photos and a block editor), and a menu for theme, accent and appearance. `shadcn-nsh create -t showcase` installs it.",
       "registryDependencies": [
         "accordion",
+        "alert",
         "alert-dialog",
         "attachment",
         "avatar",
@@ -2992,6 +2993,7 @@
         "bubble",
         "button",
         "button-group",
+        "calendar",
         "card",
         "carousel",
         "checkbox",
@@ -3009,6 +3011,7 @@
         "dock-area",
         "editor",
         "emoji-picker",
+        "empty",
         "field",
         "file-input",
         "hover-card",
@@ -3059,6 +3062,7 @@
         "system-date-time-picker",
         "system-segmented-control",
         "system-switch",
+        "table",
         "tabs",
         "terminal",
         "text-view",
@@ -3277,6 +3281,51 @@
           "target": "features/chat/scripts.ts"
         },
         {
+          "path": "apps/showcase/features/dashboard/calendar-card.tsx",
+          "type": "registry:file",
+          "target": "features/dashboard/calendar-card.tsx"
+        },
+        {
+          "path": "apps/showcase/features/dashboard/data.ts",
+          "type": "registry:file",
+          "target": "features/dashboard/data.ts"
+        },
+        {
+          "path": "apps/showcase/features/dashboard/face.tsx",
+          "type": "registry:file",
+          "target": "features/dashboard/face.tsx"
+        },
+        {
+          "path": "apps/showcase/features/dashboard/header.tsx",
+          "type": "registry:file",
+          "target": "features/dashboard/header.tsx"
+        },
+        {
+          "path": "apps/showcase/features/dashboard/metrics.tsx",
+          "type": "registry:file",
+          "target": "features/dashboard/metrics.tsx"
+        },
+        {
+          "path": "apps/showcase/features/dashboard/orders-calendar.tsx",
+          "type": "registry:file",
+          "target": "features/dashboard/orders-calendar.tsx"
+        },
+        {
+          "path": "apps/showcase/features/dashboard/product-column.tsx",
+          "type": "registry:file",
+          "target": "features/dashboard/product-column.tsx"
+        },
+        {
+          "path": "apps/showcase/features/dashboard/support-column.tsx",
+          "type": "registry:file",
+          "target": "features/dashboard/support-column.tsx"
+        },
+        {
+          "path": "apps/showcase/features/dashboard/team-column.tsx",
+          "type": "registry:file",
+          "target": "features/dashboard/team-column.tsx"
+        },
+        {
           "path": "apps/showcase/features/editors/editor-link.ts",
           "type": "registry:file",
           "target": "features/editors/editor-link.ts"
@@ -3405,6 +3454,11 @@
           "path": "apps/showcase/routes/apps/chat.tsx",
           "type": "registry:file",
           "target": "routes/apps/chat.tsx"
+        },
+        {
+          "path": "apps/showcase/routes/apps/dashboard.tsx",
+          "type": "registry:file",
+          "target": "routes/apps/dashboard.tsx"
         },
         {
           "path": "apps/showcase/routes/apps/photos.tsx",
@@ -3770,6 +3824,11 @@
           "path": "apps/showcase/tests/block-editor-materials.test.tsx",
           "type": "registry:file",
           "target": "tests/block-editor-materials.test.tsx"
+        },
+        {
+          "path": "apps/showcase/tests/dashboard.test.tsx",
+          "type": "registry:file",
+          "target": "tests/dashboard.test.tsx"
         },
         {
           "path": "apps/showcase/tests/data.test.tsx",

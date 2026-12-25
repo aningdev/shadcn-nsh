@@ -37,6 +37,7 @@ import {
   Keyboard,
   KeyRound,
   Layers,
+  LayoutDashboard,
   Link,
   Link2,
   List,
@@ -75,8 +76,15 @@ import { type DemoEntry, lazy } from "../components/lazy";
 
 // The Apps group: The apps built on NSH, with this library's components.
 
-/** The Apps demos, in NSH Gallery's order. */
+/** The Apps demos: the Dashboard first, then NSH Gallery's in its order. */
 export const apps: DemoEntry[] = [
+  {
+    name: "Dashboard",
+    detail:
+      "Northwind store back office: KPIs, revenue and orders, an editable product, team and support cards",
+    icon: LayoutDashboard,
+    screen: lazy(() => import("./apps/dashboard").then((m) => m.DashboardDemo)),
+  },
   {
     name: "Stocks",
     detail: "A live watchlist and a stock: candles, depth, the tape, a tick every 50 ms",

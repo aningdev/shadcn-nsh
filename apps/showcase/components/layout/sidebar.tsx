@@ -37,7 +37,7 @@ import { found, query, select, selected, sidebarOpen, toggleSidebar } from "../.
 import { groups } from "../../routes/index";
 import type { DemoEntry } from "../lazy";
 import { BrandMark } from "./brand-mark";
-import { SettingsMenu } from "./settings-menu";
+import { UpdateButton } from "./settings-menu";
 
 /** The title-bar rows' height: the window's title bar (`nsh.json`'s 44 points, which Windows'
  * caption buttons fill), so a header's bottom edge sits below them rather than under them. */
@@ -215,7 +215,7 @@ function DemoList() {
 
 /**
  * The desktop layout's sidebar: the window's controls and the toggle, the search, the demos by
- * group, the app and its settings. Its place in the row changes at once (0 pt collapsed); the panel
+ * group, the library's link and the update check. Its place in the row changes at once (0 pt collapsed); the panel
  * slides over the demo pane, 220 ms, and at once with reduced motion.
  */
 export function Sidebar() {
@@ -288,13 +288,13 @@ export function Sidebar() {
                 marginStart: 8,
                 flex: 1,
                 numberOfLines: 1,
-                fontSize: 15,
+                fontSize: 13,
                 fontWeight: "600",
                 color: colors.foreground,
                 letterSpacing: -0.2,
               }}
             >
-              Showcase
+              Shadcn NSH
             </Text>
             <SidebarToggle />
           </View>
@@ -320,7 +320,7 @@ export function Sidebar() {
               shadcn-nsh
             </Link>
           </View>
-          <SettingsMenu />
+          <UpdateButton />
         </View>
       </View>
     </View>

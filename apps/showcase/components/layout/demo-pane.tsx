@@ -14,6 +14,7 @@ import {
   toggleSidebar,
   wasDesktop,
 } from "../../lib/navigation";
+import { ThemeSwitches } from "./settings-menu";
 import { barHeight, Sidebar, SidebarToggle } from "./sidebar";
 
 /** The demo header's bottom edge: the theme's chrome edge, none where the theme draws none. */
@@ -26,7 +27,8 @@ const headerEdge = () => {
 export const onWindowMaterial = () => resolveSurface({ layer: "chrome" }).materialMode === "window";
 
 /** The demo the desktop layout shows: where it is (its group and its name) in the window's second
- * title-bar row, and the sidebar's toggle while the sidebar is hidden. */
+ * title-bar row, with the theme's switches at its end, and the sidebar's toggle while the sidebar
+ * is hidden. */
 function DemoPane() {
   const entry = () => selected();
   return (
@@ -40,7 +42,7 @@ function DemoPane() {
             alignItems: "center",
             gap: 6,
             paddingStart: sidebarOpen() ? 32 : 12,
-            paddingEnd: 16,
+            paddingEnd: 10,
           }}
         >
           <If when={!sidebarOpen()}>
@@ -62,6 +64,7 @@ function DemoPane() {
           >
             {entry().name}
           </Text>
+          <ThemeSwitches />
         </View>
       </WindowTitleBar>
       <View style={{ flex: 1 }} onLayout={({ bounds }) => setPaneWidth(bounds.size.width)}>

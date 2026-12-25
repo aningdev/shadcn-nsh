@@ -295,8 +295,8 @@ test("a demo redraws in the shadcn palette, its colors from the theme's roles", 
   await app.press("label:Styles");
   await app.waitFor("text:Corners");
   const ink = app.spanStyle("text:borderRadius · borderCurve · per corner").color;
-  // The palette choices of `palettes.ts`, from the settings menu at the foot of the navigation column.
-  await app.press("label:App settings");
+  // The palette choices of `palettes.ts`, from the switch in the window's top corner.
+  await app.press("label:Palette");
   await app.press("text:shadcn/ui");
   await app.clock!.runFor(300);
   expect(kept(app).theme).toBe("shadcn");

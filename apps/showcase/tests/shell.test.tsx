@@ -1,8 +1,8 @@
 // The shell's behavior, after NSH Gallery's: the sidebar opens a demo and its row is the
 // selected one, the toggle in the sidebar's top row hides it (the demo pane's row then carries the
 // toggle), `mod+b` does the same, the demo list is one stop of Tab with the arrows moving through it,
-// the settings menu at the sidebar's foot switches the palette (a themed color redraws at once) and
-// the appearance, its accent submenu recolours every palette and offers the system accent only where the
+// the switches at the window's top corner change the palette (a themed color redraws at once), the
+// appearance and the accent, which recolours every palette and offers the system accent only where the
 // platform reports one, and a narrow window shows the phone layout with the open demo kept, both
 // ways. The app itself is the fixture (`../App.tsx`).
 import { expect, open, test } from "nsh/test";
@@ -18,7 +18,7 @@ test("the sidebar opens a demo, and its row is the selected one", async () => {
   const app = await open("../App.tsx", wide);
   await app.setColorScheme("light");
   // The first group's first demo is what the desktop layout shows at first.
-  await app.waitFor("text:Composite");
+  await app.waitFor("text:Revenue trend");
   await app.press("label:Button");
   await app.waitFor("text:One main action; the others quieter");
   expect(app.texts()).toContain("Kinds");
@@ -35,7 +35,7 @@ test("the name at the sidebar's foot opens the library's site", async () => {
 test("the sidebar's selected row takes the list's selectedHover fill under the pointer", async () => {
   const app = await open("../App.tsx", wide);
   await app.setColorScheme("light");
-  await app.waitFor("text:Composite");
+  await app.waitFor("text:Revenue trend");
   await app.press("label:Button");
   await app.waitFor("text:One main action; the others quieter");
   const selectedFill = app.viewStyle("label:Button")?.backgroundColor;
@@ -50,26 +50,26 @@ test("the sidebar's selected row takes the list's selectedHover fill under the p
   expect(hoveredFill).not.toBe(plainHover);
 });
 
-test("the settings menu at the sidebar's foot switches the palette and the appearance", async () => {
+test("the switches at the window's top corner change the palette and the appearance", async () => {
   const app = await open("../App.tsx", wide);
   await app.setColorScheme("light");
-  const ink = app.spanStyle("text:Showcase").color;
-  // The palette choices of `palettes.ts`, then the appearances, in one menu.
-  await app.press("label:App settings");
+  const ink = app.spanStyle("text:Shadcn NSH").color;
+  // The palette choices of `palettes.ts`, then the appearances, each in a menu of its own.
+  await app.press("label:Palette");
   await app.press("text:shadcn/ui");
   await app.waitUntil(
-    () => kept(app).theme === "shadcn" && app.spanStyle("text:Showcase").color !== ink,
+    () => kept(app).theme === "shadcn" && app.spanStyle("text:Shadcn NSH").color !== ink,
   );
-  expect(app.spanStyle("text:Showcase").color).not.toBe(ink);
+  expect(app.spanStyle("text:Shadcn NSH").color).not.toBe(ink);
   // The choice is kept in the app's storage.
   expect(kept(app).theme).toBe("shadcn");
-  await app.press("label:App settings");
+  await app.press("label:Appearance");
   await app.press("text:Dark");
   await app.waitUntil(() => kept(app).appearance === "dark");
   expect(kept(app).appearance).toBe("dark");
 });
 
-test("the accent submenu recolours the app, across palettes and back to the built-in", async () => {
+test("the accent switch recolours the app, across palettes and back to the built-in", async () => {
   const app = await open("../App.tsx", wide);
   await app.setColorScheme("light");
   await app.press("label:Button");
@@ -77,8 +77,7 @@ test("the accent submenu recolours the app, across palettes and back to the buil
   const primary = () => app.viewStyle("role:button[Save]")?.backgroundColor;
   const builtIn = primary();
   const choose = async (label: string) => {
-    await app.press("label:App settings");
-    await app.press("text:Accent color");
+    await app.press("label:Accent color");
     await app.waitFor("text:Graphite");
     await app.press(`text:${label}`);
   };
@@ -86,7 +85,7 @@ test("the accent submenu recolours the app, across palettes and back to the buil
   await app.waitUntil(() => kept(app).accent === "#af52de" && primary() !== builtIn);
   const purple = primary();
   // Another palette keeps the colour picked.
-  await app.press("label:App settings");
+  await app.press("label:Palette");
   await app.press("text:shadcn/ui");
   await app.waitUntil(() => kept(app).theme === "shadcn");
   expect(primary()).toBe(purple);
@@ -108,12 +107,11 @@ test("the toggle in the sidebar's top row hides it, and the pane's row shows it 
   await app.waitFor("label:Search demos");
   await app.press("label:Toggle sidebar");
   await app.waitFor("label:Search demos", { state: "gone" });
-  // The sidebar's settings go with it; the pane's row carries the toggle still.
-  expect(app.shows("label:App settings")).toBe(false);
+  // The pane's row carries the toggle still, and the switches stay.
+  expect(app.shows("label:Palette")).toBe(true);
   expect(app.shows("label:Toggle sidebar")).toBe(true);
   await app.press("label:Toggle sidebar");
   await app.waitFor("label:Search demos");
-  await app.waitFor("label:App settings");
 });
 
 test("mod+b hides and shows the sidebar", async () => {
@@ -140,7 +138,7 @@ test("the demo list is one Tab stop, and the arrows select", async () => {
   await app.waitFor("text:View switcher");
   await app.keyboard.press("up");
   await app.waitFor("text:Where it goes");
-  // Past the list, Tab reaches the settings at its foot: the arrows are the page's again.
+  // Past the list, Tab reaches the link at its foot: the arrows are the page's again.
   await app.keyboard.press("tab");
   await app.keyboard.press("down");
   await app.waitFor("text:Where it goes");

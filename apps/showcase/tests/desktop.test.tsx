@@ -97,7 +97,7 @@ test("a phone pushes the demos onto its stack, where Windows has no windows", as
 test("the three demos draw in the dark and the shadcn palette", async () => {
   const app = await open("../App.tsx", wide);
   await app.setColorScheme("dark");
-  await app.press("label:App settings");
+  await app.press("label:Palette");
   await app.press("text:shadcn/ui");
   await app.waitUntil(() => kept(app).theme === "shadcn");
   for (const [name, marker] of [
