@@ -9,14 +9,17 @@ import { currentWindow, isAvailable, Window } from "nsh/desktop";
 import { Button, IconButton } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Progress } from "@/components/ui/progress";
+import { Slider } from "@/components/ui/slider";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { TitleBar } from "@/components/ui/title-bar";
 import {
   colors,
   font,
+  materialIntensity,
   type MaterialName,
   materials,
   resolveSurface,
+  setMaterialIntensity,
   shape,
   type SurfaceLayerName,
 } from "@/lib/ui/theme";
@@ -60,6 +63,8 @@ function MaterialTile(props: { name: MaterialName; layer: SurfaceLayerName }) {
 
 function MaterialsCard() {
   const layer = signal<SurfaceLayerName>("dock");
+  // The intensity is the whole app's: leaving the page gives it back to the theme.
+  cleanup(() => setMaterialIntensity(null));
   return (
     <DemoCard title="Materials" subtitle="One picture, seven materials, in the layer you choose">
       <Tabs value={layer()} onValueChange={(value) => layer.set(value as SurfaceLayerName)}>
@@ -69,6 +74,20 @@ function MaterialsCard() {
           </Each>
         </TabsList>
       </Tabs>
+      <DemoRow>
+        <Text style={{ fontSize: 13, color: colors.mutedForeground }}>
+          {`Glass intensity ${materialIntensity().toFixed(2)}`}
+        </Text>
+        <Slider
+          value={materialIntensity()}
+          min={0}
+          max={1}
+          step={0.05}
+          onValueChange={(value) => setMaterialIntensity(value as number)}
+          accessibilityLabel="Glass intensity"
+          style={{ flexGrow: 1, flexBasis: 200 }}
+        />
+      </DemoRow>
       <View style={{ borderRadius: shape.container, overflow: "hidden", padding: 16 }}>
         <PatternBackdrop />
         <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 12 }}>

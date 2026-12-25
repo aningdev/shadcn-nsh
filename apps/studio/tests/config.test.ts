@@ -286,6 +286,18 @@ describe("Theme Studio config", () => {
     expect(materialSummary(undefined)).toBe("no material");
   });
 
+  test("the glass intensity is kept only where it differs from the base's", () => {
+    const base = baseSpecOf("glisse");
+    const config = parseConfig({ v: 1, base: "glisse", materialIntensity: 0.8 });
+    expect(toPatch(config, base).materialIntensity).toBe(0.8);
+    expect(toSource(config)).toContain("materialIntensity: 0.8,");
+    expect(sectionChanged(config, "surfaces")).toBe(true);
+    expect(resetSection(config, "surfaces").materialIntensity).toBeUndefined();
+    const same = parseConfig({ v: 1, base: "glisse", materialIntensity: 0.5 });
+    expect(toPatch(same, base).materialIntensity).toBeUndefined();
+    expect(parseConfig({ v: 1, materialIntensity: 3 }).materialIntensity).toBeUndefined();
+  });
+
   test("a material override emits a sparse surface patch and source", () => {
     const config = parseConfig({
       v: 1,

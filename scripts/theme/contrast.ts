@@ -6,7 +6,7 @@
 import {
   effectiveMaterialOpacity,
   isFillTint,
-  MATERIAL_CSS_GRADIENT_HIGHLIGHT,
+  materialHighlight,
   type MaterialName,
   materialOf,
   materials,
@@ -294,6 +294,27 @@ export function themePairs(entry: AppTheme, mode: Mode): Result[] {
     });
   }
 
+  // A popup row's own ink on its highlight, over the popup.
+  const { option } = entry.spec.controls.list;
+  if (option.ink !== undefined) {
+    const ground = resolveExprColor("popover", entry, mode, vars);
+    const wash = resolveExprColor(pickMode(option.highlight, mode), entry, mode, vars);
+    const ink = resolveExprColor(pickMode(option.ink, mode), entry, mode, vars);
+    if (ground && wash && ink) {
+      const ratio = ratioOn(ink, parseColor(over(css(wash), css(ground))));
+      results.push({
+        fg: "list.option.ink",
+        bg: "list.option.highlight",
+        required: TEXT,
+        why: "a popup's current row",
+        theme: entry.id,
+        mode,
+        ratio,
+        pass: ratio >= TEXT,
+      });
+    }
+  }
+
   // The primary's label also reads on the fill a theme gives it under the pointer and while pressed.
   const { hover, press } = entry.spec.feedback;
   const hoverFace = pickMode(hover.primary.face, mode);
@@ -431,7 +452,7 @@ export function cssReadability(entry: AppTheme, mode: Mode): CssReadability[] {
           if (material.glass !== undefined && merged.gradient === undefined) {
             painted = parseColor(
               over(
-                css({ r: 255, g: 255, b: 255, a: MATERIAL_CSS_GRADIENT_HIGHLIGHT[mode] }),
+                css({ r: 255, g: 255, b: 255, a: materialHighlight(material, mode).start }),
                 css(painted),
               ),
             );

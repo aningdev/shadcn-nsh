@@ -481,6 +481,11 @@ const RESOLVERS: ResolverMap = {
     const selectedClass = `${paintClass(selected, "bg", "selected")} ${paintClass(c.list.item.selectedHover, "bg", "selected:hover")}`;
     const optionHighlight = c.list.option.highlight;
     const optionSolidInk = pairedInk(resolveColor(optionHighlight), "primary");
+    const optionInk = c.list.option.ink;
+    const optionContentInk =
+      (optionInk === undefined ? null : resolveColor(readMode(optionInk))) ??
+      optionSolidInk ??
+      null;
     const optionBgCls = paintClass(optionHighlight, "bg", "focus");
     const optionEdge = c.list.option.edge;
     const optionEdgeFill = optionEdge === "none" ? null : paintClass(optionEdge, "border");
@@ -523,8 +528,10 @@ const RESOLVERS: ResolverMap = {
         selectedClass: paintClass(c.list.option.selected, "bg", "selected"),
         edgeClass: optionEdgeFill,
         highlightInk:
-          optionSolidInk ?? pairedInk(resolveColor(optionHighlight), "accent") ?? colors.foreground,
-        contentInk: optionSolidInk ?? null,
+          optionContentInk ??
+          pairedInk(resolveColor(optionHighlight), "accent") ??
+          colors.foreground,
+        contentInk: optionContentInk,
       },
     };
   },
@@ -815,19 +822,19 @@ export interface ResolvedControlMap {
       /** The chosen option's fill under `selected:`, a step below the highlight. */
       readonly selectedClass: string;
       readonly edgeClass: string | null;
-      /** The label's ink on the highlight: the pair of a solid `primary` or `accent`, else the text's own. */
+      /** The label's ink on the highlight: the theme's `option.ink`, the pair of a solid `primary` or `accent`, else the text's own. */
       readonly highlightInk: string;
       /**
-       * The ink a row's notes, icons, mark and danger tone take on the highlight too: `primary`'s
-       * pair where the highlight is solid `primary`, which no muted or toned ink reads on; `null`
-       * where they keep their own.
+       * The ink a row's notes, icons, mark and danger tone take on the highlight too: the theme's
+       * `option.ink`, or `primary`'s pair where the highlight is solid `primary`, which no muted or
+       * toned ink reads on; `null` where they keep their own.
        */
       readonly contentInk: string | null;
     };
   };
   tabs: {
     readonly track: ResolvedTrack;
-    /** The selected tab's indicator, resolved as a surface is. */
+    /** The selected tab's indicator, resolved as a surface is; `ink` is the selected label's. */
     readonly indicator: ResolvedSurface;
     /** The selected label's weight; `null`, the `label` weight. */
     readonly selectedWeight: number | null;

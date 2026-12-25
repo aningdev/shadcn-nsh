@@ -822,6 +822,9 @@ export interface ControlsSpec {
        * vanishes on a panel of its own lightness. Solid `"primary"` puts the whole row, notes and
        * icons too, in `primary-foreground`. */
       readonly highlight: ModeOrFlat<ColorExpr>;
+      /** The current row's ink on `highlight`: its label, notes, icons and mark. Omitted, solid
+       * `"primary"` and `"accent"` take their pair and a wash keeps the row's own inks. */
+      readonly ink?: ModeOrFlat<ColorExpr>;
       /** The chosen option at rest, a step below `highlight`; its mark is `item.selectedMark`. */
       readonly selected: ModeOrFlat<ColorExpr>;
       readonly edge: ColorExpr | "none";
@@ -831,7 +834,8 @@ export interface ControlsSpec {
     readonly track: TrackSpec;
     /** The selected tab's label weight (UISegmentedControl's selected title is semibold); omitted, the `label` weight. */
     readonly selectedWeight?: TieredOrFlat<number>;
-    /** The selected tab's indicator: a face with its edge, shadow and glass, as a surface states them. */
+    /** The selected tab's indicator: a face with its edge, shadow and glass, as a surface states them.
+     * Its `foreground` is the selected label's and icon's ink. */
     readonly indicator: SurfaceSpec;
   };
   /** The track a toolbar or a `ToggleGroup` sits in. */
@@ -903,6 +907,12 @@ export interface ThemeSpec {
   readonly window?: WindowSpec;
   /** Overrides of existing materials by name; each field replaces whole. */
   readonly materials?: Partial<Record<MaterialName, MaterialOverride>>;
+  /**
+   * How thick the glass-class materials (`clear`, `glass`, `mist`, `frosted`) are, 0 to 1: clearer
+   * toward 0, thicker toward 1. Omitted is `0.5`, the materials' own values. An app moves it at run
+   * time with `setMaterialIntensity`.
+   */
+  readonly materialIntensity?: number;
   readonly meta?: ThemeMeta;
 }
 
@@ -1260,6 +1270,10 @@ function validateMaterialReferences(spec: ThemeSpec): void {
       }
     }
   }
+  const intensity = spec.materialIntensity;
+  if (intensity !== undefined && !(intensity >= 0 && intensity <= 1)) {
+    throw new Error(`theme(${spec.id}): materialIntensity must be between 0 and 1`);
+  }
   for (const role of Object.keys(spec.surfaces) as SurfaceRole[]) {
     const material = spec.surfaces[role]?.material;
     if (material !== undefined && material !== null && !hasMaterial(material)) {
@@ -1296,6 +1310,7 @@ export function defineTheme(input: ThemeSpec | ThemePatch): AppTheme {
     const base = patchBase(input);
     const materials = mergeMaterialOverrides(base.materials ?? {}, input.materials);
     const window = mergeSpec(base.window, input.window);
+    const materialIntensity = input.materialIntensity ?? base.materialIntensity;
     spec = {
       id: input.id,
       label: input.label,
@@ -1315,6 +1330,7 @@ export function defineTheme(input: ThemeSpec | ThemePatch): AppTheme {
       controls: mergeSpec(base.controls, input.controls),
       ...(window !== undefined ? { window } : {}),
       ...(Object.keys(materials).length > 0 ? { materials } : {}),
+      ...(materialIntensity !== undefined ? { materialIntensity } : {}),
       meta: input.meta,
     };
   } else {

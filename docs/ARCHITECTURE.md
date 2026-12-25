@@ -149,10 +149,11 @@ flowchart TD
 | **AppTheme**   | `{ id, label, theme, spec }`                             | `theme-<name>` 条目；`add theme-<name>` 多装一套到 `themes/<name>/` |
 
 - `selectTheme(theme)` 换一整套，`selectTheme(null)` 回到构建时主题；第二个参数是用户选的强调色（`"theme"`、`"system"` 或颜色），不传时按主题的 `accent`。
+- `setMaterialIntensity(value)` 改整个应用的玻璃强度（0..1），`setMaterialIntensity(null)` 回到主题的 `materialIntensity`；`materialIntensity()` 读当前值（[`theme.md`](theme.md#材质)）。
 - 圆角经 `shape.*` 与 `rounded()`，线宽读 `stroke`（按屏幕密度取整到设备像素），字体读 `font.sans` / `font.mono`；尺寸、字号、焦点与时长读 `metrics` / `font` / `feedback` / `motion`，数值先读 `theme.json` token、缺失或非有限数字时回落 spec。编辑 `theme.json` 只改构建时主题（`selectTheme` 整套替换且不经过 `defineTheme` 的 4pt / 触屏≥指针检查）。
 - `resolveSurface({ role })` / `resolveSurface({ layer })` / `popupHost(...)` / `control()` 在 JSX 里读；存进模块级常量后切换不会跟着变。
 - 层级面由 `LAYERS` 决定角色、宿主与材质，组件读 `resolveSurface({ layer })` / `popupHost(...)`，不读旧层级 role（[`theme.md`](theme.md#层级与材质)、[`component-authoring.md`](component-authoring.md#层级)）。
-- 派生值（token、颜色、surface、control 配方、过渡）按主题记忆一次，`selectTheme`、明暗、减弱动态或屏幕密度变化时整表作废；新增派生值同样走这张表，不在 getter 里重算。
+- 派生值（token、颜色、surface、control 配方、过渡）按主题记忆一次，`selectTheme`、`setMaterialIntensity`、明暗、减弱动态或屏幕密度变化时整表作废；新增派生值同样走这张表，不在 getter 里重算。
 - 键与角色见 [`theme.md`](theme.md)。
 
 ### 终端

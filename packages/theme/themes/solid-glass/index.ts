@@ -4,6 +4,14 @@ import { base } from "../nsh-gallery";
 
 const NAVY = "oklch(0.3 0.02 265 / ";
 
+/** Nearly solid: the pane says glass by its rim and its thickness, not by what shows through. */
+const PANE = {
+  blur: 26,
+  saturate: 1.8,
+  opacity: { light: 0.96, dark: 0.96 },
+  tint: { light: { fill: 0.9 }, dark: { fill: 0.9 } },
+} as const;
+
 export const solidGlass = defineTheme({
   id: "solid-glass",
   label: "Solid Glass",
@@ -89,15 +97,8 @@ export const solidGlass = defineTheme({
         "inset 0 1px 0 oklch(1 0 0), inset 0 -1px 0 oklch(0 0 0 / 0.22), inset 0 0 0 1px oklch(0 0 0 / 0.07), 0 1px 2px oklch(0 0 0 / 0.1), 0 8px 18px -9px oklch(0 0 0 / 0.6)",
     },
   },
-  materials: {
-    // Nearly solid: the pane says glass by its rim and its thickness, not by what shows through.
-    acrylic: {
-      blur: 26,
-      saturate: 1.8,
-      opacity: { light: 0.96, dark: 0.96 },
-      tint: { light: { fill: 0.9 }, dark: { fill: 0.9 } },
-    },
-  },
+  // Popups and dialogs stay as they are; the glass over pictures follows the intensity.
+  materials: { acrylic: PANE, frosted: PANE },
   surfaces: {
     card: {
       light: { border: "oklch(0.38 0.03 265 / 0.1)" },
@@ -126,7 +127,7 @@ export const solidGlass = defineTheme({
       light: { border: "oklch(0.38 0.03 265 / 0.22)" },
       dark: { border: "oklch(1 0 0 / 0.06)" },
     },
-    glass: { material: "acrylic", dark: { background: "popover" } },
+    glass: { material: "frosted", dark: { background: "popover" } },
   },
   feedback: {
     hover: {

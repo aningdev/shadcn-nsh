@@ -1,4 +1,8 @@
-import { type MaterialName, materials } from "../../../packages/theme/materials";
+import {
+  type MaterialName,
+  materials,
+  themeMaterialIntensity,
+} from "../../../packages/theme/materials";
 import { expandParadigm, type ThemeParadigm } from "../../../packages/theme/paradigm";
 import {
   contrastRatio,
@@ -202,6 +206,8 @@ export interface StudioConfig {
   colors?: StudioColors;
   font?: { sans?: string; mono?: string };
   materials?: Partial<Record<GlassRole, StudioMaterial>>;
+  /** How thick the glass-class materials are, 0 to 1. */
+  materialIntensity?: number;
 }
 
 export const DEFAULT_BASE: PaletteId = "nsh-gallery";
@@ -566,6 +572,10 @@ export function parseConfig(input: unknown): StudioConfig {
   if (font) config.font = font;
   const parsedMaterials = parseMaterials(input.materials);
   if (parsedMaterials) config.materials = parsedMaterials;
+  const intensity = input.materialIntensity;
+  if (typeof intensity === "number" && intensity >= 0 && intensity <= 1) {
+    config.materialIntensity = intensity;
+  }
 
   return config;
 }
@@ -577,6 +587,7 @@ export interface SparseThemeFields {
   seeds?: ThemeSeeds;
   tokens?: NonNullable<ThemePatch["tokens"]>;
   surfaces?: NonNullable<ThemePatch["surfaces"]>;
+  materialIntensity?: number;
 }
 
 /**
@@ -700,6 +711,7 @@ function sparseFields(config: StudioConfig, base: ThemeSpec): SparseThemeFields 
   if (Object.keys(surfaces).length > 0) {
     out.surfaces = surfaces as unknown as NonNullable<ThemePatch["surfaces"]>;
   }
+  if (intensityChanged(config)) out.materialIntensity = config.materialIntensity;
 
   return out;
 }
@@ -933,6 +945,16 @@ export function materialChanged(config: StudioConfig, role: GlassRole): boolean 
   return override !== baseMaterialOf(config.base, role);
 }
 
+/** The base theme's glass intensity. */
+export function baseIntensityOf(base: PaletteId): number {
+  return themeMaterialIntensity(BASE_THEMES[base]);
+}
+
+export function intensityChanged(config: StudioConfig): boolean {
+  const intensity = config.materialIntensity;
+  return intensity !== undefined && intensity !== baseIntensityOf(config.base);
+}
+
 /** Whether `section` has an override to reset. */
 export function sectionChanged(config: StudioConfig, section: ConfigSection): boolean {
   switch (section) {
@@ -953,7 +975,9 @@ export function sectionChanged(config: StudioConfig, section: ConfigSection): bo
         controlHeightChanged(config)
       );
     case "surfaces":
-      return MATERIAL_ROLES.some((role) => materialChanged(config, role));
+      return (
+        intensityChanged(config) || MATERIAL_ROLES.some((role) => materialChanged(config, role))
+      );
     case "motion":
       return MOTION_AXES.some((axis) => paradigmChanged(config, axis)) || durationChanged(config);
     case "fonts":
@@ -983,6 +1007,7 @@ export function resetSection(config: StudioConfig, section: ConfigSection): Stud
       break;
     case "surfaces":
       delete next.materials;
+      delete next.materialIntensity;
       break;
     case "shape": {
       if (next.paradigm) {

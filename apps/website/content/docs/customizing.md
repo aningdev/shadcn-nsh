@@ -132,6 +132,18 @@ const glassTheme = defineTheme({
 
 `ThemeSpec.materials` overrides fields of existing material names (`glass`, `ios`, `macos`, `blur`, `saturate`, `opacity`, `tint`); `defineTheme()` rejects unknown names and fields. An untinted material draws the system material as-is and its CSS fill stays untinted. A tinted material requires its tint, laid over the layer background at the material opacity, to keep the role's ink at 4.5:1; the runtime and `bun run theme:contrast` enforce the reading and Linux floors. [Theme specification](./theme#material) lists the built-in materials and platform values.
 
+`materialIntensity` sets how thick the theme's glass is, from `0` (clear) to `1` (thick); `0.5` is the material table as written. It moves `clear`, `glass`, `mist` and `frosted` and leaves the other materials alone. The app can change it at runtime, for example from a settings slider:
+
+```tsx
+import { materialIntensity, setMaterialIntensity } from "@/lib/ui/theme";
+
+setMaterialIntensity(0.3); // clearer glass in the whole app
+materialIntensity(); // 0.3
+setMaterialIntensity(null); // back to the theme's own value
+```
+
+Popups, dialogs, toasts and tooltips keep the reading floors, so they change little. Bars and docks have no floor: under `0.5`, text on them can fall below 4.5:1 over a busy picture. The library does not store the value; keep it in your app's settings.
+
 With the CLI, `npx shadcn-nsh@latest add theme-shadcn` writes `themes/shadcn.ts`, a sparse `defineTheme()` delta beside the build-time theme. Import it and pass it to `selectTheme`. `init --theme <id>` builds the app on that theme instead. See [Themes](./themes).
 
 `nativeTheme()` from `shadcn-nsh/themes/native` returns Apple on iOS and macOS, Material on Android, WinUI 3 on Windows, and NSH Gallery elsewhere:

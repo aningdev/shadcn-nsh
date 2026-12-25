@@ -138,7 +138,7 @@ const metricsMod = await import("../runtime/metrics");
 const motionMod = await import("../runtime/motion");
 const feedbackMod = await import("../runtime/feedback");
 
-const { selectTheme } = stateMod;
+const { materialIntensity, selectTheme, setMaterialIntensity } = stateMod;
 const {
   alpha,
   chart,
@@ -545,6 +545,39 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
       alpha: 0.2,
     });
     expect(materials.mist.ios).toBe("chrome");
+  });
+
+  test("the app's intensity redraws glass over the theme's, and null gives it back", () => {
+    selectTheme(nshGallery);
+    const before = resolveSurface({ layer: "dock" }).material;
+    setMaterialIntensity(1);
+    expect(materialIntensity()).toBe(1);
+    expect(resolveSurface({ layer: "dock" }).material).toEqual(materialOf(nshGallery, "glass", 1));
+    setMaterialIntensity(4);
+    expect(materialIntensity()).toBe(1);
+    setMaterialIntensity(null);
+    expect(materialIntensity()).toBe(0.5);
+    expect(resolveSurface({ layer: "dock" }).material).toEqual(before);
+  });
+
+  test("a theme's own ink reaches the selected tab and a popup's current row", () => {
+    selectTheme(
+      defineTheme({
+        extends: nshGallery.spec,
+        id: "test-inks",
+        label: "Test Inks",
+        controls: {
+          tabs: { indicator: { foreground: "primary-foreground" } },
+          list: { option: { ink: "primary-ink" } },
+        },
+      }),
+    );
+    expect(control("tabs").indicator.ink).toBe(colors.primaryForeground);
+    expect(control("list").option.highlightInk).toBe(colors.primaryInk);
+    expect(control("list").option.contentInk).toBe(colors.primaryInk);
+    selectTheme(nshGallery);
+    expect(control("tabs").indicator.ink).toBe(colors.foreground);
+    expect(control("list").option.contentInk).toBeNull();
   });
 
   test("a surface with material: null draws the opaque Solid fill on every platform", () => {

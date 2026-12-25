@@ -16,6 +16,7 @@ import {
 } from "nsh";
 
 import { withAccent, withSystemAccent } from "../accent";
+import { themeMaterialIntensity } from "../materials";
 import { presetTheme } from "../preset";
 import type {
   AccentChoice,
@@ -52,6 +53,23 @@ export const activeTheme = (): AppTheme =>
 
 /** Active `ThemeSpec` (reactive). */
 export const activeSpec = (): ThemeSpec => activeTheme().spec;
+
+const chosenIntensity = signal<number | null>(null);
+
+/**
+ * Set how thick the glass-class materials are, 0 (clear) to 1 (thick), over whichever theme is
+ * active; `null` gives it back to the theme (`ThemeSpec.materialIntensity`). Popups, dialogs and
+ * tooltips keep the opacity their text needs at any value; bars and docks do not, so their text over
+ * a busy picture is the app's to check below the theme's own value.
+ */
+export function setMaterialIntensity(value: number | null): void {
+  chosenIntensity.set(value === null ? null : Math.min(1, Math.max(0, value)));
+}
+
+/** The intensity glass is drawn at now: the app's choice, else the active theme's. */
+export function materialIntensity(): number {
+  return chosenIntensity() ?? themeMaterialIntensity(activeTheme());
+}
 
 const declaredBackdrop = signal<WindowBackdrop>("none");
 
@@ -127,8 +145,8 @@ export function currentTheme(): string | null {
 
 /**
  * Everything a derived theme value depends on besides the spec: the selected theme, the light/dark
- * scheme, reduced motion, and the screen's density (a stroke is resolved to whole device pixels, so
- * moving the window to another screen redraws it). The epoch carries all five as one number, so a
+ * scheme, the material intensity, reduced motion, and the screen's density (a stroke is resolved to whole device pixels, so
+ * moving the window to another screen redraws it). The epoch carries them as one number, so a
  * getter reads one signal to stay subscribed and knows when its memo tables are stale. Deriving a
  * theme value costs a full surface compile plus color resolution; a committed tree reads thousands
  * of them per switch, so each is computed once per theme instead of once per read.
@@ -137,6 +155,7 @@ let epochs = 0;
 const epoch = computed(() => {
   void selected();
   void declaredBackdrop();
+  void chosenIntensity();
   void systemAccent();
   void colorScheme();
   void reduceMotion();

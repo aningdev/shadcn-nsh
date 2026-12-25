@@ -20,21 +20,78 @@ export const MATERIAL_READ_FLOOR = { light: 0.85, dark: 0.96 } as const;
 /** The minimum opacity for CSS material fills on Linux, where no blur is drawn. */
 export const MATERIAL_LINUX_FLOOR = { light: 0.92, dark: 0.96 } as const;
 
-/** The 135° highlight gradient of glass-class materials drawn in the CSS rung. */
-export const MATERIAL_CSS_GRADIENT = {
-  light:
-    "linear-gradient(135deg, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0) 38%, rgba(255, 255, 255, 0) 68%, rgba(255, 255, 255, 0.04) 100%)",
-  dark: "linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0) 38%, rgba(255, 255, 255, 0) 68%, rgba(255, 255, 255, 0.03) 100%)",
+/**
+ * The intensity every glass-class material (`clear`, `glass`, `mist`, `frosted`) is written for: the
+ * table's own values. Toward 0 the glass is clearer, toward 1 thicker.
+ */
+export const DEFAULT_MATERIAL_INTENSITY = 0.5;
+
+/** How far the ends of the intensity go. Blur is multiplied, since it is seen in ratios. */
+const INTENSITY = {
+  /** Blur's multiplier at 1; its reciprocal at 0. */
+  blur: 2.7,
+  /** What is left of the fill's opacity at 0. */
+  clearOpacity: 0.4,
+  /** What is left of the fill's transparency at 1. */
+  thickTransparency: 0.25,
+  /** The highlight's multiplier at 0 and at 1: clear glass is told by its light. */
+  highlight: { clear: 1.4, thick: 0.6 },
 } as const;
 
-/** The brightest alpha of the CSS highlight gradient per appearance (its 0% stop). */
-export const MATERIAL_CSS_GRADIENT_HIGHLIGHT = { light: 0.1, dark: 0.08 } as const;
+const mix = (from: number, to: number, at: number) => from + (to - from) * at;
+const round = (value: number) => Math.round(value * 1000) / 1000;
 
-/** The top inner highlight of glass-class materials drawn in the CSS rung. */
-export const MATERIAL_CSS_TOP_HIGHLIGHT = {
-  light: "rgba(255, 255, 255, 0.5)",
-  dark: "rgba(255, 255, 255, 0.2)",
+/** An alpha at `intensity`: less of it toward 0, less of what shows through toward 1. */
+function alphaAt(alpha: number, intensity: number): number {
+  const at = intensity * 2 - 1;
+  return round(
+    at < 0
+      ? alpha * mix(1, INTENSITY.clearOpacity, -at)
+      : 1 - (1 - alpha) * mix(1, INTENSITY.thickTransparency, at),
+  );
+}
+
+/** The multiplier a glass-class material's blur takes at `intensity`. */
+export function materialBlurScale(intensity: number): number {
+  return INTENSITY.blur ** (intensity * 2 - 1);
+}
+
+/** The CSS rung's highlight on glass-class materials, as white alphas per appearance. */
+const CSS_HIGHLIGHT = {
+  /** The 135° gradient's first and last stop. */
+  start: { light: 0.1, dark: 0.08 },
+  end: { light: 0.04, dark: 0.03 },
+  /** The line along the top. */
+  top: { light: 0.5, dark: 0.2 },
 } as const;
+
+/** The CSS rung's highlight alphas for `material` in `mode`: the gradient's two stops, the top line. */
+export function materialHighlight(
+  material: Pick<Material, "intensity">,
+  mode: Mode,
+): { readonly start: number; readonly end: number; readonly top: number } {
+  const at = material.intensity * 2 - 1;
+  const { clear, thick } = INTENSITY.highlight;
+  const scale = at < 0 ? mix(1, clear, -at) : mix(1, thick, at);
+  return {
+    start: round(CSS_HIGHLIGHT.start[mode] * scale),
+    end: round(CSS_HIGHLIGHT.end[mode] * scale),
+    top: round(CSS_HIGHLIGHT.top[mode] * scale),
+  };
+}
+
+/** `materialHighlight` as CSS: the 135° gradient, and the inner shadow along the top. */
+export function materialHighlightCss(
+  material: Pick<Material, "intensity">,
+  mode: Mode,
+): { readonly gradient: string; readonly top: string } {
+  const { start, end, top } = materialHighlight(material, mode);
+  const white = (alpha: number) => `rgba(255, 255, 255, ${alpha})`;
+  return {
+    gradient: `linear-gradient(135deg, ${white(start)} 0%, ${white(0)} 38%, ${white(0)} 68%, ${white(end)} 100%)`,
+    top: `inset 0 1px 0 ${white(top)}`,
+  };
+}
 
 /**
  * What a material is tinted with: a colour, or `{ fill: alpha }` for more of the layer's own fill.
@@ -91,6 +148,8 @@ export interface Material extends MaterialFields {
   readonly blur: number;
   readonly saturate: number;
   readonly opacity: { readonly light: number; readonly dark: number };
+  /** The intensity its values are at; a material that is no glass stays at the default. */
+  readonly intensity: number;
 }
 
 /** Merge a material patch onto a base material or override: top-level fields replace one by one. */
@@ -143,6 +202,7 @@ export function defineMaterials<const T extends Record<string, MaterialDefinitio
         blur: def.blur,
         saturate: def.saturate,
         opacity: def.opacity,
+        intensity: DEFAULT_MATERIAL_INTENSITY,
       };
     }
     const merged = mergeMaterial(base, def);
@@ -228,16 +288,48 @@ export function hasMaterial(name: string): boolean {
   return Object.hasOwn(materials, name);
 }
 
-/** The material `name` for `theme`: the entry in `table` plus that theme's override. */
+/**
+ * `material` at `intensity` (0..1): blur, fill opacity, the tint of its own fill and the highlight
+ * move together. Only glass-class materials follow it; the others are returned as they are.
+ */
+function materialAt(material: Material, intensity: number): Material {
+  if (material.glass === undefined || intensity === material.intensity) return material;
+  const { light, dark } = material.opacity;
+  const tintAt = (mode: Mode): TintExpr | undefined => {
+    const tint = tintOf(material, mode);
+    return tint !== undefined && isFillTint(tint) ? { fill: alphaAt(tint.fill, intensity) } : tint;
+  };
+  const tint = { light: tintAt("light"), dark: tintAt("dark") };
+  return {
+    ...material,
+    blur: round(material.blur * materialBlurScale(intensity)),
+    opacity: { light: alphaAt(light, intensity), dark: alphaAt(dark, intensity) },
+    ...(tint.light !== undefined && tint.dark !== undefined
+      ? { tint: { light: tint.light, dark: tint.dark } }
+      : {}),
+    intensity,
+  };
+}
+
+/** The intensity `theme` draws its glass at until the app chooses one. */
+export function themeMaterialIntensity(theme: Pick<AppTheme, "spec">): number {
+  return theme.spec.materialIntensity ?? DEFAULT_MATERIAL_INTENSITY;
+}
+
+/**
+ * The material `name` for `theme`: the entry in `table` plus that theme's override, at `intensity`
+ * (the theme's own when omitted).
+ */
 export function materialOf(
   theme: Pick<AppTheme, "spec">,
   name: string,
+  intensity: number = themeMaterialIntensity(theme),
   table: Readonly<Record<string, Material>> = materials,
 ): Material {
   const base = Object.hasOwn(table, name) ? table[name] : undefined;
   if (base === undefined) throw new Error(`unknown material "${name}"`);
   const override = (theme.spec.materials as Record<string, MaterialOverride> | undefined)?.[name];
-  return override === undefined ? base : mergeMaterial(base, override);
+  return materialAt(override === undefined ? base : mergeMaterial(base, override), intensity);
 }
 
 /** The effective CSS fill opacity of a material: reading layers and Linux raise it to their floor. */

@@ -9,8 +9,8 @@ import {
   effectiveMaterialOpacity,
   isFillTint,
   type Material,
-  MATERIAL_CSS_GRADIENT,
-  MATERIAL_CSS_TOP_HIGHLIGHT,
+  materialBlurScale,
+  materialHighlightCss,
   type MaterialName,
   materialOf,
   tintOf,
@@ -50,6 +50,7 @@ import {
   cache,
   declaredWindowBackdrop,
   isDark,
+  materialIntensity,
   readMode,
   terminal,
   tier,
@@ -308,7 +309,8 @@ function compileSurfaceLayerAt(
   const { elevation = true, nested = false, interactive = false } = options;
   const style: ViewStyle = {};
   const materialName = options.material !== undefined ? options.material : (layer.material ?? null);
-  const material = materialName === null ? null : materialOf(activeTheme(), materialName);
+  const material =
+    materialName === null ? null : materialOf(activeTheme(), materialName, materialIntensity());
   const mode: MaterialMode = layerMaterialMode(
     platform.os,
     platform.version,
@@ -353,7 +355,7 @@ function compileSurfaceLayerAt(
   }
   if (mode === "css" && material !== null) {
     if (material.glass !== undefined && layer.gradient === undefined) {
-      style.backgroundImage = MATERIAL_CSS_GRADIENT[scheme];
+      style.backgroundImage = materialHighlightCss(material, scheme).gradient;
     }
     if (platform.os === "web" || platform.os === "windows") {
       style.backdropFilter = `blur(${material.blur}px) saturate(${material.saturate})`;
@@ -381,8 +383,10 @@ function compileSurfaceLayerAt(
       case "ios": {
         platformProps.ios = { backdropMaterial: material.ios };
         // `backdropMaterial` only names the material a `backdropFilter` blur draws: without
-        // one iOS draws nothing. 30pt is NSH's full system material strength.
-        style.backdropFilter = `blur(${IOS_MATERIAL_BLUR_PX}px)`;
+        // one iOS draws nothing. 30pt is NSH's full system material strength, so an intensity over
+        // the default has nothing to add.
+        const strength = Math.min(1, materialBlurScale(material.intensity));
+        style.backdropFilter = `blur(${Math.round(IOS_MATERIAL_BLUR_PX * strength)}px)`;
         break;
       }
       case "macos": {
@@ -421,7 +425,7 @@ function compileSurfaceLayerAt(
       style.boxShadow = highlight;
     }
   } else if (mode === "css" && material?.glass !== undefined && (layer.sheen ?? []).length === 0) {
-    const highlight = `inset 0 1px 0 ${MATERIAL_CSS_TOP_HIGHLIGHT[scheme]}`;
+    const highlight = materialHighlightCss(material, scheme).top;
     const existing = style.boxShadow;
     if (typeof existing === "string" && existing !== "none") {
       style.boxShadow = `${highlight}, ${resolveTokenAliases(existing)}`;

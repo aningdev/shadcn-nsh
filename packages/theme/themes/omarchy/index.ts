@@ -284,6 +284,7 @@ export const omarchy = defineTheme({
       },
       option: {
         highlight: { color: "foreground", alpha: 0.08 },
+        ink: "primary-ink",
         selected: "transparent",
       },
     },

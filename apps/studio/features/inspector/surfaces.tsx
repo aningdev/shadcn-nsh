@@ -1,11 +1,14 @@
 import { View } from "nsh";
 
 import { Select, SelectContent, SelectItem, SelectTrigger } from "@/packages/ui/select";
+import { Slider } from "@/packages/ui/slider";
 
 import { Field } from "../../components/field";
 import {
+  baseIntensityOf,
   baseMaterialOf,
   type GlassRole,
+  intensityChanged,
   MATERIAL_OPTIONS,
   MATERIAL_ROLES,
   materialChanged,
@@ -82,9 +85,38 @@ function RoleControl(props: { role: GlassRole }) {
   );
 }
 
+function IntensitySlider() {
+  const intensity = () => config().materialIntensity ?? baseIntensityOf(config().base);
+  const set = (value: number | undefined) => {
+    const next: StudioConfig = { ...config() };
+    if (value === undefined) delete next.materialIntensity;
+    else next.materialIntensity = value;
+    updateConfig(next);
+  };
+  return (
+    <Field
+      label="Glass intensity"
+      hint="Clear, glass, mist and frosted, from clearer to thicker. The other materials are fixed."
+      value={intensity().toFixed(2)}
+      changed={intensityChanged(config())}
+      onReset={() => set(undefined)}
+    >
+      <Slider
+        value={intensity()}
+        min={0}
+        max={1}
+        step={0.05}
+        onValueChange={(value) => set(value as number)}
+        accessibilityLabel="Glass intensity"
+      />
+    </Field>
+  );
+}
+
 export function SurfacesPanel() {
   return (
     <View style={{ width: "100%", gap: 16 }}>
+      <IntensitySlider />
       <Each of={MATERIAL_ROLES}>{(role) => <RoleControl role={role()} />}</Each>
     </View>
   );
