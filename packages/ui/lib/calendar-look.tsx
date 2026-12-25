@@ -18,7 +18,7 @@ import { pressedClass } from "./feedback";
 import { timeFieldClass } from "./field-look";
 import { joinClass, lookClasses, type LookVariant, stateClass } from "./look";
 import { motionClass } from "./motion";
-import { controlSize } from "./sizes";
+import { controlSize, sidePadding } from "./sizes";
 import { pointer } from "./utils";
 
 /** A day's cell side: the theme's `height.md`, so a square day is as tall as a control row. */
@@ -116,7 +116,7 @@ export const calendarLook = {
       return {
         minHeight: controlHeight.md,
         paddingVertical: 4,
-        paddingHorizontal: terminal ? 8 : 10,
+        paddingHorizontal: sidePadding(terminal ? 8 : 10, controlHeight.md, buttonCorner("md")),
         ...rounded(buttonCorner("md")),
         justifyContent: "center" as const,
         fontSize: font.size("body"),

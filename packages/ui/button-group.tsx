@@ -14,7 +14,7 @@ import {
   stroke,
 } from "../theme";
 import { joinClass, lookClasses } from "./lib/look";
-import { density } from "./lib/sizes";
+import { density, sidePadding } from "./lib/sizes";
 import { AsText } from "./lib/utils";
 import { Separator } from "./separator";
 
@@ -235,7 +235,7 @@ const buttonGroupLook: ButtonGroupLook = {
       gap: 8,
       // A word takes the least height its text needs; the frame grows with a larger system text size.
       minHeight: controlHeight.md,
-      paddingHorizontal: 12,
+      paddingHorizontal: sidePadding(12, controlHeight.md, buttonCorner("md")),
       backgroundColor: colors.muted,
       borderWidth: stroke.control,
       borderColor: control("button").outline.edge,

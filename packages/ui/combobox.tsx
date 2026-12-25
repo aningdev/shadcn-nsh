@@ -79,7 +79,7 @@ import {
 } from "./lib/look";
 import { cssMotion, motionScale } from "./lib/motion";
 import { itemSpacing, type MenuPresentation, type PopupPositioning } from "./lib/popup";
-import { BAR_TEXT_CAP, capsuleHeight, narrowWindow } from "./lib/sizes";
+import { BAR_TEXT_CAP, capsuleHeight, narrowWindow, sidePadding } from "./lib/sizes";
 import {
   type ChangeDetails,
   type ChangeReport,
@@ -1163,8 +1163,8 @@ function chipFrame(o?: ChipLookOptions): ViewStyle {
     ...(chip.edge ? { borderColor: chip.edge } : {}),
     opacity: read(o?.disabled) ? feedback.disabled.contentOpacity : 1,
   };
-  // density: the badge's own 6-point text room with a pointer, 8 on touch.
-  const textPad = pointer ? 6 : 8;
+  // density: the chip's own 6-point text room with a pointer, 8 on touch; a capsule's is wider.
+  const textPad = sidePadding(pointer ? 6 : 8, chipHeight, chip.corner);
   const boxHeight = chipBoxHeight();
   return {
     ...face,

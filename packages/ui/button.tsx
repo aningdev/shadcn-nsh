@@ -42,6 +42,7 @@ import {
   pressStretchOwnsPress,
   withoutPressTransform,
 } from "./lib/press-stretch";
+import { sidePadding } from "./lib/sizes";
 import { AsText, type Live, pointer, read } from "./lib/utils";
 import { Spinner } from "./spinner";
 
@@ -507,11 +508,12 @@ const buttonStyles = (variant: Live<ButtonVariant>, o?: ButtonLookOptions) =>
     disabled: o?.disabled,
     box: () => {
       const { height, pad } = dimensions(o);
+      const corner = buttonCorner(read(o?.size) ?? "md");
       // The least height is the size's: a label the user's text size grows takes the button past it.
       return {
         minHeight: height,
-        paddingHorizontal: pad,
-        ...rounded(buttonCorner(read(o?.size) ?? "md")),
+        paddingHorizontal: sidePadding(pad, height, corner),
+        ...rounded(corner),
         ...BUTTON_CONTENT,
       };
     },
@@ -941,6 +943,7 @@ const dimensions = (o?: ButtonLookOptions): ButtonDimensions => {
 
 /**
  * The label size and the side padding, by size: compact with a pointer, roomier on a touch screen.
+ * A capsule's padding grows with its height (`sidePadding`).
  *
  * density: both are the button's own. No type role has either tier's label sizes (`caption` is
  * 11/12, `detail` 12/13, `body` 13/15, `label` 14/15), and no `metrics` step has the paddings

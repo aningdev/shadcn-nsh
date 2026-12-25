@@ -24,8 +24,10 @@ import {
 import { t } from "nsh/i18n";
 
 import {
+  buttonCorner,
   colors,
   control,
+  controlHeight,
   feedback,
   font,
   motion,
@@ -40,7 +42,7 @@ import { CircleCheck, CircleX, Icon, type IconNode, Info, TriangleAlert, X } fro
 import { hasModalRoot, registerLayer } from "./lib/layer";
 import { joinClass, lookClasses } from "./lib/look";
 import { motionClass, pressTransition } from "./lib/motion";
-import { grooveRadius } from "./lib/sizes";
+import { grooveRadius, sidePadding } from "./lib/sizes";
 import { titleBarInset } from "./lib/surface-look";
 import { tabularNumerals } from "./lib/typography";
 import { partTestID, pointer } from "./lib/utils";
@@ -319,7 +321,7 @@ export function ToastAction(props: ToastActionProps) {
     <Button
       variant="default"
       size={pointer ? "md" : "sm"}
-      style={[pointer ? toastActionInset : undefined, toastTrailingCell(toast.hasIcon(), 1)]}
+      style={[pointer ? toastActionInset() : undefined, toastTrailingCell(toast.hasIcon(), 1)]}
       onPress={props.onPress}
       testID={partTestID(toast.testID(), "action")}
     >
@@ -897,13 +899,15 @@ function toastText(): TextStyle {
 
 /**
  * The size of a toast's action: 10 points of padding at its sides with a pointer (the `md`
- * button has 12); `sm` on a touch screen (its height, a hit slop making the target 44), so the
+ * button has 12), a capsule's own where the button is one; `sm` on a touch screen (its height, a hit slop making the target 44), so the
  * toast stays a compact row.
  *
  * density: the same step `ToastAction` takes (the `md` button with a pointer, `sm` on touch);
  * no `metrics.height` step is that pair.
  */
-const toastActionInset: ViewStyle = { paddingHorizontal: 10 };
+const toastActionInset = (): ViewStyle => ({
+  paddingHorizontal: sidePadding(10, controlHeight.md, buttonCorner("md")),
+});
 
 /** The side of a toast's close button. */
 const CLOSE_SIDE = 24;
