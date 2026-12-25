@@ -37,12 +37,10 @@ import { Button, type ButtonProps } from "./button";
 import { disabledFadeClass } from "./lib/feedback";
 import {
   fieldCorners,
-  fieldDrawn,
   fieldEdgeThickness,
   fieldEdgeWidths,
   fieldFocusEdge,
   fieldFocusTone,
-  fieldHasUniformEdge,
   fieldRing,
 } from "./lib/field-edge";
 import {
@@ -54,6 +52,7 @@ import {
   fieldSize,
   type FieldVariant,
   triggerIsButton,
+  triggerOpenStyle,
 } from "./lib/field-look";
 import {
   controlAccessibilityState,
@@ -589,7 +588,7 @@ export function ComboboxContent(props: ComboboxContentProps) {
     "onQueryChange",
     "accessibilityLabel",
   ]);
-  const look = comboboxLook(ctx.open, {
+  const look = comboboxLook({
     hasKeys: () => hasKeys(),
     filled: ctx.filled,
     hasChips: () => Boolean(ctx.chips.get()) && ctx.value().length > 0,
@@ -903,11 +902,9 @@ const fieldMinWidth = 160; // fixed: the least width beside a row's label, in a 
  * Where the theme rests a picker as a standard button (`field.trigger`), the box rests and hovers as
  * that button, and shows the field's edge and focus line only while its input has the keys.
  */
-function comboboxLook(_open: Live<boolean>, o?: ComboboxLookOptions) {
+function comboboxLook(o?: ComboboxLookOptions) {
   const variant = (): FieldVariant => read(o?.variant) ?? "default";
-  // Only `default` follows a theme that rests its pickers as standard buttons; `soft` and `ghost`
-  // draw as `Input`'s in every theme.
-  const button = () => triggerIsButton() && variant() === "default";
+  const button = () => triggerIsButton(variant());
   const box = (): ViewStyle => ({
     flexDirection: "row",
     alignItems: "center",
@@ -930,13 +927,7 @@ function comboboxLook(_open: Live<boolean>, o?: ComboboxLookOptions) {
       style: box,
     });
 
-  const buttonFace = (): ViewStyle => ({
-    ...box(),
-    ...buttonTriggerFace(
-      read(o?.disabled) && feedback.disabled.replaceFace ? feedback.disabled.style : null,
-    ),
-    ...(read(o?.invalid) ? buttonTriggerEdge(colors.destructive) : {}),
-  });
+  const buttonFace = (): ViewStyle => ({ ...box(), ...buttonTriggerFace(o) });
   const buttonHover = (): ViewStyle | undefined => {
     if (read(o?.hasKeys) || read(o?.invalid) || read(o?.disabled)) return undefined;
     return feedback.hoverSurface();
@@ -957,18 +948,7 @@ function comboboxLook(_open: Live<boolean>, o?: ComboboxLookOptions) {
       ...fieldFocusEdge(fieldLookNow, tone),
     };
   };
-  // While the list is open: `default` lights its edge, `soft` keeps the hover fill, `ghost` stays quiet.
-  const expanded = (): ViewStyle | undefined => {
-    if (button() || read(o?.disabled) || read(o?.invalid)) return undefined;
-    if (variant() === "ghost") return undefined;
-    const drawn = fieldDrawn(control("field"));
-    if (variant() === "soft") {
-      return drawn.softHoverFace ? { backgroundColor: drawn.softHoverFace } : undefined;
-    }
-    return fieldHasUniformEdge(drawn) && drawn.hoverEdge !== null
-      ? { borderColor: drawn.hoverEdge }
-      : undefined;
-  };
+  const expanded = () => triggerOpenStyle(variant(), o);
   // `nsh/base`'s root does not take the disabled state, so the fade is written while the box is
   // disabled instead of under a `disabled:` variant; the app's class comes after and wins.
   const fade = () => (read(o?.disabled) ? disabledFadeClass("") : "");
