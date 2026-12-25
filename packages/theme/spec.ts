@@ -618,11 +618,17 @@ export interface ControlsSpec {
       readonly line: boolean;
       readonly width: number;
       /**
-       * How the edge shows the keys, always in `primary-line` (`destructive` while invalid):
-       * `"edge"`, the edge and an outline two control strokes wide; `"ring"`, the theme's focus ring
-       * (`feedback.focus`). A `line` field draws its bottom line instead.
+       * What the edge shows the keys in (`destructive` while invalid): `"primary-line"`, the
+       * caret's accent; `"ring"`, the controls' focus colour, for a theme whose fields share it.
        */
-      readonly shape: "edge" | "ring";
+      readonly color: "primary-line" | "ring";
+      /**
+       * How the edge shows the keys: `"edge"`, the edge and an outline two control strokes wide;
+       * `"ring"`, the theme's focus ring (`feedback.focus`); `"halo"`, the edge and a translucent
+       * ring `width` wide around it (`feedback.focus.haloOpacity`), for a theme whose controls
+       * draw another ring. A `line` field draws its bottom line instead.
+       */
+      readonly shape: "edge" | "ring" | "halo";
       /** The face while the field has the keys; `"none"` keeps the resting one. */
       readonly face: ModeOrFlat<ColorExpr | "none">;
     };

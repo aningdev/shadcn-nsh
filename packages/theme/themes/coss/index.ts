@@ -150,7 +150,8 @@ export const coss = defineTheme({
       },
       primary: { opacity: 0.9, shadow: "inset 0 1px 0 oklch(0 0 0 / 0.08)" },
     },
-    focus: { style: "outline", width: 2, offset: 1 },
+    // A button's ring is a solid outline; a field's is a halo (`ring-ring/24`).
+    focus: { style: "outline", width: 2, offset: 1, haloOpacity: 0.24 },
     disabled: { contentOpacity: 0.64 },
   },
   motion: { presets: { dialogEnter: { fromScale: 0.98 } } },
@@ -189,6 +190,7 @@ export const coss = defineTheme({
       },
       hover: { edge: "none" },
       shade: { face: "raised" },
+      focus: { color: "ring", shape: "halo" },
     },
     choice: {
       corner: { pointer: 4, touch: 5 },
