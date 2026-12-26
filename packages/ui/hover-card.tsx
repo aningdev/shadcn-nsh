@@ -11,7 +11,13 @@ import { control, resolveSurface, rounded } from "../theme";
 import { type ButtonProps, type ButtonSize, popupTriggerButton } from "./button";
 import { popupHost } from "./lib/layer";
 import { joinClass, lookClasses } from "./lib/look";
-import { PopIn, popInStyles, popoverSurface, type PopupPositioning } from "./lib/popup";
+import {
+  PopIn,
+  popInStyles,
+  popoverSurface,
+  PopupChildren,
+  type PopupPositioning,
+} from "./lib/popup";
 import {
   type ChangeDetails,
   createOpenState,
@@ -153,11 +159,12 @@ export function HoverCardContent(props: HoverCardContentProps) {
   ]);
   // The panel is made again on each opening.
   const side = () => props.side ?? "bottom";
+  const shown = () => !ctx.disabled() && ctx.open();
   const look = () => lookClasses(popoverSurface({ compact: props.compact, width: props.width }));
   return (
     <BaseHoverCard
       {...rest}
-      open={ctx.disabled() ? false : ctx.open()}
+      open={shown()}
       trigger={ctx.trigger.get() ?? <View />}
       placement={side()}
       openDelay={ctx.openDelay()}
@@ -192,7 +199,7 @@ export function HoverCardContent(props: HoverCardContentProps) {
         classList={props.classList}
         style={[look().rest, props.style ?? null]}
       >
-        {props.children}
+        <PopupChildren open={shown()}>{props.children}</PopupChildren>
       </PopIn>
     </BaseHoverCard>
   );

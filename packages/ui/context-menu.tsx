@@ -14,6 +14,7 @@ import { joinClass } from "./lib/look";
 import {
   type MenuPresentation,
   menuPresentsPopup,
+  PopupChildren,
   type PopupPositioning,
   sheetGrabber,
 } from "./lib/popup";
@@ -215,7 +216,7 @@ export function ContextMenuContent(props: ContextMenuContentProps) {
         // Read where a row is pressed, not where the menu was written.
         value={(value, details) => props.onAction?.(value, details)}
       >
-        {props.children}
+        <PopupChildren open={ctx.open()}>{props.children}</PopupChildren>
       </MenuActionContext.Provider>
     </BaseContextMenu>
   );

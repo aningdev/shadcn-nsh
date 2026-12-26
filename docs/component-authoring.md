@@ -113,6 +113,8 @@ bun run new:component <id> --view [--family]
 
 **Provider 的 children 在 Provider 里求值。** 子元素要看见 Provider 的值，所以只在它内部求值：就地执行的 `(() => …)()` 既在孩子们建出来的位置读，又只读一次；需要多次读时把 `computed(() => props.children)` 放在 Provider 里层的组件里，或保证第一次读 `kids()` 发生在 Provider 内。`props.children` 每读一次都会把子元素重新建一遍。字符串 child 就地交给 `AsText`（`lib/utils.tsx`）。
 
+**弹层关闭时内容不变。** 应用常在关闭弹层的同时清空内容读的数据（`<Sheet open={user() !== null}>{card(user()!)}</Sheet>`），退场时那份内容还画着。自带外框的弹层 Content 把 children 交给 `lib/popup` 的 `<PopupChildren open={…}>`；部件登记的页头页脚用 `keptWhileClosing`。`nsh/base` 只替直接交给它的 child 做这件事。写在部件里的表达式（`<DialogTitle>{user()!.name}</DialogTitle>`）是它自己的绑定，不在此列，应用写 `user()?.name`。
+
 ## 层级
 
 **层级是结构，不是主题选项。** 组件画在哪一层由界面里的位置决定，只有 8 层（角色、宿主与材质表见 [`theme.md`](theme.md#层级与材质)）。层级决定角色、宿主（视图或弹窗）、材质档（系统 / 原生 / CSS / Solid）与叠放次序；主题只填角色，不按层级分支。组件不写 `platform.macos` / `theme.id` 挑材质，不手写 `macos.backdrop`、`backdropMaterial`、`materialMode` 或 `LAYERS` 扫描。

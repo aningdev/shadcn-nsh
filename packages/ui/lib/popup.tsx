@@ -1,7 +1,7 @@
 // The surface, motion and scrim shared by menus, popovers and dialogs.
 
 import type { JSX, StyleProp, TextStyle, ViewStyle } from "nsh";
-import { horizontalSizeClass, platform, reduceMotion, View } from "nsh";
+import { computed, horizontalSizeClass, platform, reduceMotion, untracked, View } from "nsh";
 
 import {
   colors,
@@ -335,6 +335,37 @@ export function PopIn(props: {
       {props.children}
     </SurfaceFrame>
   );
+}
+
+/**
+ * What `read` gives, kept as it was while the popup closes: an app may clear what its content reads as
+ * it closes the popup (`<Sheet open={user() !== null}>` around `{card(user()!)}`), which the popup
+ * still shows on its way out. It is read again if the popup opens before it is gone.
+ */
+export function keptWhileClosing(open: () => boolean, read: () => JSX.Element): () => JSX.Element {
+  let last: JSX.Element;
+  return computed(() => {
+    // Open, only what `read` reads runs this again; kept while closing, it follows `open` too.
+    if (untracked(open) || open()) last = read();
+    return last;
+  });
+}
+
+/**
+ * A popup's `children`, each expression among them kept as it was while the popup closes
+ * (`keptWhileClosing`). `nsh/base` does this for its own only child, which here is the popup's frame.
+ */
+export function PopupChildren(props: { open: boolean; children?: JSX.Element }) {
+  const open = () => props.open;
+  // Beside another child, an expression is a function of its own.
+  const keep = (child: JSX.Element): JSX.Element =>
+    typeof child === "function" ? keptWhileClosing(open, child) : child;
+  const kids = keptWhileClosing(open, () => {
+    // children-lint: read again only as what the children read changes, and not while closing.
+    const made = props.children;
+    return Array.isArray(made) ? made.map(keep) : keep(made);
+  });
+  return <>{kids()}</>;
 }
 
 /** The indicator part a `MenuMark` goes in: a `group` whose `group-checked:` classes the mark's

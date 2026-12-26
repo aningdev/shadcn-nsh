@@ -12,7 +12,13 @@ import { control, layerHost, resolveSurface, rounded } from "../theme";
 import { type ButtonProps, type ButtonSize, popupTriggerButton } from "./button";
 import { popupHost } from "./lib/layer";
 import { joinClass, lookClasses } from "./lib/look";
-import { PopIn, popInStyles, popoverSurface, type PopupPositioning } from "./lib/popup";
+import {
+  PopIn,
+  popInStyles,
+  popoverSurface,
+  PopupChildren,
+  type PopupPositioning,
+} from "./lib/popup";
 import {
   type ChangeDetails,
   createOpenState,
@@ -203,6 +209,7 @@ export function PopoverContent(props: PopoverContentProps) {
     "testID",
   ]);
   const side = () => props.side ?? "bottom";
+  const shown = () => !ctx.disabled() && ctx.open();
   // The panel's look as classes, read where it is drawn (a theme switch re-reads it); the width,
   // the padding, the shadow and the material stay in the style.
   const look = () => lookClasses(popoverSurface({ compact: props.compact, width: props.width }));
@@ -214,14 +221,14 @@ export function PopoverContent(props: PopoverContentProps) {
       style={[look().rest, props.style ?? null]}
     >
       {/* children-lint: the panel's contents, built when it opens, not before. */}
-      {props.children}
+      <PopupChildren open={shown()}>{props.children}</PopupChildren>
     </PopIn>
   );
   // One panel builder: the content draws it and the base control places it.
   return (
     <BasePopover
       {...rest}
-      open={ctx.disabled() ? false : ctx.open()}
+      open={shown()}
       trigger={ctx.trigger.get() ?? <View />}
       placement={side()}
       align={props.align}
