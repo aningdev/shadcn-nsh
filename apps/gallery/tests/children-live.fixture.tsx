@@ -14,6 +14,7 @@ const nav = createNavStack([{ name: "root" }]);
 function App() {
   const sheet = signal(false);
   const dialog = signal(false);
+  const root = signal(false);
   const picked = signal(0);
   return (
     <UI.SplitView
@@ -55,6 +56,8 @@ function App() {
                     )}
                   </UI.DialogContent>
                 </UI.Dialog>
+                <UI.Button onPress={() => root.set(true)}>Swap root</UI.Button>
+                <UI.Popover>{root() ? <Made name="r2" /> : <Made name="r1" />}</UI.Popover>
                 <UI.Toolbar accessibilityLabel="Tools">
                   <UI.ToolbarOverflow testID="more" accessibilityLabel="More">
                     <UI.MenuItem value="x" onSelect={() => picked.set(picked() + 1)}>
