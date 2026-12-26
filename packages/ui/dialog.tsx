@@ -38,7 +38,7 @@ import { type ButtonProps, type ButtonSize, triggerAction } from "./button";
 import { isTopModalRoot, Layers, setModalRootOpen } from "./lib/layer";
 import { joinClass, lookClasses } from "./lib/look";
 import { cssMotion, presetFrameStyles } from "./lib/motion";
-import { backdrop, dialogText, dialogTitle } from "./lib/popup";
+import { backdrop, dialogText, dialogTitle, keptWhileClosing, PopupChildren } from "./lib/popup";
 import { type ChangeDetails, createOpenState, inputSource, type OpenState } from "./lib/state";
 import { BODY_BLEED, dialogPage, flattened, SurfaceFrame, titleBarInset } from "./lib/surface-look";
 import { AsText, partTestID, pointer } from "./lib/utils";
@@ -343,10 +343,14 @@ export function DialogContent(props: DialogContentProps) {
   };
   // `scroll={false}` draws the children as given: the body is the app's own.
   const Body = props.scroll === false ? Unscrolled : Scroll;
+  // On its way out the card keeps what it holds, its header and its footer too; gone, it lets them go.
+  const shown = () => ctx.open() || phase() === "closed";
+  const header = keptWhileClosing(shown, () => ctx.header());
+  const footer = keptWhileClosing(shown, () => ctx.footer());
   // The header and the footer stay where they are while the body scrolls under them.
   const content = (
     <>
-      {ctx.header()}
+      {header()}
       {() => (
         // Made at opening, not with the closed dialog. One position draws it, scrolling or not. A drag on it puts the keyboard away (a
         // form's fields come and go in a dialog; the body is where a finger lands when the reader
@@ -360,10 +364,10 @@ export function DialogContent(props: DialogContentProps) {
           fadingEdgeLength={props.fadingEdgeLength ?? 0}
         >
           {/* children-lint: a host tag held in a variable reads its children twice; an insert is read once. */}
-          {() => props.children}
+          {() => <PopupChildren open={ctx.open()}>{props.children}</PopupChildren>}
         </Body>
       )}
-      {ctx.footer()}
+      {footer()}
     </>
   );
   const page = () => dialogPage();

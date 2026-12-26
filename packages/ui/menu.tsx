@@ -53,6 +53,7 @@ import {
   type MenuPresentation,
   menuPresentsPopup,
   popInStyles,
+  PopupChildren,
   type PopupPositioning,
   type PopupSide,
   popupSurface,
@@ -592,7 +593,7 @@ export function MenuContent(props: MenuContentProps) {
         // Read where a row is pressed, not where the menu was written.
         value={(value, details) => props.onAction?.(value, details)}
       >
-        {props.children}
+        <PopupChildren open={ctx.open()}>{props.children}</PopupChildren>
       </MenuActionContext.Provider>
     </BaseMenu>
   );
