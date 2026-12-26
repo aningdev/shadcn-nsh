@@ -34,6 +34,13 @@ test("a dialog's only child follows a signal while it is open", async () => {
   await app.press("text:Swap dialog");
   await app.waitFor("text:made d2");
 });
+test("a popup root's only child follows a signal", async () => {
+  const app = await open();
+  expect(app.shows("text:made r1")).toBe(true);
+  await app.press("text:Swap root");
+  await app.waitFor("text:made r2");
+  expect(app.shows("text:made r1")).toBe(false);
+});
 test("a toolbar's own overflow items work on every opening", async () => {
   const app = await open();
   for (const n of [1, 2, 3]) {
