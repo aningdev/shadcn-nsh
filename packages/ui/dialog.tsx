@@ -37,7 +37,7 @@ import {
 import { type ButtonProps, type ButtonSize, triggerAction } from "./button";
 import { isTopModalRoot, Layers, setModalRootOpen } from "./lib/layer";
 import { joinClass, lookClasses } from "./lib/look";
-import { cssMotion, presetFrameStyles } from "./lib/motion";
+import { atOnce, cssMotion, presetFrameStyles } from "./lib/motion";
 import { backdrop, dialogText, dialogTitle, keptWhileClosing, PopupChildren } from "./lib/popup";
 import { type ChangeDetails, createOpenState, inputSource, type OpenState } from "./lib/state";
 import { BODY_BLEED, dialogPage, flattened, SurfaceFrame, titleBarInset } from "./lib/surface-look";
@@ -277,6 +277,9 @@ export function DialogContent(props: DialogContentProps) {
   // The card enters and leaves over the theme's `dialogEnter` preset, held mounted through its CSS
   // exit so closing mid-entrance reverses it from the current opacity/transform.
   const phase = signal<"closed" | "starting" | "open" | "ending">("closed");
+  // One value for the whole time it is up: `BaseDialog` builds its layer again each time `open` is
+  // set, and the phase changes under an open card.
+  const mounted = computed(() => phase() !== "closed");
   const instant = () => props.animation === "none" || presented() || reduceMotion();
   const root = {};
   let openSeen = false;
@@ -329,6 +332,8 @@ export function DialogContent(props: DialogContentProps) {
   const backdropPhase = (): ViewStyle | null => {
     const current = phase();
     if (current === "closed" || instant()) return null;
+    // The first frame is not eased: a new card would fade out from its open look before it fades in.
+    if (current === "starting") return { ...atOnce, opacity: 0 };
     return {
       ...cssMotion(current === "ending" ? motion.instant : motion.fast),
       transitionProperty: "opacity",
@@ -337,7 +342,7 @@ export function DialogContent(props: DialogContentProps) {
   };
   const phaseStyle = (): ViewStyle | null => {
     const current = phase();
-    if (current === "starting") return frames().starting ?? null;
+    if (current === "starting") return { ...frames().starting, ...atOnce };
     if (current === "ending") return frames().ending ?? null;
     return null;
   };
@@ -377,7 +382,7 @@ export function DialogContent(props: DialogContentProps) {
       presentation={props.systemPresentation}
       accessibilityLabel={props.accessibilityLabel ?? ctx.title() ?? undefined}
       accessibilityDescription={props.accessibilityDescription ?? ctx.description() ?? undefined}
-      open={phase() !== "closed"}
+      open={mounted()}
       animation={presented() ? (props.animation ?? "fade") : "none"}
       onOpenChange={({ open, reason }) => ctx.setOpen(open, { reason, source: inputSource() })}
       onOpen={ctx.onOpen}

@@ -23,7 +23,7 @@ import { CheckMark } from "./icons";
 import { popupContentLook, popupHost } from "./layer";
 import { joinClass, lookClasses } from "./look";
 import { motionClass, presetFrameStyles } from "./motion";
-import { SurfaceFrame } from "./surface-look";
+import { classCornerStyle, flattened, SurfaceFrame } from "./surface-look";
 import { pointer } from "./utils";
 
 /** How a menu, list or picker presents itself: `nsh/base`'s `presentation`. */
@@ -309,24 +309,69 @@ export function popInStyles(
   return { ...frames, style: { transformOrigin: origins[side], ...frames.style } };
 }
 
-/**
- * A popup's surface for a `Popover`, `HoverCard` and color picker: the look is `class` and `style`
- * on the overlay surface. Its enter and leave are `popInStyles` on the base popup's own box, so
- * the panel and its shadow move together.
- */
-export function PopIn(props: {
+/** What an app gives a popover's panel to wear over its look. */
+interface PopoverFrame {
   class?: string;
   /** Tailwind classes toggled on the surface. */
   classList?: Record<string, boolean | null | undefined>;
   style?: StyleProp<ViewStyle>;
-  testID?: string;
-  children: JSX.Element;
-}) {
+}
+
+/** The corners a frame's `style` states, else those of its classes. */
+function frameCorners(frame: PopoverFrame): ViewStyle | undefined {
+  const stated = Object.entries(flattened(frame.style)).filter(([key]) => key.endsWith("Radius"));
+  return stated.length > 0
+    ? (Object.fromEntries(stated) as ViewStyle)
+    : classCornerStyle(frame.class, frame.classList);
+}
+
+/**
+ * The base popup's own box around a `PopIn` (its `popupStyle`): the enter and leave
+ * (`popInStyles`), and the blur behind the panel, in the panel's corners. The two go on one view: a
+ * blur inside a view that is fading has nothing behind it to blur, so the page would show sharp
+ * through the panel until the fade ends.
+ */
+export function popoverBox(side: PopupSide, frame: PopoverFrame = {}): ViewStyle {
+  const { backdropFilter, glassEffect } = popoverSurface();
+  return {
+    ...rounded(control("popup").corner),
+    ...frameCorners(frame),
+    ...(backdropFilter === undefined ? {} : { backdropFilter }),
+    ...(glassEffect === undefined ? {} : { glassEffect }),
+    ...popInStyles(side).style,
+  };
+}
+
+/**
+ * A popup's surface for a `Popover`, `HoverCard` and color picker: `popoverSurface`, with `class` and
+ * `style` over it. Its enter, its leave and its blur are the base popup's own box's (`popoverBox`),
+ * so the panel and its shadow move together.
+ */
+export function PopIn(
+  props: PopoverFrame & {
+    /** `popoverSurface`'s `compact` and `width`. */
+    compact?: boolean;
+    width?: number;
+    testID?: string;
+    children: JSX.Element;
+  },
+) {
+  const skin = (): ViewStyle => {
+    const {
+      backdropFilter: _blur,
+      glassEffect: _glass,
+      ...rest
+    } = popoverSurface({
+      compact: props.compact,
+      width: props.width,
+    });
+    return rest;
+  };
   // The frame follows the popup host's overlay surface across theme switches.
   return (
     <SurfaceFrame
       look={popupContentLook(resolveSurface({ layer: "popover", host: "popup", part: "popover" }))}
-      skin={popupSurface({ part: "popover" })}
+      skin={skin()}
       testID={props.testID}
       class={props.class}
       classList={props.classList}

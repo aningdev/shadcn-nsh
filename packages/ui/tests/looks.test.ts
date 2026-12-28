@@ -164,7 +164,8 @@ const { BAR_TEXT_CAP, CAPSULE_TEXT_CAP, capsuleHeight, sidePadding, textScaleCap
   await import("../lib/sizes");
 const { listPopup, listPopupProps } = await import("../lib/list-popup");
 const { typeClass } = await import("../lib/typography");
-const { popInStyles, popupSurface, sheetGrabber, sheetTopBand } = await import("../lib/popup");
+const { popInStyles, popoverBox, popoverSurface, popupSurface, sheetGrabber, sheetTopBand } =
+  await import("../lib/popup");
 const { handleThumb, handleThumbStyle } = await import("../resizable");
 const { sliderFill } = await import("../slider");
 const { dataTableClasses } = await import("../lib/table-look");
@@ -992,6 +993,30 @@ test("an entrance with a blur eases the filter in and out, and none is written w
       calm = false;
     });
   }
+});
+
+test("a popover blurs the page on the box that fades, in its panel's corners", () => {
+  // The web draws the blur itself; a popup window on macOS wears the system's.
+  const desktop = { ...nsh.platform };
+  Object.assign(nsh.platform, { os: "web" });
+  let blurred = 0;
+  for (const theme of [null, shadcn, apple, material, winui]) {
+    selectTheme(null);
+    withTheme(theme, () => {
+      const surface = popoverSurface();
+      const box = popoverBox("bottom");
+      expect(box.backdropFilter).toEqual(surface.backdropFilter as never);
+      expect(box.glassEffect).toEqual(surface.glassEffect as never);
+      expect(String(box.transitionProperty)).toContain("opacity");
+      if (surface.backdropFilter !== undefined || surface.glassEffect !== undefined) blurred += 1;
+      expect(popoverBox("bottom", { style: [{ borderRadius: 3 }, null] }).borderRadius).toBe(3);
+      expect(popoverBox("bottom", { class: "rounded-[12px]" }).borderTopLeftRadius).toBe(12);
+    });
+  }
+  Object.assign(nsh.platform, desktop);
+  selectTheme(null);
+  // Else the checks above prove nothing.
+  expect(blurred).toBeGreaterThan(0);
 });
 
 test("a frame's class states its corners: full, rem and arbitrary values, physical and logical sides", () => {

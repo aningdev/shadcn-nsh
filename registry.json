@@ -2795,7 +2795,7 @@
       "type": "registry:ui",
       "title": "HoverCard",
       "description": "A preview panel that opens while the pointer rests on its trigger.",
-      "registryDependencies": ["button", "popup", "state", "theme", "look", "layer"],
+      "registryDependencies": ["button", "popup", "state", "theme", "layer"],
       "files": [
         {
           "path": "packages/ui/hover-card.tsx",

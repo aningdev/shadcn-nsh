@@ -7,17 +7,10 @@ import {
   type OpenChangeReason,
 } from "nsh/base";
 
-import { control, resolveSurface, rounded } from "../theme";
+import { resolveSurface } from "../theme";
 import { type ButtonProps, type ButtonSize, popupTriggerButton } from "./button";
 import { popupHost } from "./lib/layer";
-import { joinClass, lookClasses } from "./lib/look";
-import {
-  PopIn,
-  popInStyles,
-  popoverSurface,
-  PopupChildren,
-  type PopupPositioning,
-} from "./lib/popup";
+import { PopIn, popInStyles, popoverBox, PopupChildren, type PopupPositioning } from "./lib/popup";
 import {
   type ChangeDetails,
   createOpenState,
@@ -160,7 +153,6 @@ export function HoverCardContent(props: HoverCardContentProps) {
   // The panel is made again on each opening.
   const side = () => props.side ?? "bottom";
   const shown = () => !ctx.disabled() && ctx.open();
-  const look = () => lookClasses(popoverSurface({ compact: props.compact, width: props.width }));
   return (
     <BaseHoverCard
       {...rest}
@@ -186,18 +178,17 @@ export function HoverCardContent(props: HoverCardContentProps) {
         props.popupWindows ??
         popupHost(resolveSurface({ layer: "popover", host: "popup", part: "popover" })).popupWindows
       }
-      popupStyle={{
-        ...rounded(control("popup").corner),
-        ...popInStyles(side()).style,
-      }}
+      popupStyle={popoverBox(side(), props)}
       popupStartingStyle={popInStyles(side()).starting}
       popupEndingStyle={popInStyles(side()).ending}
     >
       <PopIn
         testID={props.testID}
-        class={joinClass(look().class, props.class)}
+        compact={props.compact}
+        width={props.width}
+        class={props.class}
         classList={props.classList}
-        style={[look().rest, props.style ?? null]}
+        style={props.style}
       >
         <PopupChildren open={shown()}>{props.children}</PopupChildren>
       </PopIn>
