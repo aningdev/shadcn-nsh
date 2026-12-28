@@ -244,7 +244,6 @@ const RESOLVERS: ResolverMap = {
     const sideColor = f.edge.sides ? (side ?? "transparent") : null;
     const bottomColor = bottom ?? "transparent";
     return {
-      trigger: f.trigger,
       edges,
       width: side === null && bottom === null ? 0 : stroke.control,
       radius: shape.control,
@@ -582,7 +581,6 @@ export interface ResolvedControlMap {
     };
   };
   field: {
-    readonly trigger: "field" | "button";
     readonly edges: "all" | "bottom";
     readonly width: number;
     readonly radius: number;

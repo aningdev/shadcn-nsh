@@ -9,6 +9,7 @@ import {
   DatePicker,
   DatePickerContent,
   DatePickerTrigger,
+  Input,
   Select,
   SelectContent,
   SelectItem,
@@ -35,6 +36,14 @@ function App() {
           <ComboboxItem value="ada">Ada</ComboboxItem>
         </ComboboxContent>
       </Combobox>
+      <Input testID="input" accessibilityLabel="Name" />
+      <Select>
+        <SelectTrigger testID="select-soft" variant="soft" accessibilityLabel="Sort" />
+        <SelectContent>
+          <SelectItem value="name">Name</SelectItem>
+        </SelectContent>
+      </Select>
+      <Input testID="input-soft" variant="soft" accessibilityLabel="Note" />
       <Text onPress={() => selectTheme(winui)}>WinUI</Text>
     </View>
   );

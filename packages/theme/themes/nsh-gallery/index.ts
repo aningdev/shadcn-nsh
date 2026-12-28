@@ -320,7 +320,6 @@ export const base = defineTheme({
     },
     badge: { corner: "control", field: { corner: "control", face: "muted", edge: "none" } },
     field: {
-      trigger: "field",
       // The official gallery's input: the page's ground in light, a wash of its own edge in dark.
       face: { light: "background", dark: { color: "input", alpha: 0.3 } },
       // A faint neutral wash of the ink, a step from the default's fill; hover deepens.

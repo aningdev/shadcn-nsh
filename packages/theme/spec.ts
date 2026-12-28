@@ -588,12 +588,6 @@ export interface ControlsSpec {
     };
   };
   readonly field: {
-    /**
-     * How a picker's trigger rests: `field` is the field's own well; `button` is the standard
-     * button's raised face and edge (`face.raised`), and a combobox shows the field's edge only
-     * while its input has the keys.
-     */
-    readonly trigger: "field" | "button";
     /** The field's face at rest. */
     readonly face: ModeOrFlat<ColorExpr>;
     /** The `soft` variant's resting face; it draws no resting edge. */

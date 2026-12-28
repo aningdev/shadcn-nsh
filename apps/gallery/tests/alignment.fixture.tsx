@@ -16,7 +16,7 @@ function App() {
       </View>
       <Text testID="theme">{`theme:${currentTheme() ?? "build-time"}`}</Text>
       <Text testID="field-role">
-        {`field:${control("field").radius}|${control("field").width}|${control("field").trigger}`}
+        {`field:${control("field").radius}|${control("field").width}`}
       </Text>
       <Text testID="feedback">{`feedback:${activeSpec().feedback.disabled.contentOpacity}`}</Text>
       <AlignmentBoard />
