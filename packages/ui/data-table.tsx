@@ -1,6 +1,6 @@
 // Large tabular data with sorting, selection and resizable columns.
 
-import { split } from "nsh";
+import { computed, split } from "nsh";
 import {
   DataTable as BaseDataTable,
   type DataTableClasses,
@@ -47,11 +47,6 @@ export type DataTableProps<T = unknown> = Omit<BaseDataTableProps<T>, "onSelecti
 /** The classes of a table's parts, from `nsh/base`. */
 export type { DataTableClasses };
 
-/**
- * A table that scrolls both ways over any number of rows and columns. Its rows stay 32 points in
- * both idioms (the table has no size axis): nine of a phone's fit, where six finger-sized rows
- * would.
- */
 /** A value column's figures are tabular: an end-aligned column reads as a column of numbers. */
 function withTabularNumericColumns<T>(columns: DataTableProps<T>["columns"]) {
   if (!columns) return columns;
@@ -66,13 +61,19 @@ function withTabularNumericColumns<T>(columns: DataTableProps<T>["columns"]) {
   );
 }
 
-/** A `DataTable` whose value columns wear tabular numerals. */
+/**
+ * A table that scrolls both ways over any number of rows and columns. Its value columns wear tabular
+ * numerals. Its rows stay 32 points in both idioms (the table has no size axis): nine of a phone's
+ * fit, where six finger-sized rows would.
+ */
 export function DataTable<T>(props: DataTableProps<T>) {
   const [, rest] = split(props, ["classes", "class", "classList", "style", "onSelectionChange"]);
+  // Kept until the app's columns change: base draws every cell again for a new list.
+  const columns = computed(() => withTabularNumericColumns(props.columns));
   return (
     <BaseDataTable
       {...rest}
-      columns={withTabularNumericColumns(props.columns)}
+      columns={columns()}
       onSelectionChange={(event) => props.onSelectionChange?.(event.selection, baseChange())}
       classes={mergeClasses(dataTableClasses, props.classes)}
       class={props.class}
