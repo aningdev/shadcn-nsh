@@ -368,7 +368,6 @@ export function Checkbox(props: CheckboxProps) {
                   testID={partTestID(props.testID, "box")}
                   // Read here, where the mark is made, so it follows a value the app changes.
                   mark={markOf(checked())}
-                  ink={choiceLook().checkedInk}
                   scale={scale}
                   round={round}
                 />
