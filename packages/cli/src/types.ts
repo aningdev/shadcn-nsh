@@ -151,6 +151,7 @@ export const THEMES = {
   omarchy: "theme-omarchy",
   glisse: "theme-glisse",
   aqua: "theme-aqua",
+  nes: "theme-nes",
 } as const;
 
 export type ThemeName = keyof typeof THEMES;

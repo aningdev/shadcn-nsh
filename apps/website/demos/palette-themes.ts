@@ -29,6 +29,7 @@ const themes: Record<PaletteId, () => Promise<ThemeModule>> = {
   omarchy: () => import("../../../packages/theme/themes/omarchy"),
   glisse: () => import("../../../packages/theme/themes/glisse"),
   aqua: () => import("../../../packages/theme/themes/aqua"),
+  nes: () => import("../../../packages/theme/themes/nes"),
 };
 
 /**

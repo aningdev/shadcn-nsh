@@ -596,6 +596,30 @@
       "registryDependencies": ["theme"]
     },
     {
+      "name": "theme-nes",
+      "type": "registry:theme",
+      "title": "Theme: NES.css",
+      "description": "NES.css 8-bit look: pixel-cornered borders and shaded flat buttons (`themes/nes.ts`) for runtime switching (`selectTheme`).",
+      "files": [
+        {
+          "path": "packages/theme/themes/nes/theme.json",
+          "type": "registry:file",
+          "target": "themes/nes/theme.json"
+        },
+        {
+          "path": "packages/theme/themes/nes/DESIGN.md",
+          "type": "registry:file",
+          "target": "themes/nes/DESIGN.md"
+        },
+        {
+          "path": "packages/theme/themes/nes/index.ts",
+          "type": "registry:lib",
+          "target": "themes/nes.ts"
+        }
+      ],
+      "registryDependencies": ["theme"]
+    },
+    {
       "name": "i18n",
       "type": "registry:file",
       "title": "Interface text",
@@ -3072,6 +3096,7 @@
         "theme-glisse",
         "theme-heroui",
         "theme-material",
+        "theme-nes",
         "theme-nsh-gallery",
         "theme-omarchy",
         "theme-retroui",

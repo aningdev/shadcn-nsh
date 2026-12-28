@@ -24,6 +24,7 @@
     "shadcn-nsh/themes/omarchy": "packages/theme/themes/omarchy/index.ts",
     "shadcn-nsh/themes/glisse": "packages/theme/themes/glisse/index.ts",
     "shadcn-nsh/themes/aqua": "packages/theme/themes/aqua/index.ts",
+    "shadcn-nsh/themes/nes": "packages/theme/themes/nes/index.ts",
     "shadcn-nsh/themes/native": "packages/theme/themes/native/index.ts",
     "shadcn-nsh/accordion": "packages/ui/accordion.tsx",
     "shadcn-nsh/adaptive-nav": "packages/ui/adaptive-nav.tsx",

@@ -48,6 +48,7 @@ Looks from other component libraries, as theme configuration. The core themes ab
 | `omarchy`     | Omarchy: Tokyo Night in dark, Flexoki in light, square corners, one accent, foreground-tinted states  | [nsh-omarchy](https://github.com/native-shell/nsh-omarchy) | [`packages/theme/themes/omarchy`](packages/theme/themes/omarchy/README.md)         |
 | `glisse`      | Liquid Glass for the web: capsule controls, a lit rim, a faint colour split at the edges, system blue | [Glisse](https://github.com/0kzh/glisse)                   | [`packages/theme/themes/glisse`](packages/theme/themes/glisse/README.md)           |
 | `aqua`        | Mac OS X Aqua: gel capsules, a pinstriped sidebar, white beads, a barber-pole progress bar            | [aqua](https://github.com/igorfelipeduca/aqua)             | [`packages/theme/themes/aqua`](packages/theme/themes/aqua/README.md)               |
+| `nes`         | 8-bit console: thick borders with the corner pixel left out, flat bright fills, a hard inner shade    | [NES.css](https://github.com/nostalgic-css/NES.css)        | [`packages/theme/themes/nes`](packages/theme/themes/nes/README.md)                 |
 
 ### Custom themes
 

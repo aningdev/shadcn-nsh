@@ -122,6 +122,12 @@ export const PRESET_PALETTES = [
     description:
       "Mac OS X Aqua: gel buttons, a pinstriped sidebar, white beads on sunken grooves, a barber-pole progress bar.",
   },
+  {
+    id: "nes",
+    label: "NES.css",
+    description:
+      "NES.css's 8-bit console look: thick borders with the corner pixel left out, flat bright fills, and a hard inner shade that a press turns over.",
+  },
 ] as const;
 
 export const PALETTES = [...CORE_PALETTES, ...PRESET_PALETTES] as const;

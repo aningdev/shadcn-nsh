@@ -38,6 +38,7 @@ Local Markdown references for the shadcn-nsh skill. Start with [components.md](c
 - [Omarchy](themes/omarchy.md) — Omarchy's desktop look: Tokyo Night in dark, Flexoki in light, square corners, one accent, and foreground-tinted states.
 - [Glisse](themes/glisse.md) — Glisse's web Liquid Glass: capsule controls, a lit rim, a faint colour split at the edges, and system blue.
 - [Aqua](themes/aqua.md) — Mac OS X Aqua: gel buttons, a pinstriped sidebar, white beads on sunken grooves, a barber-pole progress bar.
+- [NES.css](themes/nes.md) — NES.css's 8-bit console look: thick borders with the corner pixel left out, flat bright fills, and a hard inner shade that a press turns over.
 
 ## Components
 
