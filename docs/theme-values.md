@@ -302,7 +302,6 @@
 | `controls.badge.field.corner` | 字段内徽章（组合框已选值）的圆角策略 | `control` | 6 | `full` | 8 | `control` |
 | `controls.badge.field.face` | 字段内徽章的底色；none 为空底 | `muted` | `muted` | `muted` | `none` | `muted` |
 | `controls.badge.field.edge` | 字段内徽章的描边色；none 无描边 | `none` | `none` | `none` | `border` | `none` |
-| `controls.field.trigger` | 选择器触发器静止时画字段还是标准按钮 | `field` | `field` | `field` | `field` | `button` |
 | `controls.field.face` | 输入框底色 | `background` / `input/30` | `background` / `input/30` | `card` / `background` | `transparent` | `oklch(1 0 0)` / `oklch(0.301 0 0)` |
 | `controls.field.soft.face` | `soft` 变体的静止底色（不画静止边） | `foreground/9` / `foreground/8` | `foreground/6` / `foreground/8` | `foreground/5` / `foreground/10` | `foreground/10` / `foreground/16` | `foreground/5` / `foreground/6` |
 | `controls.field.soft.hover` | `soft` 变体悬停时的底色；none 沿用静止底色 | `foreground/12` | `foreground/8` / `foreground/12` | `foreground/7` / `foreground/14` | `foreground/14` / `foreground/22` | `foreground/8` / `foreground/9` |

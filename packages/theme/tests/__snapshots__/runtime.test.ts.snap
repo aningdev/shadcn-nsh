@@ -209,7 +209,6 @@ exports[`resolved looks stay put nshGallery light 1`] = `
       "sideColor": "oklch(0.81386 0.003 264.54)",
       "softFace": "color-mix(in srgb, oklch(0.18636 0.01318 264.182) 9%, transparent)",
       "softHoverFace": "color-mix(in srgb, oklch(0.18636 0.01318 264.182) 12%, transparent)",
-      "trigger": "field",
       "width": 1,
     },
     "fill": {
@@ -845,7 +844,6 @@ exports[`resolved looks stay put nshGallery dark 1`] = `
       "sideColor": "oklch(0.3556 0.01115 264.424)",
       "softFace": "color-mix(in srgb, oklch(0.95193 0.00289 264.542) 8%, transparent)",
       "softHoverFace": "color-mix(in srgb, oklch(0.95193 0.00289 264.542) 12%, transparent)",
-      "trigger": "field",
       "width": 1,
     },
     "fill": {
@@ -1477,7 +1475,6 @@ exports[`resolved looks stay put shadcn light 1`] = `
       "sideColor": "oklch(0.922 0 0)",
       "softFace": "color-mix(in srgb, oklch(0.145 0 0) 5.5%, transparent)",
       "softHoverFace": "color-mix(in srgb, oklch(0.145 0 0) 8%, transparent)",
-      "trigger": "field",
       "width": 1,
     },
     "fill": {
@@ -2092,7 +2089,6 @@ exports[`resolved looks stay put shadcn dark 1`] = `
       "sideColor": "oklch(1 0 0 / 0.15)",
       "softFace": "color-mix(in srgb, oklch(0.985 0 0) 8%, transparent)",
       "softHoverFace": "color-mix(in srgb, oklch(0.985 0 0) 12%, transparent)",
-      "trigger": "field",
       "width": 1,
     },
     "fill": {
@@ -2710,7 +2706,6 @@ exports[`resolved looks stay put apple light 1`] = `
       "sideColor": "oklch(0.89478 0.00135 286.373)",
       "softFace": "color-mix(in srgb, oklch(0 0 0) 5%, transparent)",
       "softHoverFace": "color-mix(in srgb, oklch(0 0 0) 7.000000000000001%, transparent)",
-      "trigger": "field",
       "width": 1,
     },
     "fill": {
@@ -3412,7 +3407,6 @@ exports[`resolved looks stay put apple dark 1`] = `
       "sideColor": "oklch(0.36496 0.00509 286.145)",
       "softFace": "color-mix(in srgb, oklch(1 0 0) 10%, transparent)",
       "softHoverFace": "color-mix(in srgb, oklch(1 0 0) 14.000000000000002%, transparent)",
-      "trigger": "field",
       "width": 1,
     },
     "fill": {
@@ -4119,7 +4113,6 @@ exports[`resolved looks stay put winui light 1`] = `
       "sideColor": "oklch(0.89 0 0)",
       "softFace": "color-mix(in srgb, oklch(0.21779 0 0) 5%, transparent)",
       "softHoverFace": "color-mix(in srgb, oklch(0.21779 0 0) 8%, transparent)",
-      "trigger": "button",
       "width": 1,
     },
     "fill": {
@@ -4824,7 +4817,6 @@ exports[`resolved looks stay put winui dark 1`] = `
       "sideColor": "oklch(0.36 0 0)",
       "softFace": "color-mix(in srgb, oklch(1 0 0) 6%, transparent)",
       "softHoverFace": "color-mix(in srgb, oklch(1 0 0) 9%, transparent)",
-      "trigger": "button",
       "width": 1,
     },
     "fill": {
@@ -5522,7 +5514,6 @@ exports[`resolved looks stay put material light 1`] = `
       "sideColor": "oklch(0.56675 0.01627 308.142)",
       "softFace": "color-mix(in srgb, oklch(0.22652 0.00999 303.714) 10%, transparent)",
       "softHoverFace": "color-mix(in srgb, oklch(0.22652 0.00999 303.714) 14.000000000000002%, transparent)",
-      "trigger": "field",
       "width": 1,
     },
     "fill": {
@@ -6161,7 +6152,6 @@ exports[`resolved looks stay put material dark 1`] = `
       "sideColor": "oklch(0.65664 0.01531 304.011)",
       "softFace": "color-mix(in srgb, oklch(0.91401 0.01366 314.754) 16%, transparent)",
       "softHoverFace": "color-mix(in srgb, oklch(0.91401 0.01366 314.754) 22%, transparent)",
-      "trigger": "field",
       "width": 1,
     },
     "fill": {

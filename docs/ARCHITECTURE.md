@@ -180,7 +180,7 @@ flowchart TD
 
 - 表面与材质：走 `opaque`（Solid，`options.terminal`），不画材质与模糊；卡片无圆角，边框一格（`stroke.hairline`）。
 - 几何：控件高取 `TERMINAL_ROW`，内边距与间距取 `TERMINAL_COLUMN`，表面与行的间距取 `TERMINAL_GAP`；字段高三行，`choice` 高一行；列表无分隔线与行 bleed；不做触屏命中区扩展。
-- 交互：不动画，直接切换；按压不缩放、不拉伸；`field.trigger: "button"` 不生效，字段保持字段框。
+- 交互：不动画，直接切换；按压不缩放、不拉伸。
 - 系统能力：`accentColor()` 为 `null`；`list.item.selectedMaterial` 的系统材质不生效；`system-*` 只在 iOS / Android 走系统控件，其余平台（含终端）用本库控件。
 - 文字：`allowFontScaling`、`textOverflow` 等没有终端特殊分支。
 

@@ -4,76 +4,62 @@ import { expect, test } from "nsh/test";
 
 import { openGallery } from "./kit";
 
+// The field's face and edge: a faint line around it and a stronger one under it.
 const WINUI = {
   light: {
     rest: "#ffffffff",
     hover: "#f9f9f980",
-    // ControlElevationBorderBrush: Light flips the gradient, so the stronger stroke is the bottom edge.
-    edges: ["#0000000f", "#0000000f", "#00000029", "#0000000f"],
+    side: "#dbdbdbff",
+    bottom: "#868686ff",
     text: "#1a1a1aff",
-    ringInner: "#ffffffff",
   },
   dark: {
     rest: "#2e2e2eff",
     hover: "#ffffff15",
-    // Default (dark) does not flip it, so the stronger stroke is the top edge.
-    edges: ["#ffffff18", "#ffffff12", "#ffffff12", "#ffffff12"],
+    side: "#3d3d3dff",
+    bottom: "#9a9a9aff",
     text: "#ffffffff",
-    ringInner: "#0a0a0aff",
   },
 } as const;
 
 for (const scheme of ["light", "dark"] as const) {
-  test(`the WinUI select trigger has the ComboBox face, edge and geometry, ${scheme}`, async () => {
+  test(`the WinUI select trigger has the field's face, edge and geometry, ${scheme}`, async () => {
     const app = await openGallery("./winui-select.fixture.tsx", {
       platform: "windows",
       colorScheme: scheme,
     });
     const want = WINUI[scheme];
+    const edges = [want.side, want.side, want.bottom, want.side];
     const style = app.viewStyle("id:select");
     expect(style?.cornerRadii).toEqual([4, 4, 4, 4]);
     expect(style?.borderWidths).toEqual([1, 1, 1, 1]);
-    expect(style?.borderColors).toEqual(want.edges);
+    expect(style?.borderColors).toEqual(edges);
     expect(style?.backgroundColor).toBe(want.rest);
+    expect(style?.boxShadow ?? []).toEqual([]);
     expect(app.layout("id:select")?.height).toBe(32);
+    expect(app.layout("id:button-outline")?.height).toBe(32);
+    // 12 in, past the 1-point edge: 2 more than an input's text.
+    const text = app.layout("id:select >> text:Email");
+    expect((text?.x ?? 0) - (app.layout("id:select")?.x ?? 0)).toBe(13);
     expect(app.spanStyle("id:select >> text:Email").fontSize).toBe(14);
     expect(app.spanStyle("id:select >> text:Email").color).toBe(want.text);
 
     await app.hover("id:select");
     const hovered = app.viewStyle("id:select");
     expect(hovered?.backgroundColor).toBe(want.hover);
-    expect(hovered?.borderColors).toEqual(want.edges);
+    expect(hovered?.borderColors).toEqual(edges);
   });
 
-  test(`the WinUI select's keyboard focus is the standard ring, not an accent underline, ${scheme}`, async () => {
+  test(`the WinUI select's keyboard focus is the field's 2-point accent line, ${scheme}`, async () => {
     const app = await openGallery("./winui-select.fixture.tsx", {
       platform: "windows",
       colorScheme: scheme,
     });
     await app.keyboard.press("Tab");
     const focused = app.viewStyle("id:select");
-    expect(focused?.boxShadow?.some((layer) => layer.color === WINUI[scheme].ringInner)).toBe(true);
-    expect(focused?.borderColors).toEqual(WINUI[scheme].edges);
-  });
-
-  test(`the WinUI default select rests on the standard Button face, ${scheme}`, async () => {
-    const app = await openGallery("./winui-select.fixture.tsx", {
-      platform: "windows",
-      colorScheme: scheme,
-    });
-    const want = WINUI[scheme];
-    const select = app.viewStyle("id:select");
-    expect(select?.backgroundColor).toBe(want.rest);
-    expect(select?.borderWidths).toEqual([1, 1, 1, 1]);
-    expect(select?.boxShadow ?? []).toEqual([]);
-    expect(select?.cornerRadii).toEqual([4, 4, 4, 4]);
-    expect(select?.borderColors).toEqual(want.edges);
-    expect(app.layout("id:button-outline")?.height).toBe(32);
-    expect(app.layout("id:select")?.height).toBe(32);
-    expect(app.spanStyle("id:select >> text:Email").fontSize).toBe(14);
-
-    await app.hover("id:select");
-    expect(app.viewStyle("id:select")?.backgroundColor).toBe(want.hover);
+    expect(focused?.borderWidths).toEqual([1, 1, 2, 1]);
+    expect(focused?.borderColors?.[0]).toBe(WINUI[scheme].side);
+    expect(focused?.borderColors?.[2]).not.toBe(WINUI[scheme].bottom);
   });
 }
 
@@ -171,8 +157,8 @@ for (const scheme of ["light", "dark"] as const) {
       (probe.y + probe.height / 2) * scale,
     );
     const foreground = hexRgb(app.spanStyle("id:select >> text:Email").color);
-    // The chevron is 12 square, 14 in from the trigger's end edge and vertically centred.
-    const left = (trigger.x + trigger.width - 14 - 12) * scale;
+    // The chevron is 12 square, 10 in from the trigger's end edge and vertically centred.
+    const left = (trigger.x + trigger.width - 10 - 12) * scale;
     const top = (trigger.y + (trigger.height - 12) / 2) * scale;
     const size = 12 * scale;
     let toMuted = Infinity;

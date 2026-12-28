@@ -538,7 +538,7 @@ flowchart LR
 | ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `button`    | 分档圆角、选中底与墨、着色开关的洗与边、次要 / 描边的底与边、破坏性的边、面的影子                                                                                                                                                                                                                                                                                                              |
 | `badge`     | 圆角（`"full"` 或层圆角）；字段内徽章（`field`，组合框的已选值）的圆角、底与边                                                                                                                                                                                                                                                                                                                 |
-| `field`     | 底色（静止、悬停、焦点）、悬停边色、静止时铺的表面、四边还是只有底边、焦点画法、选择器触发器静止时的样子                                                                                                                                                                                                                                                                                       |
+| `field`     | 底色（静止、悬停、焦点）、悬停边色、静止时铺的表面、四边还是只有底边、焦点画法                                                                                                                                                                                                                                                                                                                 |
 | `choice`    | 盒尺寸、圆角、未选底、边宽、勾选后的面、边与标记墨色（`checked.{face,edge,ink}`、`radio.checked.{face,edge,ink}`）；选中点的环宽读共享的 `dot`；网格单元（日历的日期）的圆角 `cell`（`"full"`：Apple、Material、WinUI）                                                                                                                                                                        |
 | `dot`       | 指示点外围环的静止 / 悬停 / 按下宽度与内描边：单选框选中点、进度点与滑杆手柄内点共用，内点 = 容器 - 2 × 环宽（单选框与进度点从 `choice.size` 取容器，滑杆从 `slider.thumb.size`）；内点色只给滑杆（WinUI）                                                                                                                                                                                     |
 | `switch`    | 轨道与旋钮的宽高（`size`、`small.size`、`thumb.size`）与圆角（`corner`、`thumb.corner`，至多一半高，`"full"` 是胶囊与圆，`0` 是方形）、关时的边；旋钮的面（`thumb.face`）与打开态的面、边、渐变（`thumb.checked.{face,edge,gradient}`）；旋钮在指针下（`thumb.hover`）与按下时（`thumb.press`）的尺寸，按下时的不透明度（`thumb.pressOpacity`）；关闭态轨道取阴影的表面角色（`trackOffShade`） |
@@ -568,8 +568,6 @@ flowchart LR
 
 `button.pressed.{face,ink}` 是所有选中态的底与墨（`Toggle` 与 `ToggleGroup` 里选中的部件、`Button` 的选中）。`face` 是 `ModeOrFlat<FaceExpr>`，内建主题每个外观写一个颜色——官方画廊的中性 `on`（浅色 `oklch(0.89487 0.00554 274.959)`、深色 `oklch(0.42689 0.01421 264.414)`），墨取 `foreground`。底是颜色而不是 `{ surface }` 时控件不铺材质层，影子仍取这个面的影子。`button.tinted.{face,edge}` 是 `Toggle` 的 `variant="tinted"` 打开时的洗与边：两者各是一个颜色加 alpha 份额（`{ color, alpha }`），页面从这两层里透出来；着色开关两种状态都用同样的文字墨，它的图标在打开时取 `primary`；壳的左侧按 `aria-pressed:` 取 `button.tinted.face`。
 
-`field.trigger` 管 select、combobox、日期、颜色与时间这些选择器 `default` 变体静止时的样子。`"field"` 是字段自己的井。`"button"` 是标准按钮：面与边读 `controlFace("raised")`，悬停与焦点走按钮的 `feedback.hover.surface` 与焦点环；只有正在输入的 combobox 换成字段的底、边与焦点画法。`soft` 与 `ghost` 变体在所有主题里都按字段自己的画法（`field.soft.*`；`ghost` 静止无底无边），不读 `button`。
-
 每个槽的边是 `EdgeSpec`：`{ color, width }`。
 
 - `switch.edge` 每态各一个宽度（`off` / `on`）；`field.edge` 另有 `sides` 与 `bottom`，线宽取 `metrics.stroke.control`；`choice.edge` 另有 `disabled`；`dot.edge` 是圆点内那一圈（WinUI glyph 边）；轨道槽（`track.edge`、`tabs.track.edge`、`toolbar.track.edge`）与面槽同样写 `color` 与 `width`。
@@ -582,7 +580,7 @@ flowchart LR
 
 `field.face` 是字段静止底色，`field.hover.face` / `field.focus.face` 是悬停与焦点在字段里时的底色，`"none"` 沿用静止底色；`field.hover.edge` 是字段与选择器触发器悬停/打开时的边框色，`"none"` 不描边；ghost 与 soft 字段不换焦点底色。
 
-- 字段与选择器触发器共用 `FieldVariant`（`default` / `soft` / `ghost`）：`default` 读 `field.face`、`field.edge`、`field.trigger`；`soft` 读 `field.soft.face` / `field.soft.hover`，静止无边无阴影；`ghost` 静止无底无边；三者 invalid 都画 `destructive` 边，几何不变。
+- 字段与选择器触发器共用 `FieldVariant`（`default` / `soft` / `ghost`）：`default` 读 `field.face`、`field.edge`；`soft` 读 `field.soft.face` / `field.soft.hover`，静止无边无阴影；`ghost` 静止无底无边；三者 invalid 都画 `destructive` 边，几何不变。
 - `field.soft.face` 是 `soft` 静止底色，`field.soft.hover` 是悬停底色，`"none"` 沿用静止；`soft` 不画静止边与阴影，悬停加深底色，获焦保留焦点边与焦点环，invalid 与 disabled 照常。
 - nsh 里视图 hover 高于 focus-within，带外框的字段（`InputGroup`、`NumberInput`、combobox、`ColorFields`）焦点进来后撤掉悬停（`fieldLook` 的 `hasKeys`）。
 - `field.shade` 是字段静止时取阴影的表面角色，与 `button.shade`、`choice.shade` 一样只取 `boxShadow`；底色始终是 `field.face`，`"none"` 不加阴影。

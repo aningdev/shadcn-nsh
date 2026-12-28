@@ -1389,9 +1389,7 @@
         "calendar-look",
         "field-look",
         "field-state",
-        "motion",
         "state",
-        "theme",
         "utils",
         "look",
         "date-format"
@@ -1575,7 +1573,6 @@
         "i18n",
         "icons",
         "list-popup",
-        "motion",
         "popup",
         "sizes",
         "state",

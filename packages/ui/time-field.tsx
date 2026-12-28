@@ -1,24 +1,20 @@
 // Typing a time of day.
 
 import type { ViewRef, ViewStyle } from "nsh";
-import { reduceMotion, signal, split } from "nsh";
+import { signal, split } from "nsh";
 import { TimeField as BaseTimeField, type TimeFieldProps as BaseTimeFieldProps } from "nsh/base";
 
-import { feedback, motion } from "../theme";
 import { calendarLook, TimeSegment } from "./lib/calendar-look";
 import { userHourCycle } from "./lib/date-format";
 import {
-  buttonTriggerFace,
   fieldLook,
   fieldPadStep,
   type FieldSize,
   fieldSize,
   type FieldVariant,
-  triggerIsButton,
 } from "./lib/field-look";
 import { controlAccessibilityState, joinFieldState, useFieldControl } from "./lib/field-state";
-import { joinClass, lookClasses } from "./lib/look";
-import { cssMotion } from "./lib/motion";
+import { joinClass } from "./lib/look";
 import { baseChange, type ChangeDetails, createControllable } from "./lib/state";
 import { type Live, pointer, read } from "./lib/utils";
 
@@ -139,8 +135,7 @@ export function TimeField(props: TimeFieldProps) {
 /**
  * A time field's props (`class` and `style`, and the state styles a class cannot say): aligns the
  * well with `fieldLook()` so segments share the theme's field fill, corners, edge widths, and
- * smooth focus halo. Where the theme rests a picker as a standard button (`field.trigger`), the box
- * wears that button's face, edge, hover and focus ring instead.
+ * smooth focus halo.
  */
 function timeFieldLook(o?: {
   variant?: Live<FieldVariant | undefined>;
@@ -159,43 +154,10 @@ function timeFieldLook(o?: {
       ...read(o?.style),
     };
   };
-  const button = () => triggerIsButton(read(o?.variant));
-  const well = fieldLook({
+  return fieldLook({
     variant: o?.variant,
     invalid: o?.invalid,
     disabled: o?.disabled,
     style: box,
   });
-  // A trigger that rests as a standard button wears that button's face, edge and danger edge; they
-  // are classes on the field, so an app's `class` after them restyles them.
-  const face = (): ViewStyle => ({
-    flexDirection: "row",
-    alignItems: "center",
-    ...buttonTriggerFace(o),
-    transitionProperty: reduceMotion() ? "none" : "border-color, background-color, opacity",
-    ...cssMotion(motion.instant),
-    ...box(),
-  });
-  const buttonHover = (): ViewStyle | undefined =>
-    read(o?.invalid) || read(o?.disabled) ? undefined : feedback.hoverSurface();
-  return {
-    get class(): string {
-      if (!button()) return well.class;
-      return [lookClasses(face()).class, lookClasses(buttonHover(), "hover").class]
-        .filter(Boolean)
-        .join(" ");
-    },
-    get style(): ViewStyle {
-      if (!button()) return well.style;
-      // Only the layout and the motion a class cannot say are left of the face's style.
-      return lookClasses(face()).rest ?? {};
-    },
-    get hoverStyle(): ViewStyle | undefined {
-      if (!button()) return well.hoverStyle;
-      return lookClasses(buttonHover()).rest;
-    },
-    get focusWithinStyle(): ViewStyle {
-      return button() ? feedback.focusRing() : well.focusWithinStyle;
-    },
-  };
 }

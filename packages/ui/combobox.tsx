@@ -35,24 +35,13 @@ import { t } from "nsh/i18n";
 import { animate, colors, control, feedback, font, motion, rounded, shape, stroke } from "../theme";
 import { Button, type ButtonProps } from "./button";
 import { disabledFadeClass } from "./lib/feedback";
+import { fieldEdgeThickness } from "./lib/field-edge";
 import {
-  fieldCorners,
-  fieldEdgeThickness,
-  fieldEdgeWidths,
-  fieldFocusEdge,
-  fieldFocusTone,
-  type FieldLook,
-  fieldRing,
-} from "./lib/field-edge";
-import {
-  buttonTriggerEdge,
-  buttonTriggerFace,
   fieldLook,
   fieldPadStep,
   type FieldSize,
   fieldSize,
   type FieldVariant,
-  triggerIsButton,
   triggerOpenStyle,
 } from "./lib/field-look";
 import {
@@ -78,7 +67,7 @@ import {
   placeholderInkClass,
   strokeWidthClass,
 } from "./lib/look";
-import { cssMotion, motionScale } from "./lib/motion";
+import { motionScale } from "./lib/motion";
 import { itemSpacing, type MenuPresentation, type PopupPositioning } from "./lib/popup";
 import { BAR_TEXT_CAP, capsuleHeight, narrowWindow, sidePadding } from "./lib/sizes";
 import {
@@ -875,7 +864,7 @@ interface ComboboxLookOptions {
   hasChips?: Live<boolean | undefined>;
   /** Rejected by the app or by a wrapping `Field`: the edge and the focus ring take the danger tone. */
   invalid?: Live<boolean>;
-  /** A box that rests as a standard button takes that button's disabled box; a disabled box takes no hover. */
+  /** It cannot be typed in: the theme's disabled field, and no hover. */
   disabled?: Live<boolean>;
   /**
    * The keys are in the field: no hover that repaints the box, since nsh ranks a view's hover over
@@ -899,13 +888,9 @@ const fieldMinWidth = 160; // fixed: the least width beside a row's label, in a 
  * select's trigger with a pointer, the row's on a touch screen and in a narrow window (`narrowWindow`),
  * where the row puts it under the label. A placeholder that sums up the chosen values (`filled`)
  * reads as a value, in the text color.
- *
- * Where the theme rests a picker as a standard button (`field.trigger`), the box rests and hovers as
- * that button, and shows the field's edge and focus line only while its input has the keys.
  */
 function comboboxLook(o?: ComboboxLookOptions) {
   const variant = (): FieldVariant => read(o?.variant) ?? "default";
-  const button = () => triggerIsButton(variant());
   const box = (): ViewStyle => ({
     flexDirection: "row",
     alignItems: "center",
@@ -928,27 +913,6 @@ function comboboxLook(o?: ComboboxLookOptions) {
       style: box,
     });
 
-  const buttonFace = (): ViewStyle => ({ ...box(), ...buttonTriggerFace(o) });
-  const buttonHover = (): ViewStyle | undefined => {
-    if (read(o?.hasKeys) || read(o?.invalid) || read(o?.disabled)) return undefined;
-    return feedback.hoverSurface();
-  };
-  // The button turns into a text field while its input has the keys: its ground and edge on every
-  // side, then the focus line.
-  const buttonFocusWithin = (): ViewStyle => {
-    const fieldLookNow = control("field");
-    const tone = fieldFocusTone(fieldLookNow, !!read(o?.invalid));
-    const edge = buttonTriggerEdge(
-      read(o?.invalid) ? colors.destructive : (fieldLookNow.sideColor ?? fieldLookNow.bottomColor),
-    );
-    return {
-      ...fieldCorners(fieldLookNow),
-      ...fieldEdgeWidths(fieldLookNow),
-      backgroundColor: fieldLookNow.focusFace ?? fieldLookNow.face,
-      ...edge,
-      ...fieldFocusEdge(fieldLookNow, tone),
-    };
-  };
   const expanded = () => triggerOpenStyle(variant(), o);
   // `nsh/base`'s root does not take the disabled state, so the fade is written while the box is
   // disabled instead of under a `disabled:` variant; the app's class comes after and wins.
@@ -956,17 +920,6 @@ function comboboxLook(o?: ComboboxLookOptions) {
 
   return {
     get class(): string {
-      if (button()) {
-        return [
-          lookClasses(buttonFace()).class,
-          lookClasses(buttonHover(), "hover").class,
-          lookClasses(buttonFocusWithin(), "focus-within").class,
-          lookClasses(expanded(), "aria-expanded").class,
-          fade(),
-        ]
-          .filter(Boolean)
-          .join(" ");
-      }
       return (
         joinClass(
           joinClass(field().class, lookClasses(expanded(), "aria-expanded").class),
@@ -975,20 +928,6 @@ function comboboxLook(o?: ComboboxLookOptions) {
       );
     },
     get style(): ViewStyle {
-      if (button()) {
-        const fieldLookNow = control("field");
-        return {
-          ...lookClasses(buttonFace()).rest,
-          ...lookClasses(buttonFocusWithin()).rest,
-          ...focusOutline(fieldLookNow, fieldFocusTone(fieldLookNow, !!read(o?.invalid))),
-          transitionProperty: reduceMotion()
-            ? "none"
-            : "border-color, background-color, outline-color, opacity",
-          ...cssMotion(motion.instant),
-          // A list of styles is flattened into the look's one object: the app's still lands last.
-          ...read(o?.style),
-        };
-      }
       return {
         ...field().style,
         // A list of styles is flattened into the look's one object: the app's still lands last.
@@ -996,11 +935,11 @@ function comboboxLook(o?: ComboboxLookOptions) {
       };
     },
     get hoverStyle(): ViewStyle | undefined {
-      return button() ? lookClasses(buttonHover()).rest : field().hoverStyle;
+      return field().hoverStyle;
     },
     // The focus line's outline; its edge and face are the `focus-within:` classes.
     get focusWithinStyle(): ViewStyle | undefined {
-      return button() ? lookClasses(buttonFocusWithin()).rest : field().focusWithinStyle;
+      return field().focusWithinStyle;
     },
     get inputClass(): string {
       // The field's text is the `label` role, 14 with a pointer and 15 on touch; another step takes
@@ -1236,11 +1175,6 @@ function chipPop(): ViewStyle | null {
 function queryStart(hasChips: boolean | undefined, step = 0): number {
   if (!hasChips) return triggerPadding() + step;
   return 4;
-}
-
-/** The field's resting focus line: the theme's own line clears the outline, else the ring. */
-function focusOutline(field: FieldLook, tone: string): ViewStyle {
-  return field.focusLine ? { outlineStyle: "none", outlineWidth: 0 } : fieldRing(field, tone);
 }
 
 /** The input's own outline, taken off where the field draws its edge. */

@@ -152,7 +152,7 @@ const {
 } = await import("@shadcn-nsh/theme");
 const shapeModal = () => shape.modal;
 const { wellEdgeClasses, fieldFocusEdge } = await import("../lib/field-edge");
-const { buttonTriggerFace, fieldFrame, fieldLook, fieldSize } = await import("../lib/field-look");
+const { fieldFrame, fieldLook, fieldSize } = await import("../lib/field-look");
 const { inkClass, lookClasses } = await import("../lib/look");
 const { focusRingClass } = await import("../lib/feedback");
 const { choiceDims, choiceScales } = await import("../lib/choice");
@@ -628,10 +628,6 @@ test("a WinUI field is a side color all round with its own bottom, and a 2-point
     expect(focused).toContain("focus-within:border-b-[primary-line]");
     expect(focused).toContain("focus-within:border-b-[2px]");
     expect(focused).toContain("border-[line]");
-    // A picker trigger wears the standard button's face: a flat fill with an edge, no bevel inside.
-    const face = buttonTriggerFace();
-    expect(face.borderBottomColor ?? face.borderTopColor).toBeDefined();
-    expect(JSON.stringify(face.boxShadow ?? null)).not.toContain("inset");
   });
 });
 

@@ -489,7 +489,6 @@ const DESCRIPTIONS: Record<string, string> = {
   "controls.badge.field.corner": "字段内徽章（组合框已选值）的圆角策略",
   "controls.badge.field.face": "字段内徽章的底色；none 为空底",
   "controls.badge.field.edge": "字段内徽章的描边色；none 无描边",
-  "controls.field.trigger": "选择器触发器静止时画字段还是标准按钮",
   "controls.field.face": "输入框底色",
   "controls.field.soft.face": "`soft` 变体的静止底色（不画静止边）",
   "controls.field.soft.hover": "`soft` 变体悬停时的底色；none 沿用静止底色",
