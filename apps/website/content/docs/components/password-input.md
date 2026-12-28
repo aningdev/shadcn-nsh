@@ -75,6 +75,22 @@ PasswordInput
 `autoComplete` defaults to `current-password`; set `new-password` for a password the reader is
 choosing.
 
+### Custom toggle icons
+
+```tsx
+import { Lock, LockOpen } from "lucide";
+
+import { PasswordInput, PasswordInputToggle } from "@/components/ui/password-input";
+
+<PasswordInput>
+  <PasswordInputToggle showIcon={LockOpen} hideIcon={Lock} />
+</PasswordInput>;
+```
+
+The icons describe the action. While the password is masked, the button shows `showIcon`.
+Once the password is visible, it shows `hideIcon`. Each accepts a Lucide icon or an image source.
+Omit either prop to keep its default.
+
 ### Beside a clear
 
 ```tsx
@@ -144,9 +160,11 @@ The control is masked while `visible` is off — nsh's own hidden text, so a sys
 
 <!-- api:PasswordInputToggle -->
 
-| Prop                 | Type     | Default |
-| -------------------- | -------- | ------- |
-| `accessibilityLabel` | `string` |         |
+| Prop                 | Type         | Default  |
+| -------------------- | ------------ | -------- |
+| `showIcon`           | `IconSource` | `Eye`    |
+| `hideIcon`           | `IconSource` | `EyeOff` |
+| `accessibilityLabel` | `string`     |          |
 
 <!-- /api -->
 
