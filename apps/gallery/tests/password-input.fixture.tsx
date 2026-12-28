@@ -1,7 +1,9 @@
 // Gallery fixture for password-input: a field whose eye shows and hides its text, a field whose
-// shown state the app keeps, and a field not ready. Each mirrors what it reads into a Text.
+// shown state the app keeps, two custom toggles, and a field not ready.
+import { Lock, LockOpen } from "lucide";
 import { mount, signal, Text, View } from "nsh";
 
+import { iconImage } from "../../../packages/ui";
 import { Button } from "../../../packages/ui/button";
 import { PasswordInput, PasswordInputToggle } from "../../../packages/ui/password-input";
 
@@ -32,6 +34,13 @@ function App() {
       <Button testID="show" onPress={() => shown.set(true)}>
         Show it
       </Button>
+
+      <PasswordInput>
+        <PasswordInputToggle testID="custom-show" showIcon={iconImage(LockOpen)} />
+      </PasswordInput>
+      <PasswordInput>
+        <PasswordInputToggle testID="custom-hide" hideIcon={iconImage(Lock)} />
+      </PasswordInput>
 
       <PasswordInput testID="not-ready" disabled defaultValue="hunter2">
         <PasswordInputToggle testID="not-ready-toggle" />

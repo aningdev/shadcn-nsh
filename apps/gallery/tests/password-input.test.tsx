@@ -1,4 +1,4 @@
-import { expect, open, test } from "nsh/test";
+import { expect, type LayoutTreeNode, open, test } from "nsh/test";
 
 // What is masked is nsh/base's drawing, which a headless engine does not see: these prove the
 // state behind it — the eye's label and pressed state, the text kept, and the app's own decision.
@@ -56,4 +56,24 @@ test("a PasswordInput not ready takes no press on its eye", async () => {
   await expect(app.press("id:not-ready-toggle")).rejects.toMatchObject({
     code: "ERR_NSH_TEST_DISABLED",
   });
+});
+
+test("each toggle icon can be replaced independently", async () => {
+  const app = await open("./password-input.fixture.tsx", { platform: "macos" });
+  // Image sources use an image, while the default eyes draw on a canvas.
+  function imageToggles() {
+    const ids: string[] = [];
+    function visit(node: LayoutTreeNode, id = "") {
+      const owner = node.testID ?? id;
+      if (node.type === "image" && owner.startsWith("custom-")) ids.push(owner);
+      for (const child of node.children) visit(child, owner);
+    }
+    for (const root of app.layoutTree()) visit(root);
+    return ids;
+  }
+  expect(imageToggles()).toEqual(["custom-show"]);
+  await app.press("id:custom-show");
+  expect(imageToggles()).toEqual([]);
+  await app.press("id:custom-hide");
+  expect(imageToggles()).toEqual(["custom-hide"]);
 });
