@@ -6,6 +6,7 @@ import coss from "./coss";
 import glisse from "./glisse";
 import heroui from "./heroui";
 import material from "./material";
+import nes from "./nes";
 import nshGallery from "./nsh-gallery";
 import omarchy from "./omarchy";
 import retroui from "./retroui";
@@ -26,6 +27,7 @@ export {
   glisse,
   heroui,
   material,
+  nes,
   nshGallery,
   omarchy,
   retroui,
@@ -62,6 +64,7 @@ export const STYLE_PRESETS = [
   omarchy,
   glisse,
   aqua,
+  nes,
 ] as const;
 
 /** Every authored theme in display order. */

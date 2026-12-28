@@ -8,6 +8,7 @@ import coss from "@/themes/coss";
 import glisse from "@/themes/glisse";
 import heroui from "@/themes/heroui";
 import material from "@/themes/material";
+import nes from "@/themes/nes";
 import nshGallery from "@/themes/nsh-gallery";
 import omarchy from "@/themes/omarchy";
 import retroui from "@/themes/retroui";
@@ -40,4 +41,5 @@ export const THEMES: Record<PaletteId, AppTheme> = {
   omarchy,
   glisse,
   aqua,
+  nes,
 };

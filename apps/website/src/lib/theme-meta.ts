@@ -149,6 +149,13 @@ export const THEME_META: Record<PaletteId, ThemeMeta> = {
     platforms: [],
     reference: { name: "aqua", href: "https://github.com/igorfelipeduca/aqua" },
   },
+  nes: {
+    id: "nes",
+    title: "NES.css",
+    material: "8-bit",
+    platforms: [],
+    reference: { name: "NES.css", href: "https://github.com/nostalgic-css/NES.css" },
+  },
 };
 
 /** Binding for a default theme import: `nsh-gallery` → `nshGallery`. */
