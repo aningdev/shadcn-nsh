@@ -52,7 +52,6 @@ const REVIEW_BADGES = [
   ["Gift idea", "neutral"],
   ["Final sale", "destructive"],
 ] as const;
-const muted = { color: colors.mutedForeground };
 
 export function ChatCard() {
   const messages = signal<ChatLine[]>(
@@ -104,7 +103,7 @@ export function ChatCard() {
                       tint={colors.mutedForeground}
                       accessibilityLabel="Customer is typing"
                     />
-                    <Text style={muted}>Typing…</Text>
+                    <Text class="text-muted-foreground">Typing…</Text>
                   </View>
                 </BubbleContent>
               </Bubble>
@@ -252,7 +251,7 @@ export function NotificationPrefsCard() {
           </Each>
         </ItemGroup>
         <View class="flex-row items-center justify-between gap-2">
-          <Text style={muted}>Summary</Text>
+          <Text class="text-muted-foreground">Summary</Text>
           <ToggleGroup
             value={frequency()}
             onValueChange={(value) => frequency.set(value)}
@@ -284,7 +283,7 @@ export function ReviewCard() {
       <CardContent style={{ gap: 10 }}>
         <View class="flex-row flex-wrap items-center gap-2.5">
           <Rating value={4} readOnly accessibilityLabel="Rated 4 out of 5" />
-          <Text style={muted}>4.0 out of 5 · 128 reviews</Text>
+          <Text class="text-muted-foreground">4.0 out of 5 · 128 reviews</Text>
         </View>
         <Text style={{ color: colors.foreground }}>
           “The grain is beautiful and it has held up through a month of daily use.”
@@ -312,7 +311,7 @@ export function SyncCard() {
       <CardContent style={{ gap: 8 }}>
         <View class="flex-row items-center gap-2">
           <Spinner size="sm" tint={colors.primary} accessibilityLabel="Syncing catalog" />
-          <Text style={muted}>Inventory…</Text>
+          <Text class="text-muted-foreground">Inventory…</Text>
         </View>
         <View style={{ gap: 8 }}>
           <Skeleton style={{ width: "82%", height: 14 }} />
