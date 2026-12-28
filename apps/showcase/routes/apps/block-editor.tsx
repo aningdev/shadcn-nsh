@@ -52,6 +52,7 @@ import {
   Scroll,
   type ScrollRef,
   signal,
+  split,
   Text,
   View,
   windowSize,
@@ -89,7 +90,7 @@ import {
   MenuItem,
   MenuSeparator,
 } from "@/components/ui/menu";
-import { PopoverPanel } from "@/components/ui/popover";
+import { PopoverPanel, type PopoverPanelProps } from "@/components/ui/popover";
 import { RichEditor } from "@/components/ui/rich-editor";
 import { Toggle } from "@/components/ui/toggle";
 import { Icon } from "@/lib/ui/icons";
@@ -630,16 +631,29 @@ const ORIGINS = { bottom: "top", top: "bottom", left: "right", right: "left" } a
 /** The side of its trigger a panel opens on. */
 type PopupSide = keyof typeof ORIGINS;
 
-/**
- * A floating panel of the editor, in from `side` over the theme's `popoverEnter` (at once under
- * reduced motion). It draws no surface of its own: the panel inside it does, and a role stays on it.
- */
-function PopIn(props: { side?: PopupSide; children: JSX.Element }) {
-  const side = props.side ?? "bottom";
+/** The way in from `side`, over the theme's `popoverEnter` (at once under reduced motion). Call it while a component is made. */
+function enterFrom(side: PopupSide) {
   const preset = motion.preset("popoverEnter");
   const distance = preset.fromY !== 0 ? Math.abs(preset.fromY) : 4;
   const m = createMotion({ enter: motion.enterSpec("popoverEnter", { side, distance }) });
-  return <View style={{ transformOrigin: ORIGINS[side], ...m.style }}>{props.children}</View>;
+  return () => ({ transformOrigin: ORIGINS[side], ...m.style });
+}
+
+/** What comes in from `side` and has no surface: the block's handle. A panel is a `FloatingPanel`. */
+function PopIn(props: { side: PopupSide; children: JSX.Element }) {
+  const enter = enterFrom(props.side);
+  return <View style={enter()}>{props.children}</View>;
+}
+
+/**
+ * A floating panel of the editor, in from `side`. The way in is on the panel itself: its material
+ * blurs what is behind it, and inside a view that is fading there is nothing behind it to blur, so
+ * the page would show sharp through the panel until the fade ends.
+ */
+function FloatingPanel(props: PopoverPanelProps & { side: PopupSide }) {
+  const [own, rest] = split(props, ["side", "style"]);
+  const enter = enterFrom(own.side);
+  return <PopoverPanel {...rest} style={[own.style, enter()]} />;
 }
 
 const pointer = platform.desktop;
@@ -930,107 +944,107 @@ function SlashMenu(props: {
   return (
     // The editor centers its bubble on the caret; Notion's menu starts at the `/`: it is moved right by `shift`
     // (half its width where the window has the room), which layout does not see.
-    <PopIn side="bottom">
-      <View
-        style={{
-          flexDirection: "row",
-          alignItems: "flex-start",
-          gap: 8,
-          pointerEvents: "box-none",
-          // Laid out, not a transform: the overlay is as wide as its content, and a transform past
-          // that is cut off. The box stays centred on the caret, so twice the shift moves it by one.
-          marginStart: 2 * props.shift,
-        }}
+    <View
+      style={{
+        flexDirection: "row",
+        alignItems: "flex-start",
+        gap: 8,
+        pointerEvents: "box-none",
+        // Laid out, not a transform: the overlay is as wide as its content, and a transform past
+        // that is cut off. The box stays centred on the caret, so twice the shift moves it by one.
+        marginStart: 2 * props.shift,
+      }}
+    >
+      <FloatingPanel
+        side="bottom"
+        role="listbox"
+        testID="slash-menu"
+        accessibilityLabel="Blocks"
+        style={{ width: MENU_WIDTH, padding: 6, gap: 0 }}
       >
-        <PopoverPanel
-          role="listbox"
-          testID="slash-menu"
-          accessibilityLabel="Blocks"
-          style={{ width: MENU_WIDTH, padding: 6, gap: 0 }}
+        <If
+          when={props.items.length > 0}
+          else={
+            <Text style={{ padding: 10, fontSize: 13, color: colors.mutedForeground }}>
+              No blocks match
+            </Text>
+          }
         >
-          <If
-            when={props.items.length > 0}
-            else={
-              <Text style={{ padding: 10, fontSize: 13, color: colors.mutedForeground }}>
-                No blocks match
-              </Text>
-            }
+          <Scroll
+            ref={(r) => props.setScroller(r)}
+            onScroll={(e) => props.onScrolled(e.offset.y)}
+            style={{ maxHeight: MENU_HEIGHT }}
           >
-            <Scroll
-              ref={(r) => props.setScroller(r)}
-              onScroll={(e) => props.onScrolled(e.offset.y)}
-              style={{ maxHeight: MENU_HEIGHT }}
-            >
-              <Each of={props.items}>
-                {(block, i) => (
-                  // The pointer moves the highlight, as the arrows do: one row is lit, not a hovered one and a chosen one.
-                  <View
-                    onMouseMove={(e) => i() !== props.index && props.onHover(i(), e.pagePosition)}
-                  >
-                    <If when={startsGroup(props.items, i())}>
-                      <Text
-                        style={{
-                          height: HEADING,
-                          paddingHorizontal: 8,
-                          paddingTop: 8,
-                          fontSize: 11,
-                          fontWeight: "600",
-                          letterSpacing: 0.4,
-                          color: colors.mutedForeground,
-                        }}
-                      >
-                        {block().group.toUpperCase()}
-                      </Text>
-                    </If>
-                    <Button
-                      role="option"
-                      variant="ghost"
-                      accessibilityLabel={block().title}
-                      onPress={() => props.onPick(block())}
-                      {...rowFeedback()}
+            <Each of={props.items}>
+              {(block, i) => (
+                // The pointer moves the highlight, as the arrows do: one row is lit, not a hovered one and a chosen one.
+                <View
+                  onMouseMove={(e) => i() !== props.index && props.onHover(i(), e.pagePosition)}
+                >
+                  <If when={startsGroup(props.items, i())}>
+                    <Text
                       style={{
-                        height: ROW,
-                        flexDirection: "row",
-                        alignItems: "center",
-                        gap: 10,
-                        paddingHorizontal: 6,
-                        borderRadius: 8,
-                        backgroundColor:
-                          i() === props.index ? alpha(colors.foreground, 0.07) : undefined,
+                        height: HEADING,
+                        paddingHorizontal: 8,
+                        paddingTop: 8,
+                        fontSize: 11,
+                        fontWeight: "600",
+                        letterSpacing: 0.4,
+                        color: colors.mutedForeground,
                       }}
                     >
-                      <Tile icon={block().icon} />
-                      <View style={{ flex: 1, gap: 1 }}>
-                        <Text style={{ fontSize: 14, fontWeight: "500", color: colors.foreground }}>
-                          {block().title}
-                        </Text>
-                        <Text style={{ fontSize: 12, color: colors.mutedForeground }}>
-                          {block().hint}
-                        </Text>
-                      </View>
-                    </Button>
-                  </View>
-                )}
-              </Each>
-            </Scroll>
-          </If>
-        </PopoverPanel>
-        <If when={pointer && lit()}>
-          <PopoverPanel
-            testID="slash-preview"
-            style={{ width: PREVIEW_WIDTH, padding: 14, gap: 12 }}
-          >
-            <View style={{ height: 84, justifyContent: "center" }}>
-              {/* Made again for each block: a sample is a picture of one. */}
-              <Each of={[lit().id]}>{(id) => <Sample id={id()} />}</Each>
-            </View>
-            <Text style={{ fontSize: 12, lineHeight: 17, color: colors.mutedForeground }}>
-              {lit().hint}
-            </Text>
-          </PopoverPanel>
+                      {block().group.toUpperCase()}
+                    </Text>
+                  </If>
+                  <Button
+                    role="option"
+                    variant="ghost"
+                    accessibilityLabel={block().title}
+                    onPress={() => props.onPick(block())}
+                    {...rowFeedback()}
+                    style={{
+                      height: ROW,
+                      flexDirection: "row",
+                      alignItems: "center",
+                      gap: 10,
+                      paddingHorizontal: 6,
+                      borderRadius: 8,
+                      backgroundColor:
+                        i() === props.index ? alpha(colors.foreground, 0.07) : undefined,
+                    }}
+                  >
+                    <Tile icon={block().icon} />
+                    <View style={{ flex: 1, gap: 1 }}>
+                      <Text style={{ fontSize: 14, fontWeight: "500", color: colors.foreground }}>
+                        {block().title}
+                      </Text>
+                      <Text style={{ fontSize: 12, color: colors.mutedForeground }}>
+                        {block().hint}
+                      </Text>
+                    </View>
+                  </Button>
+                </View>
+              )}
+            </Each>
+          </Scroll>
         </If>
-      </View>
-    </PopIn>
+      </FloatingPanel>
+      <If when={pointer && lit()}>
+        <FloatingPanel
+          side="bottom"
+          testID="slash-preview"
+          style={{ width: PREVIEW_WIDTH, padding: 14, gap: 12 }}
+        >
+          <View style={{ height: 84, justifyContent: "center" }}>
+            {/* Made again for each block: a sample is a picture of one. */}
+            <Each of={[lit().id]}>{(id) => <Sample id={id()} />}</Each>
+          </View>
+          <Text style={{ fontSize: 12, lineHeight: 17, color: colors.mutedForeground }}>
+            {lit().hint}
+          </Text>
+        </FloatingPanel>
+      </If>
+    </View>
   );
 }
 
@@ -1082,7 +1096,8 @@ type LinkMenu = ReturnType<typeof createLinkMenu>;
 function LinkBubble(props: { menu: LinkMenu }) {
   const menu = props.menu;
   return (
-    <PopoverPanel
+    <FloatingPanel
+      side="top"
       testID="link-menu"
       style={{ flexDirection: "row", alignItems: "center", gap: 2, padding: 4 }}
     >
@@ -1125,7 +1140,7 @@ function LinkBubble(props: { menu: LinkMenu }) {
         <IconButton accessibilityLabel="Apply link" onPress={menu.apply} icon={Check} />
         <IconButton accessibilityLabel="Cancel" onPress={menu.close} icon={X} />
       </If>
-    </PopoverPanel>
+    </FloatingPanel>
   );
 }
 
@@ -1777,108 +1792,100 @@ export function BlockEditorDemo() {
           onScrolled={(y) => scrolled.set(y)}
         />
       );
-    if (link.mode() !== "closed")
-      return (
-        <PopIn side="top">
-          <LinkBubble menu={link} />
-        </PopIn>
-      );
+    if (link.mode() !== "closed") return <LinkBubble menu={link} />;
     if (!selected()) return undefined;
     revision();
     return (
-      <PopIn side="top">
-        <PopoverPanel
-          role="toolbar"
-          testID="format-bar"
-          accessibilityLabel="Format"
-          style={{
-            flexDirection: "row",
-            alignItems: "center",
-            padding: 3,
-            gap: 1,
-          }}
+      <FloatingPanel
+        side="top"
+        role="toolbar"
+        testID="format-bar"
+        accessibilityLabel="Format"
+        style={{
+          flexDirection: "row",
+          alignItems: "center",
+          padding: 3,
+          gap: 1,
+        }}
+      >
+        <If
+          when={coloring()}
+          else={
+            <>
+              {/* A narrow window's toolbar (a phone, a small browser window) holds the marks alone: the blocks are in the `/` menu. */}
+              <Each of={roomy() ? BAR_BLOCKS : []}>
+                {(block) => (
+                  <BarMark
+                    icon={block().icon}
+                    label={block().title}
+                    pressed={!!block().node && editor.isActive(block().node![0], block().node![1])}
+                    onPressedChange={() => {
+                      convert(block());
+                      editor.focus();
+                    }}
+                  />
+                )}
+              </Each>
+              <If when={roomy()}>
+                <BarRule />
+              </If>
+              <Each of={MARKS}>
+                {(mark) => (
+                  <BarMark
+                    icon={mark().icon}
+                    label={mark().label}
+                    pressed={editor.isActive(mark().name)}
+                    onPressedChange={() => editor.run(command(mark().toggle))}
+                  />
+                )}
+              </Each>
+              <BarButton icon="link" label="Link" onPress={link.edit} />
+              <BarButton icon="type" label="Text color" onPress={() => coloring.set(true)} />
+            </>
+          }
         >
-          <If
-            when={coloring()}
-            else={
-              <>
-                {/* A narrow window's toolbar (a phone, a small browser window) holds the marks alone: the blocks are in the `/` menu. */}
-                <Each of={roomy() ? BAR_BLOCKS : []}>
-                  {(block) => (
-                    <BarMark
-                      icon={block().icon}
-                      label={block().title}
-                      pressed={
-                        !!block().node && editor.isActive(block().node![0], block().node![1])
-                      }
-                      onPressedChange={() => {
-                        convert(block());
-                        editor.focus();
-                      }}
-                    />
-                  )}
-                </Each>
-                <If when={roomy()}>
-                  <BarRule />
-                </If>
-                <Each of={MARKS}>
-                  {(mark) => (
-                    <BarMark
-                      icon={mark().icon}
-                      label={mark().label}
-                      pressed={editor.isActive(mark().name)}
-                      onPressedChange={() => editor.run(command(mark().toggle))}
-                    />
-                  )}
-                </Each>
-                <BarButton icon="link" label="Link" onPress={link.edit} />
-                <BarButton icon="type" label="Text color" onPress={() => coloring.set(true)} />
-              </>
-            }
+          {/* The colors stand in for the buttons: a phone's toolbar has no room for both. */}
+          <BarButton icon="chevron-left" label="Back" onPress={() => coloring.set(false)} />
+          <BarRule />
+          <Each of={TEXT_COLORS}>
+            {(color) => (
+              <Button
+                accessibilityLabel={color().label}
+                onPress={() => {
+                  editor.run(command("setTextStyle", { color: color().name }));
+                  coloring.set(false);
+                }}
+                {...rowFeedback()}
+                style={{
+                  width: 30,
+                  height: 30,
+                  borderRadius: 6,
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                <Text class={`text-[15px] font-semibold ${color().class}`}>A</Text>
+              </Button>
+            )}
+          </Each>
+          <Button
+            accessibilityLabel="Default color"
+            onPress={() => {
+              editor.run(command("unsetTextStyle"));
+              coloring.set(false);
+            }}
+            {...rowFeedback()}
+            style={{
+              height: 30,
+              paddingHorizontal: 8,
+              borderRadius: 6,
+              justifyContent: "center",
+            }}
           >
-            {/* The colors stand in for the buttons: a phone's toolbar has no room for both. */}
-            <BarButton icon="chevron-left" label="Back" onPress={() => coloring.set(false)} />
-            <BarRule />
-            <Each of={TEXT_COLORS}>
-              {(color) => (
-                <Button
-                  accessibilityLabel={color().label}
-                  onPress={() => {
-                    editor.run(command("setTextStyle", { color: color().name }));
-                    coloring.set(false);
-                  }}
-                  {...rowFeedback()}
-                  style={{
-                    width: 30,
-                    height: 30,
-                    borderRadius: 6,
-                    alignItems: "center",
-                    justifyContent: "center",
-                  }}
-                >
-                  <Text class={`text-[15px] font-semibold ${color().class}`}>A</Text>
-                </Button>
-              )}
-            </Each>
-            <Button
-              accessibilityLabel="Default color"
-              onPress={() => {
-                editor.run(command("unsetTextStyle"));
-                coloring.set(false);
-              }}
-              {...rowFeedback()}
-              style={{
-                height: 30,
-                paddingHorizontal: 8,
-                borderRadius: 6,
-                justifyContent: "center",
-              }}
-            >
-              <Text style={{ fontSize: 12, color: colors.mutedForeground }}>Default</Text>
-            </Button>
-          </If>
-        </PopoverPanel>
-      </PopIn>
+            <Text style={{ fontSize: 12, color: colors.mutedForeground }}>Default</Text>
+          </Button>
+        </If>
+      </FloatingPanel>
     );
   };
 
