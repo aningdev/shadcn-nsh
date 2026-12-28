@@ -28,17 +28,7 @@ import {
 } from "nsh/base";
 import { t, type TranslationKey } from "nsh/i18n";
 
-import {
-  colors,
-  control as controlLook,
-  feedback,
-  font,
-  motion,
-  resolveSurface,
-  rounded,
-  shape,
-  stroke,
-} from "../theme";
+import { colors, feedback, font, motion, resolveSurface, rounded, shape, stroke } from "../theme";
 import { IconButton, iconButtonLook } from "./button";
 import {
   fieldLook,
@@ -54,7 +44,7 @@ import { Check, ChevronDown, Copy, Icon, Pipette } from "./lib/icons";
 import { popupHost } from "./lib/layer";
 import { inkClass, joinClass, lookClasses, strokeWidthClass } from "./lib/look";
 import { cssMotion, Swap } from "./lib/motion";
-import { menuIndicator, MenuMark, PopIn, popInStyles, popoverSurface } from "./lib/popup";
+import { menuIndicator, MenuMark, PopIn, popInStyles, popoverBox } from "./lib/popup";
 import { baseChange, type ChangeDetails, createControllable, useCopied } from "./lib/state";
 import { tabularNumerals } from "./lib/typography";
 import { type Live, pointer, read } from "./lib/utils";
@@ -851,10 +841,7 @@ function FieldPopover(props: {
       popupWindows={
         popupHost(resolveSurface({ layer: "popover", host: "popup", part: "popover" })).popupWindows
       }
-      popupStyle={{
-        ...rounded(controlLook("popup").corner),
-        ...popInStyles("bottom").style,
-      }}
+      popupStyle={popoverBox("bottom")}
       popupStartingStyle={popInStyles("bottom").starting}
       popupEndingStyle={popInStyles("bottom").ending}
       onOpenChange={({ open: next }) => open.set(next)}
@@ -883,7 +870,7 @@ function FieldPopover(props: {
         </View>
       }
     >
-      <PopIn style={popoverSurface({ width: props.alpha ? 320 : 288 })}>
+      <PopIn width={props.alpha ? 320 : 288}>
         <ColorPanel name={props.name} alpha={props.alpha} swatches={props.swatches} />
       </PopIn>
     </Popover>

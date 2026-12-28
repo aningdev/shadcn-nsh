@@ -8,13 +8,14 @@ import {
   type PopoverProps as BasePopoverProps,
 } from "nsh/base";
 
-import { control, layerHost, resolveSurface, rounded } from "../theme";
+import { layerHost, resolveSurface } from "../theme";
 import { type ButtonProps, type ButtonSize, popupTriggerButton } from "./button";
 import { popupHost } from "./lib/layer";
-import { joinClass, lookClasses } from "./lib/look";
+import { joinClass } from "./lib/look";
 import {
   PopIn,
   popInStyles,
+  popoverBox,
   popoverSurface,
   PopupChildren,
   type PopupPositioning,
@@ -210,15 +211,14 @@ export function PopoverContent(props: PopoverContentProps) {
   ]);
   const side = () => props.side ?? "bottom";
   const shown = () => !ctx.disabled() && ctx.open();
-  // The panel's look as classes, read where it is drawn (a theme switch re-reads it); the width,
-  // the padding, the shadow and the material stay in the style.
-  const look = () => lookClasses(popoverSurface({ compact: props.compact, width: props.width }));
   const panel = () => (
     <PopIn
       testID={props.testID}
-      class={joinClass(look().class, props.class)}
+      compact={props.compact}
+      width={props.width}
+      class={props.class}
       classList={props.classList}
-      style={[look().rest, props.style ?? null]}
+      style={props.style}
     >
       {/* children-lint: the panel's contents, built when it opens, not before. */}
       <PopupChildren open={shown()}>{props.children}</PopupChildren>
@@ -251,10 +251,7 @@ export function PopoverContent(props: PopoverContentProps) {
         props.popupWindows ??
         popupHost(resolveSurface({ layer: "popover", host: "popup", part: "popover" })).popupWindows
       }
-      popupStyle={{
-        ...rounded(control("popup").corner),
-        ...popInStyles(side()).style,
-      }}
+      popupStyle={popoverBox(side(), props)}
       popupStartingStyle={popInStyles(side()).starting}
       popupEndingStyle={popInStyles(side()).ending}
     >
