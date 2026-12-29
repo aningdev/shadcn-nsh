@@ -4,7 +4,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { LOCALE_TARGETS } from "../locales";
+import { LOCALE_TARGETS, translationsSource } from "../locales";
 import { unreadExports, valueExports } from "./exports";
 import { loneExports } from "./lib-readers";
 
@@ -66,6 +66,11 @@ describe("the library's words", () => {
       .map((path) => readFileSync(path, "utf8"))
       .join("\n");
     expect(keysOf(library).filter((key) => !code.includes(`"${key}"`))).toEqual([]);
+  });
+
+  test("ui.generated.ts is ui.yml as addTranslations takes it, for an nshm consumer", () => {
+    const source = readFileSync(join(ui, "locales/ui.generated.ts"), "utf8");
+    expect(source).toBe(translationsSource(readFileSync(library, "utf8")));
   });
 });
 

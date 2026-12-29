@@ -9,6 +9,9 @@ ignorePatterns = [
   # Vendored copies, not this repository's sources.
   ".agents/**",
   ".claude/skills/**",
+  # `scripts/locales.ts` writes this from `packages/ui/locales/ui.yml` at install; the YAML is the
+  # source, so formatting or linting the copy would only fight the generator.
+  "packages/ui/locales/ui.generated.ts",
   # TanStack Router writes this file on every build in its own style and asks to be left out of
   # formatters; formatting it would dirty the tree after a build.
   "apps/website/src/routeTree.gen.ts",
