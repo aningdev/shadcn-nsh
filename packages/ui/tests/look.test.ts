@@ -106,6 +106,19 @@ test("mergeClasses keeps a base with no patch, and appends a part's class", () =
   expect(mergeClasses(look, { root: "p-4" })).toEqual({ ...look, root: "flex p-4" });
 });
 
+test("mergeClasses reads a look's getters again on each call", () => {
+  let fill = "bg-light";
+  const themed: Look = {
+    get root() {
+      return fill;
+    },
+  };
+  const light = mergeClasses(themed);
+  fill = "bg-dark";
+  expect(light).toEqual({ root: "bg-light" });
+  expect(mergeClasses(themed)).toEqual({ root: "bg-dark" });
+});
+
 test("mergeClasses drops a part set to null and leaves one left undefined", () => {
   expect(mergeClasses(look, { caret: null, content: undefined })).toEqual({
     root: "flex",
