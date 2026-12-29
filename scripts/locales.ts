@@ -7,14 +7,58 @@
 // file, and the app shows raw keys (`zh-SG.ui.colorPicker.formatHex`). The installed files are
 // ignored by git; `scripts/lint/boundary.test.ts` checks they are the library's file and that every
 // app's `locales` directory is listed here. `nsh` reads files, not a linked directory, so each
-// app gets the file itself. Runs as the root `postinstall`.
+// app gets the file itself. It also writes `packages/ui/locales/ui.generated.ts`, the same words
+// for an app that imports the library as an nshm package (`nsh add`): no app `locales/` file is
+// read then, so `packages/ui/index.ts` registers them with `nsh/i18n`'s `addTranslations`. Runs as
+// the root `postinstall`.
 
-import { copyFileSync, lstatSync, mkdirSync, rmSync, symlinkSync } from "node:fs";
+import {
+  copyFileSync,
+  lstatSync,
+  mkdirSync,
+  readFileSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const library = join(root, "packages/ui/locales/ui.yml");
+const generated = join(root, "packages/ui/locales/ui.generated.ts");
+
+/**
+ * The library's words as a TS module for an nshm consumer: `{ [locale]: { [key]: text } }`, the
+ * shape `addTranslations` takes, from `ui.yml`'s `{ [key]: { [locale]: text } }`.
+ */
+export function translationsSource(yml: string): string {
+  const parsed = Bun.YAML.parse(yml) as Record<string, Record<string, string> | number>;
+  const byLocale: Record<string, Record<string, string>> = {};
+  for (const [key, value] of Object.entries(parsed)) {
+    if (typeof value !== "object" || value === null) continue;
+    for (const [locale, text] of Object.entries(value)) {
+      (byLocale[locale] ??= {})[key] = text;
+    }
+  }
+  const table = Object.fromEntries(
+    Object.keys(byLocale)
+      .toSorted()
+      .map((locale) => [
+        locale,
+        Object.fromEntries(
+          Object.entries(byLocale[locale]!).toSorted(([a], [b]) => a.localeCompare(b)),
+        ),
+      ]),
+  );
+  return [
+    "// Generated from `ui.yml` by `scripts/locales.ts`; do not edit.",
+    "",
+    "/** The library's words by locale, for `nsh/i18n`'s `addTranslations`. */",
+    `export const translations = ${JSON.stringify(table, null, 2)};`,
+    "",
+  ].join("\n");
+}
 
 /** The apps of this repository that read the library's words. */
 export const LOCALE_TARGETS = [
@@ -47,6 +91,7 @@ function install(target: string): "linked" | "copied" {
 }
 
 if (import.meta.main) {
+  writeFileSync(generated, translationsSource(readFileSync(library, "utf8")));
   const copied = LOCALE_TARGETS.filter((target) => install(target) === "copied");
   if (copied.length > 0) {
     console.warn(

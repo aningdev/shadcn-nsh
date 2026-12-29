@@ -1,3 +1,9 @@
+import { addTranslations } from "nsh/i18n";
+
+import { translations } from "./locales/ui.generated";
+
+addTranslations(translations);
+
 export * from "./accordion";
 export * from "./alert-dialog";
 export * from "./avatar";
