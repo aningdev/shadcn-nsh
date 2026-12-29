@@ -23,7 +23,7 @@ import { t } from "nsh/i18n";
 import { colors, controlFace, feedback, resolveSurface, stroke } from "../theme";
 import { disabledFadeClass } from "./lib/feedback";
 import { ChevronLeft, Icon } from "./lib/icons";
-import { joinClass, lookClasses } from "./lib/look";
+import { faceEdgeWidth, faceState, joinClass, lookClasses } from "./lib/look";
 import { pressTransition } from "./lib/motion";
 import { baseChange, type ChangeDetails } from "./lib/state";
 import { type Live, pointer, read } from "./lib/utils";
@@ -311,19 +311,20 @@ function carouselArrowLook(o?: LiveArrowOptions) {
       borderRadius: diameter / 2,
       alignItems: "center",
       justifyContent: "center",
-      borderWidth: stroke.control,
+      borderWidth: faceEdgeWidth(face().materialStyle, stroke.control),
       ...face().materialStyle,
       ...fade(),
     });
   };
+  const over = (state: ViewStyle) => faceState(state, face().materialStyle, stroke.control);
   const hover = (): ViewStyle => {
     if (feedback.hoverOverlay > 0) {
-      return feedback.hoverStyle("foreground");
+      return over(feedback.hoverStyle("foreground"));
     }
-    return read(o?.glass) ? feedback.hoverStyle() : feedback.hoverSurface();
+    return over(read(o?.glass) ? feedback.hoverStyle() : feedback.hoverSurface());
   };
   const active = (): ViewStyle =>
-    feedback.press("surface", { compact: true, ink: "foreground" }).activeStyle;
+    over(feedback.press("surface", { compact: true, ink: "foreground" }).activeStyle);
   return {
     get props() {
       return face().platformProps;
@@ -348,7 +349,7 @@ function carouselArrowLook(o?: LiveArrowOptions) {
       return lookClasses(active()).rest;
     },
     get focusVisibleStyle(): ViewStyle {
-      return feedback.focusRing();
+      return over(feedback.focusRing());
     },
   };
 }

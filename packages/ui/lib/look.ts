@@ -282,6 +282,40 @@ export function lookClasses<T extends ViewStyle | TextStyle | ImageStyle>(
 /** Whether a background image is several gradients, one over the other. */
 const isLayered = (image: string): boolean => image.split("-gradient(").length > 2;
 
+/**
+ * The border width of a control wearing `face`: `width`, or none where the face states no edge
+ * colour and draws its light inside itself. An inset shadow starts inside the border, so a clear
+ * border would leave a ring of bare fill around that light, which reads as a second layer. A box
+ * that sizes itself by its content adds the width it lost to its padding.
+ */
+export function faceEdgeWidth(face: ViewStyle, width: number): number {
+  const lit = typeof face.boxShadow === "string" && /\binset\b/.test(face.boxShadow);
+  return lit && face.borderColor === "transparent" ? 0 : width;
+}
+
+/**
+ * A `state` (hover, press, focus) over `face`: one that colours the edge needs an edge, so on a
+ * face without a border (`faceEdgeWidth`) it draws that line inside itself, over the state's light
+ * or the face's own, and the control keeps its size.
+ */
+export function faceState<T extends ViewStyle | undefined>(
+  state: T,
+  face: ViewStyle,
+  width: number,
+): T | ViewStyle {
+  const edge = state?.borderColor;
+  if (typeof edge !== "string" || edge === "transparent" || faceEdgeWidth(face, width) > 0) {
+    return state;
+  }
+  const { borderColor: _, ...rest } = state as ViewStyle;
+  const light = rest.boxShadow ?? face.boxShadow;
+  const line = `inset 0 0 0 ${width}px ${edge}`;
+  return {
+    ...rest,
+    boxShadow: typeof light === "string" && light !== "none" ? `${line}, ${light}` : line,
+  };
+}
+
 /** The sides a stroke class names: the two logical ones mirror, the four physical ones do not. */
 type StrokeSide = "all" | "top" | "right" | "bottom" | "left" | "start" | "end";
 

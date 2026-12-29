@@ -161,8 +161,10 @@ export interface ElevationScale {
   readonly lg: string | null;
   readonly xl: string | null;
   readonly inset: string | null;
-  readonly edgeSurface?: string | null;
-  readonly edgeAccent?: string | null;
+  /** The light on a raised surface's edge; per input tier where a touch screen needs it quieter. */
+  readonly edgeSurface?: TieredOrFlat<string | null>;
+  /** The light on an accent face's edge; per input tier as `edgeSurface`. */
+  readonly edgeAccent?: TieredOrFlat<string | null>;
 }
 
 export type ShadowPart = keyof ElevationScale;

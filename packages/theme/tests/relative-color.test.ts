@@ -164,7 +164,7 @@ describe("theme primary-derived literals", () => {
   const original: Record<string, Record<string, Record<string, string>>> = {
     "nsh-gallery": {
       light: {
-        "elevation.light.edgeAccent":
+        "elevation.light.edgeAccent.pointer":
           "inset 0 1px 0 oklch(0.92723 0.08941 124.318), inset 0 -1px 0 oklch(0.80077 0.17287 124.318), 0 1px 0 oklch(0.42761 0.11265 124.318 / 0.14)",
         "controls.face.primary.light.border": "oklch(0.72972 0.17559 126.067)",
         "controls.switch.thumb.checked.edge.light": "oklch(0.72099 0.15728 124.776)",
@@ -174,7 +174,7 @@ describe("theme primary-derived literals", () => {
         "controls.fill.highlight.light": "inset 0 1px 0 oklch(0.85928 0.13746 124.318)",
       },
       dark: {
-        "elevation.dark.edgeAccent":
+        "elevation.dark.edgeAccent.pointer":
           "inset 0 1px 0 oklch(0.94556 0.07774 123.959), inset 0 -1px 0 oklch(0.80642 0.15222 123.959), 0 1px 0 oklch(0 0 0 / 0.35)",
         "controls.face.primary.dark.border": "oklch(0.83001 0.16421 124.587)",
         "controls.switch.thumb.checked.edge.dark": "oklch(0.71963 0.15821 125.456)",
@@ -246,7 +246,7 @@ describe("theme primary-derived literals", () => {
       const lines = (primary: string) => {
         const resolve = (path: string) =>
           literals(replaceRelativeColors(readPath(spec, path) as string, () => primary));
-        const [top, bottom] = resolve(`elevation.${mode}.edgeAccent`);
+        const [top, bottom] = resolve(`elevation.${mode}.edgeAccent.pointer`);
         const [rim] = resolve(`controls.face.primary.${mode}.border`);
         return [rim!, top!, bottom!].map((line) => contrastRatio(line, primary));
       };
@@ -254,6 +254,28 @@ describe("theme primary-derived literals", () => {
       for (const accent of ACCENTS) {
         lines(accent).forEach((ratio, index) =>
           expect(ratio, `${mode} ${accent} line ${index}`).toBeLessThan(lime[index]! + 0.15),
+        );
+      }
+    }
+  });
+
+  // A touch screen's three pixels to a point make a strong line read as a second layer.
+  test("nsh-gallery's lines are quieter on touch than with a pointer, on any accent", () => {
+    const { spec } = ALL_THEMES.find((entry) => entry.id === "nsh-gallery")!;
+    for (const mode of ["light", "dark"] as const) {
+      for (const accent of [spec.tokens[mode].primary, ...ACCENTS]) {
+        const lines = (input: "pointer" | "touch") =>
+          literals(
+            replaceRelativeColors(
+              readPath(spec, `elevation.${mode}.edgeAccent.${input}`) as string,
+              () => accent,
+            ),
+          )
+            .slice(0, 2)
+            .map((line) => contrastRatio(line, accent));
+        const pointer = lines("pointer");
+        lines("touch").forEach((ratio, index) =>
+          expect(ratio, `${mode} ${accent} line ${index}`).toBeLessThan(pointer[index]!),
         );
       }
     }
@@ -289,6 +311,10 @@ describe("theme primary-derived literals", () => {
       const theme = ALL_THEMES.find((entry) => entry.id === themeId)!;
       for (const paths of Object.values(modes)) {
         for (const path of Object.keys(paths)) audited.add(`${themeId}:${path}`);
+        // The touch lines take half of the audited pointer steps; the test below holds them to it.
+        for (const path of Object.keys(paths).filter((key) => key.endsWith(".pointer"))) {
+          audited.add(`${themeId}:${path.replace(/pointer$/, "touch")}`);
+        }
       }
       const found: string[] = [];
       for (const section of ["surfaces", "controls", "feedback", "elevation"] as const) {

@@ -100,7 +100,13 @@ for (const scheme of ["light", "dark"] as const) {
       const button = app.viewStyle("id:button");
       const buttonCorner = resolveCorner(spec.controls.button.corner.md, radii);
       expect(cornerRadiiOf(button)).toEqual(four(buttonCorner));
-      expect(borderWidthsOf(button)).toEqual(four(strokeControl));
+      // A face with no edge that draws its light inside itself has no border: it would ring the light.
+      const face = spec.controls.button.secondary.face;
+      const raised =
+        typeof face === "object" && "face" in face ? spec.controls.face.raised : undefined;
+      const edge = raised?.[scheme]?.border ?? raised?.border;
+      const lit = button?.boxShadow?.some((shadow) => shadow.inset) ?? false;
+      expect(borderWidthsOf(button)).toEqual(four(lit && transparent(edge) ? ZERO : strokeControl));
       expect(button?.backgroundColor).toBeDefined();
       expect(shadowOf(button)).toBe(
         typeof spec.controls.button.secondary.face === "object" &&

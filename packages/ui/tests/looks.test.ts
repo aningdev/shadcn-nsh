@@ -149,6 +149,7 @@ const {
   press,
   selectTheme,
   shape,
+  stroke,
 } = await import("@shadcn-nsh/theme");
 const shapeModal = () => shape.modal;
 const { wellEdgeClasses, fieldFocusEdge } = await import("../lib/field-edge");
@@ -188,6 +189,56 @@ const withTheme = <T>(theme: typeof apple | null, fn: () => T): T => {
     selectTheme(null);
   }
 };
+
+// A clear border under an inset light leaves a ring of bare fill around it: a second layer.
+test("a button whose face has no edge and an inset light wears no border, and keeps its size", () => {
+  const unringed = new Set<string>();
+  for (const theme of ALL_THEMES) {
+    withTheme(theme, () => {
+      const full = stroke.control;
+      const plain = buttonLook("ghost").style.paddingHorizontal as number;
+      for (const variant of ["default", "secondary", "outline", "ghost", "destructive"] as const) {
+        for (const disabled of [false, true]) {
+          const look = buttonLook(variant, { disabled });
+          const names = look.class.split(" ");
+          const width = Number(
+            names.map((name) => /^border-\[([\d.]+)px\]$/.exec(name)?.[1]).find(Boolean),
+          );
+          const at = `${theme.id} ${variant} ${disabled ? "disabled" : "rest"}`;
+          expect([0, full], at).toContain(width);
+          expect((look.style.paddingHorizontal as number) + width, at).toBe(plain + full);
+          if (width === 0) {
+            unringed.add(theme.id);
+            // A state's edge has no border to colour: it is drawn as an inset line instead.
+            const edges = names.filter((name) => /^(?:[a-z-]+:)*border-\[(?![\d.]+px)/.test(name));
+            const shown = disabled ? edges : edges.filter((name) => !name.startsWith("disabled:"));
+            expect(
+              shown.filter((name) => !name.endsWith("border-[transparent]")),
+              at,
+            ).toEqual([]);
+          }
+        }
+      }
+    });
+  }
+  expect([...unringed]).toEqual(expect.arrayContaining(["glisse", "solid-glass"]));
+  for (const core of ["nsh-gallery", "shadcn", "apple", "material", "winui"]) {
+    expect(unringed).not.toContain(core);
+  }
+});
+
+test("a disabled filled button drops the primary face's light with its fill", () => {
+  for (const theme of ALL_THEMES) {
+    withTheme(theme, () => {
+      const replaced = feedback.disabled.replaceFace
+        ? feedback.disabled.style
+        : control("button").secondary.style;
+      expect(buttonLook("default", { disabled: true }).style.boxShadow, theme.id).toBe(
+        replaced.boxShadow ?? "none",
+      );
+    });
+  }
+});
 
 test("a switch's thumb and travel meet inside its track, in every theme", () => {
   for (const theme of [null, apple, material, winui] as const) {
