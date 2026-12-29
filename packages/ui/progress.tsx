@@ -30,7 +30,7 @@ import {
   toneColor,
 } from "../theme";
 import { CheckboxMark, choiceFaceStyle } from "./lib/choice";
-import { joinClass, lookClasses } from "./lib/look";
+import { faceEdgeWidth, joinClass, lookClasses } from "./lib/look";
 import { motionClass, motionScale, Roll, Swap } from "./lib/motion";
 import { formatPercent } from "./lib/number-format";
 import { controlSize, grooveRadius } from "./lib/sizes";
@@ -662,9 +662,12 @@ interface ProgressStepsLook {
 }
 
 /** The look of the steps on a bar. */
+/** The face a done step turns over to: a checked box's. */
+const litFace = (): ViewStyle => control("choice").checkedStyle ?? controlFace("primary").style;
+
 /** A done step's ring: the checked face's fill, edge and shadow. */
 const doneFace = (): ViewStyle => {
-  const face = control("choice").checkedStyle ?? controlFace("primary").style;
+  const face = litFace();
   return { ...choiceFaceStyle(face), boxShadow: face.boxShadow };
 };
 
@@ -689,7 +692,7 @@ const progressStepsLook: ProgressStepsLook = {
       borderRadius: progressStepSize() / 2,
       alignItems: "center",
       justifyContent: "center",
-      borderWidth: stroke.control,
+      borderWidth: state === "done" ? faceEdgeWidth(litFace(), stroke.control) : stroke.control,
       // Sunk like a choice's well: the `choice` recipe's face, an edge in the colour the theme
       // gives it, and the shade its face hangs off.
       backgroundColor: choiceW.face ?? "transparent",

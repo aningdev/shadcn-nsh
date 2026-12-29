@@ -462,6 +462,10 @@ const DESCRIPTIONS: Record<string, string> = {
   "elevation.inset": "凹槽内阴影",
   "elevation.edgeSurface": "凸起表面的高光硬边",
   "elevation.edgeAccent": "强调面的高光与投影边",
+  "elevation.edgeSurface.pointer": "指针端凸起表面的高光硬边",
+  "elevation.edgeSurface.touch": "触屏端凸起表面的高光硬边",
+  "elevation.edgeAccent.pointer": "指针端强调面的高光与投影边",
+  "elevation.edgeAccent.touch": "触屏端强调面的高光与投影边",
 
   // controls
   "controls.button.corner.sm": "小号按钮圆角策略",

@@ -26,7 +26,7 @@ import {
 import { disabledClass } from "./lib/feedback";
 import { joinFieldState, useFieldControl } from "./lib/field-state";
 import { selectionHaptic } from "./lib/haptics";
-import { inkClass, joinClass, lookClasses, lookStateClass } from "./lib/look";
+import { faceEdgeWidth, inkClass, joinClass, lookClasses, lookStateClass } from "./lib/look";
 import { cssMotion } from "./lib/motion";
 import { RowLeadingContext } from "./lib/rows";
 import { controlSize } from "./lib/sizes";
@@ -426,7 +426,7 @@ function checkboxLook(o?: ChoiceOptions): CheckboxLook {
       borderRadius: read(o?.round) ? boxSize / 2 : corner,
       alignItems: "center",
       justifyContent: "center",
-      borderWidth: look.edge.width,
+      borderWidth: read(o?.lit) ? faceEdgeWidth(face(), look.edge.width) : look.edge.width,
       ...well,
       // A chosen face's image is a state class; the empty box's `bg-none` would clear it.
       ...(read(o?.lit) && well.backgroundImage === "none" ? { backgroundImage: undefined } : {}),

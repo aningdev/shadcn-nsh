@@ -31,7 +31,16 @@ import {
 import type { AnyColorKey } from "../theme";
 import { disabledFadeClass } from "./lib/feedback";
 import { Icon, IconLabel, type IconSource } from "./lib/icons";
-import { inkClass, joinClass, lookClasses, stateProps, tintClass, weightClass } from "./lib/look";
+import {
+  faceEdgeWidth,
+  faceState,
+  inkClass,
+  joinClass,
+  lookClasses,
+  stateProps,
+  tintClass,
+  weightClass,
+} from "./lib/look";
 import { buttonStateTransition, motionScale, Swap } from "./lib/motion";
 import { outlineHover, outlineStyle } from "./lib/outline-look";
 import {
@@ -666,28 +675,41 @@ interface FaceOptions {
 
 /** The states the three buttons share, as styles, before a look turns them into classes. */
 function faceStates({ variant, disabled, box, side, compact, rest, off }: FaceOptions): LookStates {
+  const resting = () => rest?.() ?? restFace(variant());
+  const offFace = () => (off ? off() : disabledFace(variant()));
+  // A disabled face may state an edge the resting one leaves out, and the other way round.
+  const worn = () => (read(disabled) ? { ...resting(), ...offFace() } : resting());
   return {
     get style(): ViewStyle {
+      const base = box();
+      const edge = faceEdgeWidth(worn(), stroke.control);
       return {
-        ...box(),
-        borderWidth: stroke.control,
-        ...(rest?.() ?? restFace(variant())),
+        ...base,
+        // The box keeps its size: the padding takes the width the edge gives up.
+        ...(typeof base.paddingHorizontal === "number"
+          ? { paddingHorizontal: base.paddingHorizontal + stroke.control - edge }
+          : {}),
+        borderWidth: edge,
+        ...resting(),
+        // The shade is style, which no `disabled:` class takes back: it is the worn face's.
+        boxShadow: worn().boxShadow,
         ...buttonStateTransition(),
       };
     },
     get hoverStyle(): ViewStyle | undefined {
-      return read(disabled) ? undefined : hoverFill(variant());
+      if (read(disabled)) return undefined;
+      return faceState(hoverFill(variant()), worn(), stroke.control);
     },
     get activeStyle(): ViewStyle | undefined {
       if (read(disabled)) return undefined;
-      const style = pressFace(variant(), compact);
+      const style = faceState(pressFace(variant(), compact), worn(), stroke.control);
       return pressStretchOwnsPress() ? withoutPressTransform(style) : style;
     },
     get focusVisibleStyle(): ViewStyle {
-      return feedback.focusRing();
+      return faceState(feedback.focusRing(), worn(), stroke.control);
     },
     get disabledClass(): string {
-      return disabledLook(off ? off() : disabledFace(variant()));
+      return disabledLook(offFace());
     },
     get hitSlop(): number | undefined {
       return feedback.touchSlop(side());

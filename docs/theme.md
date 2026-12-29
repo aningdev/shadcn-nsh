@@ -122,7 +122,7 @@ flowchart TB
 | `accent`    | `"theme"`（默认，用主题自己的 `primary`）或 `"system"`（跟随平台系统强调色）                                                                      |
 | `tokens`    | 上面的调色板，外加 `tintAlpha` 与可选的 `tints`                                                                                                   |
 | `metrics`   | `pointer` / `touch` 两档的高度、图标、密度、控件 padding、行 inset 与列表上下留白、命中区，以及 `stroke`（发丝与控件线，按密度取整）与字重 / 字距 |
-| `elevation` | 每种外观的影子刻度：`sm` / `md` / `lg` / `xl` / `inset`，可选 `edgeSurface` / `edgeAccent`                                                        |
+| `elevation` | 每种外观的影子刻度：`sm` / `md` / `lg` / `xl` / `inset`，可选 `edgeSurface` / `edgeAccent`（可分 `pointer` / `touch` 两档）                       |
 | `surfaces`  | 7 个结构面（`card`、`chrome`、`inset`、`overlay`、`modal`、`hint`、`dock`；`chrome` 是页面旁的窗口框层：侧边栏与它上方的标题栏带，无投影）        |
 | `feedback`  | `hover` / `press` / `focus` / `disabled` / `passive`                                                                                              |
 | `motion`    | 四档时长、弹簧、入场与主题切换预设                                                                                                                |

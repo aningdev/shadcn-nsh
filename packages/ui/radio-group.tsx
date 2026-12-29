@@ -29,7 +29,14 @@ import {
 import { disabledClass } from "./lib/feedback";
 import { joinFieldState, useFieldControl, useLabelTarget } from "./lib/field-state";
 import { selectionHaptic } from "./lib/haptics";
-import { inkClass, joinClass, lookClasses, lookStateClass, stateProps } from "./lib/look";
+import {
+  faceEdgeWidth,
+  inkClass,
+  joinClass,
+  lookClasses,
+  lookStateClass,
+  stateProps,
+} from "./lib/look";
 import { cssMotion } from "./lib/motion";
 import { RowLeadingContext } from "./lib/rows";
 import { controlSize } from "./lib/sizes";
@@ -286,7 +293,10 @@ export function RadioRing(props: {
   const scale = () => read(props.scale) ?? 1;
   const look = () => choiceLook();
   const size = () => choiceDims(scale()).control;
-  const border = () => look().edge.width;
+  const border = () => {
+    const lit = face();
+    return lit ? faceEdgeWidth(lit, look().edge.width) : look().edge.width;
+  };
   /** A theme that leaves the box empty draws its mark as the ring itself, and keeps the edge while on. */
   const ringOnly = () => look().radioStyle === null;
   const wellStyle = () => {
