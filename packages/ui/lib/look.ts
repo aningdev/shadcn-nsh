@@ -37,13 +37,16 @@ type PartClasses = string | PartMap | null | undefined;
  * leaves out (or `undefined`) keeps ours. A part that is a map (`RichEditorClasses`'s `nodes`,
  * `marks`) merges name by name the same way, so the app overrides one node or mark and keeps the
  * look's others.
+ *
+ * Always a new object: `nsh/base` takes the same one for no change, so a look whose getters read the
+ * theme would keep the colors it was first drawn in.
  */
 export function mergeClasses<C extends { [K in keyof C]?: PartClasses }>(
   base: C,
   consumer?: C | null,
 ): C {
-  if (consumer == null) return base;
   const merged: C = { ...base };
+  if (consumer == null) return merged;
   for (const key of Object.keys(consumer) as (keyof C)[]) {
     const next = consumer[key];
     if (next === undefined) continue;
