@@ -162,11 +162,11 @@ export type PasswordInputToggleProps = Omit<
   /** The icon for showing the password, displayed while the text is masked.
    * @default Eye
    */
-  showIcon?: IconSource;
+  showIcon?: IconSource | JSX.Element;
   /** The icon for hiding the password, displayed while the text is visible.
    * @default EyeOff
    */
-  hideIcon?: IconSource;
+  hideIcon?: IconSource | JSX.Element;
   /**
    * What screen readers say. Default the library's, saying what the press does: "Show password"
    * (`ui.passwordInput.show`) while the text is masked, "Hide password" (`ui.passwordInput.hide`)

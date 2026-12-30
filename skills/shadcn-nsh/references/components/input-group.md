@@ -544,6 +544,7 @@ let search: InputRef | undefined;
 
 | Prop      | Type                                                                | Default   |
 | --------- | ------------------------------------------------------------------- | --------- |
+| `icon`    | `IconSource \| JSX.Element`                                         |           |
 | `size`    | `"sm" \| "md" \| "lg"`                                              | `"md"`    |
 | `variant` | `"default" \| "secondary" \| "outline" \| "ghost" \| "destructive"` | `"ghost"` |
 

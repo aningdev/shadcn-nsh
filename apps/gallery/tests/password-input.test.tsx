@@ -77,3 +77,36 @@ test("each toggle icon can be replaced independently", async () => {
   await app.press("id:custom-hide");
   expect(imageToggles()).toEqual(["custom-hide"]);
 });
+
+test("custom elements switch inside the same square toggle", async () => {
+  for (const platform of ["macos", "ios"] as const) {
+    const app = await open("./password-input.fixture.tsx", { platform });
+    const toggle = "id:element-toggle";
+    expect(app.layout(toggle)?.width).toBe(app.layout("id:toggle")?.width);
+    expect(app.shows("id:show-eye")).toBe(true);
+    if (platform === "macos") {
+      expect(app.viewStyle("id:show-eye")?.opacity).toBe(0.5);
+      await app.hover(toggle);
+      expect(app.viewStyle("id:show-eye")?.opacity).toBe(1);
+    }
+    await app.press(toggle);
+    expect(app.shows("id:show-eye")).toBe(false);
+    expect(app.shows("id:hide-eye")).toBe(true);
+    expect(app.accessibility(toggle)?.name).toBe("Hide password");
+    await app.press(toggle);
+    expect(app.shows("id:show-eye")).toBe(true);
+    expect(app.shows("id:hide-eye")).toBe(false);
+  }
+});
+
+test("a toggle can switch between a Lucide source and an element", async () => {
+  const app = await open("./password-input.fixture.tsx");
+  const toggle = "id:mixed-toggle";
+  const width = app.layout(toggle)?.width;
+  expect(app.shows("id:mixed-eye")).toBe(false);
+  await app.press(toggle);
+  expect(app.shows("id:mixed-eye")).toBe(true);
+  expect(app.layout(toggle)?.width).toBe(width);
+  await app.press(toggle);
+  expect(app.shows("id:mixed-eye")).toBe(false);
+});
