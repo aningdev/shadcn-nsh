@@ -14,17 +14,7 @@
 // sparklines. Values on the axes are small monospaced figures, grids hairlines, tooltips floating
 // cards with a caps title.
 
-import {
-  Canvas,
-  cleanup,
-  LayoutAnimation,
-  List,
-  platform,
-  reduceMotion,
-  signal,
-  Text,
-  View,
-} from "nsh";
+import { Canvas, cleanup, LayoutAnimation, List, platform, signal, Text, View } from "nsh";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -1740,7 +1730,7 @@ function Bridge() {
           value={quarter()}
           size={size.switch}
           onChange={(next) => {
-            if (!reduceMotion()) LayoutAnimation.configureNext(bridgeLayout);
+            LayoutAnimation.configureNext(bridgeLayout);
             quarter.set(next);
           }}
         />

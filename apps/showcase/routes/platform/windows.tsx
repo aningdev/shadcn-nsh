@@ -28,7 +28,6 @@ import {
   type LayoutAnimationConfig,
   locale,
   platform,
-  reduceMotion,
   Scroll,
   signal,
   Text,
@@ -236,7 +235,7 @@ function ControlsWindow() {
         borderColor: colors.border,
       }}
     >
-      <TitleBar contentStyle={{ paddingStart: mac ? 14 : 12, paddingEnd: mac ? 12 : 0 }}>
+      <TitleBar style={{ paddingStart: mac ? 14 : 12, paddingEnd: mac ? 12 : 0 }}>
         <If when={controlsApp()}>
           <If when={mac}>
             <WindowControls />
@@ -515,8 +514,7 @@ function OpenWindows() {
   let shown = untracked(windows).map((w) => w.id);
   effect(() => {
     const ids = windows().map((w) => w.id);
-    if (shown.some((id) => !ids.includes(id)) && !reduceMotion())
-      LayoutAnimation.configureNext(ROW_EXIT);
+    if (shown.some((id) => !ids.includes(id))) LayoutAnimation.configureNext(ROW_EXIT);
     shown = ids;
   });
   return (
@@ -1074,7 +1072,7 @@ function DocumentWindow() {
       {/* The title bar: dragging it moves the window, a double click zooms or maximizes it; its
  buttons stay buttons. Its padding is the writing app's own: 14 points before the document's
  name, and the caption buttons flush against the window's corner. */}
-      <TitleBar contentStyle={{ paddingStart: 14, paddingEnd: mac ? 10 : 0 }}>
+      <TitleBar style={{ paddingStart: 14, paddingEnd: mac ? 10 : 0 }}>
         <If when={mac}>
           <WindowControls />
         </If>

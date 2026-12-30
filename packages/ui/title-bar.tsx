@@ -1,6 +1,6 @@
 // A custom title bar and window buttons for a desktop window.
 
-import type { StyleProp, ViewProps, ViewStyle } from "nsh";
+import type { ViewProps, ViewStyle } from "nsh";
 import { computed, reduceMotion, split, View } from "nsh";
 import { TitleBar as BaseTitleBar, type TitleBarProps as BaseTitleBarProps } from "nsh/base";
 import {
@@ -36,17 +36,9 @@ export const TITLE_BAR_HEIGHT = 40;
  * leading end of the bar; `caption`, Windows' and Linux's cells at its trailing end. */
 export type WindowControlsVariant = "traffic-lights" | "caption";
 
-/** A title bar's props: every `nsh/base` `TitleBar` prop passes through; `style` goes over the outer bar, and `contentStyle` styles the inner content row. `class` and `contentClass` come after the look's classes. */
-export type TitleBarProps = BaseTitleBarProps & {
-  /** Style applied to the inner content row (use this for horizontal padding so the outer bar keeps `nsh/base`'s automatic window-control inset).
-   * @default undefined
-   */
-  contentStyle?: StyleProp<ViewStyle>;
-  /** Classes on the inner content row, after the look's.
-   * @default undefined
-   */
-  contentClass?: string;
-};
+/** A title bar's props: every `nsh/base` `TitleBar` prop passes through; `class` and
+ * `style` go over the look's. */
+export type TitleBarProps = BaseTitleBarProps;
 
 /**
  * A desktop window's title bar built on `nsh/base`'s `TitleBar`: the row that drags the window
@@ -54,8 +46,7 @@ export type TitleBarProps = BaseTitleBarProps & {
  * `TITLE_BAR_HEIGHT` tall while automatically clearing the current window's system buttons
  * (including across split views and full-screen transitions). Its children are the app's — a logo,
  * the document's name, a search field, a button — and the views inside that take presses stay
- * clickable. Use `contentStyle` for extra padding inside the bar rather than `style` padding, which
- * would replace the system inset.
+ * clickable. Padding in `class` or `style` adds to the room kept for the system's buttons.
  *
  * It draws nothing where there is no window of the app's own (the web, phones): a browser's page
  * has the browser's window, and a phone has no title bar to hide.
@@ -63,23 +54,14 @@ export type TitleBarProps = BaseTitleBarProps & {
 export function TitleBar(props: TitleBarProps) {
   // No window, no bar: this is chrome for a window the app draws itself.
   if (!isAvailable) return null;
-  const [, rest] = split(props, ["style", "contentStyle", "contentClass", "class", "children"]);
-  const look = titleBarLook;
-  const root = computed(() => lookClasses(look.root()));
-  const content = computed(() => lookClasses(look.content()));
+  const [, rest] = split(props, ["style", "class"]);
+  const root = computed(() => lookClasses(titleBarLook.root()));
   return (
     <BaseTitleBar
       {...rest}
       class={joinClass(root().class, props.class)}
       style={[root().rest, props.style ?? null]}
-    >
-      <View
-        class={joinClass(content().class, props.contentClass)}
-        style={[content().rest, props.contentStyle ?? null]}
-      >
-        {props.children}
-      </View>
-    </BaseTitleBar>
+    />
   );
 }
 
@@ -227,10 +209,8 @@ const lightTone = (control: WindowControl): string =>
 
 /** A title bar's parts as the styles they wear: spread each one. */
 interface TitleBarLook {
-  /** The outer bar (`BaseTitleBar`): at least `TITLE_BAR_HEIGHT` tall, on the inset fill with a hairline under it. */
+  /** The bar: a row at least `TITLE_BAR_HEIGHT` tall, on the inset fill with a hairline under it. */
   root(): ViewStyle;
-  /** The inner content row: fills the remaining bar after `BaseTitleBar`'s automatic button inset. */
-  content(): ViewStyle;
   /** The window buttons' row: the traffic lights' group, or the caption buttons' cells. */
   controls(variant: WindowControlsVariant): ViewStyle;
   /** A traffic light: a disc in its tone, grey while the window is in the background. */
@@ -256,8 +236,8 @@ function activeWindow(): WindowRef | null {
 /**
  * A title bar's look, from the platform: macOS's traffic lights in the system's hues on the bar of
  * an inset fill, or Windows' and Linux's caption cells at the trailing end, the glyphs' ink over
- * them and the close cell washing the danger tint while the pointer is on it. The inner row keeps
- * `barPad` (12 points) around its children while `BaseTitleBar` pads the outer bar clear of the
+ * them and the close cell washing the danger tint while the pointer is on it. The bar keeps
+ * `barPad` (12 points) at either end, which `BaseTitleBar` adds to the room it leaves for the
  * system's window controls.
  */
 const titleBarLook: TitleBarLook = {
@@ -267,21 +247,17 @@ const titleBarLook: TitleBarLook = {
       resolveSurface({ layer: "chrome", part: "titlebar" }).materialMode === "window";
     return {
       minHeight: Math.max(TITLE_BAR_HEIGHT, titleBar().height),
+      flexDirection: "row",
       flexShrink: 0,
-      alignItems: "stretch",
+      alignItems: "center",
+      gap: 8,
+      paddingHorizontal: barPad,
       ...(windowed
         ? {}
         : { backgroundColor: resolveSurface({ role: "inset" }).style.backgroundColor }),
       ...(edge === null ? {} : { borderBottomWidth: stroke.hairline, borderBottomColor: edge }),
     };
   },
-  content: (): ViewStyle => ({
-    flex: 1,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-    paddingHorizontal: barPad,
-  }),
   controls: (variant: WindowControlsVariant): ViewStyle => ({
     flexDirection: "row",
     ...(variant === "caption" ? { alignSelf: "stretch" } : { alignItems: "center", gap: lightGap }),

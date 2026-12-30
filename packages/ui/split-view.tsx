@@ -162,13 +162,12 @@ export function SplitViewHeader(props: SplitViewHeaderProps) {
   ]);
   const surface = computed(() => look.surface());
   const platformProps = computed(() => surface()?.platformProps ?? {});
-  const frame = computed(() => lookClasses(look.frame()));
-  const row = computed(() => lookClasses(look.row()));
+  const bar = computed(() => lookClasses(look.bar()));
   const title = computed(() => lookClasses(look.title()));
   const barClass = () =>
     joinClass(
       joinClass(
-        frame().class,
+        bar().class,
         // The ink on the bar, not the title: the title's own class would beat an app's `text-…`.
         lookClasses({ color: colors.foreground } as TextStyle).class,
       ),
@@ -204,26 +203,24 @@ export function SplitViewHeader(props: SplitViewHeaderProps) {
         <View
           {...rest}
           {...platformProps()}
-          class={joinClass(barClass(), row().class)}
+          class={barClass()}
           classList={props.classList}
-          style={[frame().rest, row().rest, props.style ?? null]}
+          style={[bar().rest, props.style ?? null]}
         >
           {items()}
         </View>
       }
     >
-      {/* The window's title bar: `nsh/base` pads the bar itself clear of the window's buttons, so
-        the header's own padding goes on the row inside it, not over that inset. */}
+      {/* The window's title bar: `nsh/base` adds the header's padding to the room it keeps for the
+        window's buttons. */}
       <BaseTitleBar
         {...rest}
         {...platformProps()}
         class={barClass()}
         classList={props.classList}
-        style={[frame().rest, { alignItems: "stretch" }, props.style ?? null]}
+        style={[bar().rest, props.style ?? null]}
       >
-        <View class={row().class} style={[row().rest, { flex: 1 }]}>
-          {items()}
-        </View>
+        {items()}
       </BaseTitleBar>
     </If>
   );
@@ -355,16 +352,15 @@ function splitViewColumnLook(column: SplitViewColumn, rounded: () => boolean) {
  * The header bar the desktops and the web draw, NSH Gallery's page header: 44 points, the title 15
  * semibold, on the page's fill — the sidebar's on the window's frame, a content column's on its
  * window content layer when stated. The sidebar's bar carries no hairline; the others draw the chrome
- * surface's `borderBottom` when the theme states one. `frame` is the bar's box (its height, fill and
- * hairline), `row` how it lays out its items; where the bar is the window's title bar, `row` goes on
- * a row inside it.
+ * surface's `borderBottom` when the theme states one. `bar` is the bar's box and how it lays out its
+ * items.
  */
 function splitViewHeaderLook(column: SplitViewColumn = "content") {
   const sidebar = column === "sidebar";
   const headerSurface = (): ResolvedSurface | null => (sidebar ? null : contentHeaderSurface());
   return {
     surface: (): ResolvedSurface | null => headerSurface(),
-    frame: (): ViewStyle => {
+    bar: (): ViewStyle => {
       const edge = sidebar ? null : surfaceBorderBottom("chrome");
       const surface = headerSurface();
       return {
@@ -372,6 +368,10 @@ function splitViewHeaderLook(column: SplitViewColumn = "content") {
         // A window's title bar area that is taller raises it (`nsh/base`'s `TitleBar` minimum).
         height: 44,
         flexShrink: 0,
+        flexDirection: "row",
+        alignItems: "center",
+        gap: 8,
+        paddingHorizontal: 12,
         ...(surface !== null
           ? surface.materialStyle
           : sidebar
@@ -387,12 +387,6 @@ function splitViewHeaderLook(column: SplitViewColumn = "content") {
         ...(edge === null ? {} : { borderBottomWidth: stroke.hairline, borderBottomColor: edge }),
       };
     },
-    row: (): ViewStyle => ({
-      flexDirection: "row",
-      alignItems: "center",
-      gap: 8,
-      paddingHorizontal: 12,
-    }),
     title: (): TextStyle => ({
       flexGrow: 1,
       flexShrink: 1,
