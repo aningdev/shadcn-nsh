@@ -88,8 +88,15 @@ import { PasswordInput, PasswordInputToggle } from "@/components/ui/password-inp
 ```
 
 The icons describe the action. While the password is masked, the button shows `showIcon`.
-Once the password is visible, it shows `hideIcon`. Each accepts a Lucide icon or an image source.
-Omit either prop to keep its default.
+Once the password is visible, it shows `hideIcon`. Each accepts a Lucide icon, an image source or a JSX element. Omit either prop to keep its default.
+
+Pass an element directly if your icon draws or animates itself. The element controls its own size and color. Keep it decorative: the toggle handles presses and supplies the accessible name.
+
+```tsx
+<PasswordInput>
+  <PasswordInputToggle showIcon={<OpenEye />} hideIcon={<ClosedEye />} />
+</PasswordInput>
+```
 
 ### Beside a clear
 
@@ -160,11 +167,11 @@ The control is masked while `visible` is off — nsh's own hidden text, so a sys
 
 <!-- api:PasswordInputToggle -->
 
-| Prop                 | Type         | Default  |
-| -------------------- | ------------ | -------- |
-| `showIcon`           | `IconSource` | `Eye`    |
-| `hideIcon`           | `IconSource` | `EyeOff` |
-| `accessibilityLabel` | `string`     |          |
+| Prop                 | Type                        | Default  |
+| -------------------- | --------------------------- | -------- |
+| `showIcon`           | `IconSource \| JSX.Element` | `Eye`    |
+| `hideIcon`           | `IconSource \| JSX.Element` | `EyeOff` |
+| `accessibilityLabel` | `string`                    |          |
 
 <!-- /api -->
 

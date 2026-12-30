@@ -1,5 +1,5 @@
 // Gallery fixture for password-input: a field whose eye shows and hides its text, a field whose
-// shown state the app keeps, two custom toggles, and a field not ready.
+// shown state the app keeps, custom toggles, and a field not ready.
 import { Lock, LockOpen } from "lucide";
 import { mount, signal, Text, View } from "nsh";
 
@@ -12,6 +12,7 @@ function App() {
   const events = signal<string[]>([]);
   const log = (line: string) => events.set([...events(), line]);
   const shown = signal(false);
+  const hovered = signal(false);
 
   return (
     <View style={{ gap: 12, padding: 16 }}>
@@ -42,6 +43,27 @@ function App() {
         <PasswordInputToggle testID="custom-hide" hideIcon={iconImage(Lock)} />
       </PasswordInput>
 
+      <PasswordInput>
+        <PasswordInputToggle
+          testID="element-toggle"
+          onMouseEnter={() => hovered.set(true)}
+          onMouseLeave={() => hovered.set(false)}
+          showIcon={
+            <View
+              testID="show-eye"
+              style={{ width: 14, height: 14, opacity: hovered() ? 1 : 0.5 }}
+            />
+          }
+          hideIcon={<View testID="hide-eye" style={{ width: 14, height: 14 }} />}
+        />
+      </PasswordInput>
+      <PasswordInput>
+        <PasswordInputToggle
+          testID="mixed-toggle"
+          showIcon={LockOpen}
+          hideIcon={<View testID="mixed-eye" style={{ width: 14, height: 14 }} />}
+        />
+      </PasswordInput>
       <PasswordInput testID="not-ready" disabled defaultValue="hunter2">
         <PasswordInputToggle testID="not-ready-toggle" />
       </PasswordInput>
