@@ -582,7 +582,10 @@ function SelectionAcross() {
           selectable
           style={{ gap: 12 }}
           onSelectionChange={({ text }) => selected.set(text)}
-          selectionMenu={[
+          contextMenu={[
+            { role: "copy" },
+            { role: "selectAll" },
+            { type: "separator" },
             { label: "Highlight", onSelect: act("Highlight") },
             { type: "separator" },
             { label: "Define", onSelect: act("Define") },

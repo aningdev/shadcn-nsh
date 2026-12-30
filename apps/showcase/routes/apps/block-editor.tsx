@@ -1322,13 +1322,15 @@ export function BlockEditorDemo() {
       markRuns(editor.doc as DocNode, "code").flatMap((run) => [
         {
           from: run.from,
-          kind: "widget" as const,
+          kind: "view" as const,
+          view: () => <View />,
           side: -1,
           spec: { class: "w-1 h-[16.5px] translate-y-[3.5px] bg-muted rounded-l" },
         },
         {
           from: run.to,
-          kind: "widget" as const,
+          kind: "view" as const,
+          view: () => <View />,
           side: 1,
           spec: { class: "w-1 h-[16.5px] translate-y-[3.5px] bg-muted rounded-r" },
         },

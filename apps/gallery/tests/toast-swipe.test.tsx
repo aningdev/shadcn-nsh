@@ -14,7 +14,7 @@ test("a top toast swipes up to dismiss and ignores a swipe down", async () => {
   expect(app.shows("text:Top notice")).toBe(true);
   await app.drag("id:top", { y: -120 });
   await app.waitFor("text:Top notice", { state: "gone" });
-  expect(app.texts()).toContain("events=top:swipe");
+  await app.waitFor("text:events=top:swipe");
 });
 
 test("a bottom toast swipes down to dismiss and ignores a swipe up", async () => {
@@ -31,5 +31,5 @@ test("a bottom toast swipes down to dismiss and ignores a swipe up", async () =>
   expect(app.shows("text:Bottom notice")).toBe(true);
   await app.drag("id:bottom", { y: 120 });
   await app.waitFor("text:Bottom notice", { state: "gone" });
-  expect(app.texts()).toContain("events=bottom:swipe");
+  await app.waitFor("text:events=bottom:swipe");
 });
