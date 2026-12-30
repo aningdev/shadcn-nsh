@@ -1146,6 +1146,7 @@ export function ChatDemo() {
           </If>
           <InputGroup>
             <InputGroupTextarea
+              testID="composer"
               ref={(input) => holdComposer(input)}
               value={draft()}
               onValueChange={(value) => draft.set(value)}

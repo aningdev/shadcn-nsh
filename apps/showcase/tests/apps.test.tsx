@@ -66,6 +66,8 @@ test("Stocks: a stock opens, and its ticket places an order", async () => {
   await app.waitFor("text:Order book");
   expect(app.accessibility("label:Halo Robotics")?.selected).toBe(true);
   expect(app.accessibility("label:Orbex Freight")?.selected).toBe(false);
+  // The mouse a real desktop leaves on the pressed row would add the hover fill to the chosen one.
+  await app.hover("text:Order book");
   expect(app.viewStyle("label:Halo Robotics")?.backgroundColor).toBe(activeFill);
   expect(app.viewStyle("label:Orbex Freight")?.backgroundColor).toBeUndefined();
   // The keys walk the listbox's rows and choose the one under them.
@@ -114,12 +116,13 @@ test("AI Chat: typing in the composer sends a message", async () => {
 test("AI Chat: the composer grows with a long message", async () => {
   const app = await open("../App.tsx", wide);
   await show(app, "AI Chat", "How can I help?");
-  const height = () => app.layout("text:Message Swift")?.height ?? 0;
+  const height = () => app.layout("id:composer")?.height ?? 0;
   const empty = height();
   expect(empty).toBeGreaterThan(0);
   const long = "A message long enough to need several lines of the composer. ".repeat(5).trim();
-  await app.type("text:Message Swift", long);
-  await app.waitUntil(() => (app.layout(`text:${long}`)?.height ?? 0) > empty);
+  await app.type("id:composer", long);
+  await app.waitUntil(() => height() > empty);
+  expect(app.value("id:composer")).toBe(long);
 });
 
 test("AI Chat: a reasoning line counts, then reads what it took and opens onto its text", async () => {
@@ -127,8 +130,11 @@ test("AI Chat: a reasoning line counts, then reads what it took and opens onto i
   await app.setColorScheme("light");
   await show(app, "AI Chat", "How can I help?");
   await app.press("label:Think it through");
-  // The line counts while the model thinks.
-  await app.waitFor("text:Thinking… 0 s", { timeout: 12000 });
+  // The line counts while the model thinks. The test moves the clock itself, a little at a time: on
+  // a real platform a wait can look only after the short count is over.
+  const thinking = () => app.texts().some((text) => text.startsWith("Thinking…"));
+  for (let step = 0; step < 20 && !thinking(); step++) await app.clock!.runFor(100);
+  expect(thinking()).toBe(true);
   const reads = () => app.texts().some((text) => text.includes("Call the ball"));
   // Once the reply is done the line reads what it took, closed; a press opens it and a press closes it.
   await app.waitFor("label:Regenerate", { timeout: 40000 });
