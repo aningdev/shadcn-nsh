@@ -75,7 +75,7 @@
     },
     "packages/cli": {
       "name": "shadcn-nsh",
-      "version": "0.33.3",
+      "version": "0.33.4",
       "bin": {
         "shadcn-nsh": "dist/index.js",
       },
