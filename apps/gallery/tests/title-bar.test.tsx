@@ -35,3 +35,11 @@ test("the traffic lights wear their own roles' tones, and a caption cell fills o
   await app.hover(cell);
   expect(app.viewStyle(cell)?.backgroundColor).toBeDefined();
 });
+
+test("the app's content sits in the bar itself, 12 points in and centered", async () => {
+  const app = await open("./title-bar.fixture.tsx", { platform: "macos" });
+  const bar = app.layout("id:bar")!;
+  const title = app.layout("text:Time sheet.nsh")!;
+  expect(title.x - bar.x).toBe(12);
+  expect(Math.abs(title.y + title.height / 2 - (bar.y + bar.height / 2))).toBeLessThanOrEqual(1);
+});

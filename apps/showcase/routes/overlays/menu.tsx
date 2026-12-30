@@ -38,7 +38,6 @@ import {
   keymap,
   LayoutAnimation,
   platform,
-  reduceMotion,
   signal,
   Text,
   token,
@@ -387,12 +386,10 @@ function MenuBar(props: {
   const sort = signal<SortBy>("Name");
   const zoom = signal<Zoom>("Medium");
   const arrange = (change: () => void) => {
-    if (!reduceMotion()) {
-      LayoutAnimation.configureNext({
-        duration: 240,
-        update: { type: "spring", springDamping: 0.85 },
-      });
-    }
+    LayoutAnimation.configureNext({
+      duration: 240,
+      update: { type: "spring", springDamping: 0.85 },
+    });
     change();
   };
   const recent = signal(["Budget.numbers", "Roadmap.md", "Trip photos"]);

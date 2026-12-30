@@ -58,7 +58,7 @@ TitleBar
 ### Variant
 
 ```tsx
-<TitleBar contentStyle={{ paddingEnd: 0 }}>
+<TitleBar style={{ paddingEnd: 0 }}>
   <Text style={{ flex: 1 }}>Notes.nsh</Text>
   <WindowControls variant="caption" />
 </TitleBar>
@@ -99,24 +99,15 @@ TitleBar
 
 ## API
 
-`TitleBar` wraps [`nsh/base` TitleBar](https://nsh.dev/elements/title-bar); pass inner padding on `contentStyle` rather than `style` so the automatic window-control padding is preserved.
+`TitleBar` wraps [`nsh/base` TitleBar](https://nsh.dev/elements/title-bar); padding in `class` or `style` adds to the room it keeps for the system's buttons.
 
-| Part                | Props                                                                                                                      | Description                                 |
-| ------------------- | -------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
-| `TitleBar`          | every [`nsh/base` TitleBar](https://nsh.dev/elements/title-bar) prop; `contentClass` and `contentStyle` over the inner row | The bar that drags the window               |
-| `WindowControls`    | `variant`; every `nsh` View prop; `style` over the controls                                                                | The window's own buttons                    |
-| `WindowResizeEdges` |                                                                                                                            | The edges and corners of a frameless window |
+| Part                | Props                                                                                      | Description                                 |
+| ------------------- | ------------------------------------------------------------------------------------------ | ------------------------------------------- |
+| `TitleBar`          | every [`nsh/base` TitleBar](https://nsh.dev/elements/title-bar) prop; `style` over the bar | The bar that drags the window               |
+| `WindowControls`    | `variant`; every `nsh` View prop; `style` over the controls                                | The window's own buttons                    |
+| `WindowResizeEdges` |                                                                                            | The edges and corners of a frameless window |
 
 ### TitleBar
-
-<!-- api:TitleBar -->
-
-| Prop           | Type                   | Default     |
-| -------------- | ---------------------- | ----------- |
-| `contentStyle` | `StyleProp<ViewStyle>` | `undefined` |
-| `contentClass` | `string`               | `undefined` |
-
-<!-- /api -->
 
 ### WindowControls
 

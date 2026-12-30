@@ -105,25 +105,6 @@ jobs:
             # ARM phones are long gone and Google Play has required 64-bit since 2019.
             android) extra=(--abi arm64-v8a) ;;
           esac
-          # A TSX app's package builds its own runner from source wherever cargo is (NSH's
-          # packaging docs: "when Cargo is on the machine"), a full fat-LTO build of NSH. The
-          # desktops link no Rust of ours (nsh-system-controls is iOS and Android only), so take
-          # cargo off the PATH and they get the prebuilt runner, relinked on macOS and Windows to
-          # the parts the app imports: the CLI installs, never compiles (docs/ARCHITECTURE.md).
-          if [ "$TARGET" != "android" ]; then
-            # Every PATH entry that holds a cargo: ~/.cargo/bin, and Homebrew's rustup on macOS.
-            kept=()
-            IFS=: read -ra dirs <<< "$PATH"
-            for dir in "${dirs[@]}"; do
-              [ -x "$dir/cargo" ] || [ -x "$dir/cargo.exe" ] || kept+=("$dir")
-            done
-            PATH="$(IFS=:; printf '%s' "${kept[*]}")"
-            unset CARGO
-            if command -v cargo > /dev/null; then
-              echo "::error::cargo is still on the PATH at $(command -v cargo)" >&2
-              exit 1
-            fi
-          fi
           nsh package apps/showcase \
             --target "$TARGET" \
             --name "shadcn-nsh Showcase" \

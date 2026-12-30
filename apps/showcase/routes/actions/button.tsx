@@ -102,14 +102,12 @@ const BUTTON_VARIANTS: ButtonVariant[] = [
 const ICON_BUTTON_VARIANTS: IconButtonVariant[] = ["secondary", "outline", "ghost", "destructive"];
 const ROUND_BUTTON_VARIANTS: RoundButtonVariant[] = ["default", "secondary"];
 
-/** The next commit's frames ease to their new sizes (a label growing or shrinking), unless motion is reduced. */
-const resize = () => {
-  if (!reduceMotion())
-    LayoutAnimation.configureNext({
-      duration: 220,
-      update: { type: "spring", springDamping: 0.85 },
-    });
-};
+/** The next commit's frames ease to their new sizes (a label growing or shrinking). */
+const resize = () =>
+  LayoutAnimation.configureNext({
+    duration: 220,
+    update: { type: "spring", springDamping: 0.85 },
+  });
 
 /**
  * A scale at rest at 1 that bounces a little past it each time `key` changes, so what changed

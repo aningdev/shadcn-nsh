@@ -72,10 +72,7 @@ function HeaderBar(props: { children: JSX.Element }) {
     return line === null ? {} : { borderBottomWidth: stroke.hairline, borderBottomColor: line };
   };
   return hasWindow ? (
-    <TitleBar
-      style={fill()}
-      contentStyle={{ paddingHorizontal: compact() ? 12 : 16, paddingVertical: 6 }}
-    >
+    <TitleBar style={{ ...fill(), paddingHorizontal: compact() ? 12 : 16, paddingVertical: 6 }}>
       {props.children}
     </TitleBar>
   ) : (

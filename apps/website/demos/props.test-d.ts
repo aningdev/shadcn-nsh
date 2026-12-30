@@ -758,7 +758,7 @@ type _terminal = Assert<KeepsBase<BaseTerminalProps, TerminalProps, never>>;
 type _textView = Assert<KeepsBase<BaseTextViewProps, TextViewProps, "streamingCaret">>;
 /** `TimeFieldProps` — `onChange` is `onValueChange`. */
 type _timeField = Assert<KeepsBase<BaseTimeFieldProps, TimeFieldProps, "onChange">>;
-/** `TitleBarProps` — every base prop; `contentStyle` is the part's own. */
+/** `TitleBarProps`. */
 type _titleBar = Assert<KeepsBase<BaseTitleBarProps, TitleBarProps, never>>;
 /** `ToastProps`. */
 type _toast = Assert<KeepsBase<BaseToastProps, ToastProps, never>>;
