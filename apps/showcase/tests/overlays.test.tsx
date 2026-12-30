@@ -1,8 +1,10 @@
 // The Overlays, Avatar and Progress demos: each opens from the navigation column, its main scene works, and
 // its colors follow the scheme and the palette. The app is the fixture (`../App.tsx`).
+import { t } from "nsh/i18n";
 import { expect, open, test } from "nsh/test";
 
 import { kept } from "./kept";
+import { languageOf } from "./language";
 
 /** A desktop window: the navigation column and the chosen demo beside it. */
 const wide = { platform: "macos", width: 1024, height: 700, clock: {} } as const;
@@ -103,8 +105,15 @@ test("Progress: Send starts the upload, and the next step advances", async () =>
   await app.waitFor("text:Pause");
   await app.press("text:Next step");
   await app.waitFor("text:Step 3 of 4");
-  await app.waitFor("label:Profile, done");
-  await app.waitFor("label:Team, current");
+  const done = (locale: string) =>
+    t("ui.progress.stepLabel", {
+      label: "Profile",
+      state: t("ui.progress.stepDone", { locale }),
+      locale,
+    });
+  const locale = await languageOf(app, done);
+  const state = t("ui.progress.stepCurrent", { locale });
+  await app.waitFor(`label:${t("ui.progress.stepLabel", { label: "Team", state, locale })}`);
 });
 
 test("the shadcn palette redraws an overlay demo's themed color", async () => {

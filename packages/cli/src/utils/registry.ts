@@ -213,7 +213,7 @@ const IMPORT_RE =
  * A call to the runtime's translator, `t("ui.editor.next")`: the words it looks up come from the
  * app's `locales/`, which one registry item ships.
  */
-const T_CALL_RE = /\bt\(\s*["'`]ui\./;
+export const T_CALL_RE = /\bt\(\s*["'`]ui\./;
 
 /** The theme entry, by package name or by the relative path `packages/ui` uses. */
 const THEME_SPECS = new Set(["@shadcn-nsh/theme", "../theme", "../../theme"]);

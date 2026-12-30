@@ -3036,6 +3036,7 @@
         "field",
         "file-input",
         "hover-card",
+        "i18n",
         "icons",
         "image-viewer",
         "input",
@@ -3881,6 +3882,11 @@
           "path": "apps/showcase/tests/kept.ts",
           "type": "registry:file",
           "target": "tests/kept.ts"
+        },
+        {
+          "path": "apps/showcase/tests/language.ts",
+          "type": "registry:file",
+          "target": "tests/language.ts"
         },
         {
           "path": "apps/showcase/tests/materials.test.tsx",

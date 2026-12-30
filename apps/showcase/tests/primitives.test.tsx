@@ -86,8 +86,7 @@ test("WebView: the page is posted to and the site tab opens", async () => {
   await app.setColorScheme("light");
   await show(app, "WebView", "Web views");
   await app.press("text:Post to the page");
-  await app.waitUntil(() => app.texts().some((text) => text.startsWith("To the page: hi #")));
-  expect(app.texts().some((text) => text.startsWith("To the page: hi #"))).toBe(true);
+  await app.waitFor("text:To the page: hi #1");
   await app.press("role:radio[Web site]");
   await app.waitFor("text:Reload");
   await app.press("text:Reload");

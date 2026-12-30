@@ -95,11 +95,18 @@ test("Platform: Standard APIs' utilities run", async () => {
   const app = await open("../App.tsx", wide);
   await app.setColorScheme("light");
   await show(app, "Standard APIs", "Utilities");
-  // This host gives the app no data directory, so Utilities says so; the
-  // environment reads the host's os and process modules without one.
+  // Headless, the host gives the app no data directory, so Utilities says so; a real one has it,
+  // and they run. The environment reads the host's os and process modules without one.
   await app.press("text:Run Utilities");
   await app.clock!.runFor(500);
-  expect(app.texts()).toContain("Error: The host has no data directory configured");
+  const utilities = app
+    .texts()
+    .find((text) => text.startsWith("Error: ") || text.includes("SHA-256: "));
+  if (utilities?.startsWith("Error: ")) {
+    expect(utilities).toBe("Error: The host has no data directory configured");
+  } else {
+    expect(utilities).toContain("File URL round trip: matches original path");
+  }
   await app.press("text:Run Environment");
   await app.clock!.runFor(500);
   const result = app.texts().find((text) => text.includes("EOL:"));
