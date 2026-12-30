@@ -271,7 +271,11 @@ test("Patterns: a pressed tile reports itself, a sheet opens, and the platform i
   // The platform's own values, and the one-pixel line the app draws from them.
   await app.waitFor("text:macos");
   expect(app.texts()).toContain("platform.os");
-  expect(app.texts()).toContain("1.000 pt");
+  // One pixel is as many points as the screen says: 1 headless, a half on a Retina display.
+  const texts = app.texts();
+  const ratio = Number(texts[texts.indexOf("pixelRatio()") + 1]);
+  expect(ratio).toBeGreaterThan(0);
+  expect(texts).toContain(`${(1 / ratio).toFixed(3)} pt`);
   await checkSizes(app);
 });
 
