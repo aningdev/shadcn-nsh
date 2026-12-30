@@ -439,7 +439,7 @@ macOS 的材质名由层级决定（`macosMaterial`），不进材质表。
 
 字符终端的档位与表现见 [`ARCHITECTURE.md`](ARCHITECTURE.md#终端)。
 
-**已知限制。** NSH 没有读取系统“降低透明度”设置的 API，本库不探测该设置，材质仍按上表档位绘制。
+**已知限制。** NSH 没有读取系统“降低透明度”设置的 API，本库不探测该设置。web 上由 NSH 按 `prefers-reduced-transparency` 处理：带 `backdropFilter` 且底色不透明度不低于 40% 的视图改为实色、去掉模糊；其他平台材质仍按上表档位绘制。
 
 ## 材质 × 动效协同与交互反馈
 

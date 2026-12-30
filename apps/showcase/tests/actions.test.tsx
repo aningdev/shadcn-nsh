@@ -77,7 +77,7 @@ test("Button: every button joined into a group still takes its own press", async
 });
 
 test("Button: the Variants card shows every variant, secondary on Gallery's raised face, outline edged on a face of its own", async () => {
-  const app = await open("../App.tsx", { ...wide, height: 3200 });
+  const app = await open("../App.tsx", { ...wide, height: 1400 });
   await app.setColorScheme("light");
   await app.press("label:Button");
   await app.waitFor("text:Every variant: resting, with an icon, disabled");
