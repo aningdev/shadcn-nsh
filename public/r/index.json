@@ -3049,6 +3049,11 @@
           "target": "tests/kept.ts"
         },
         {
+          "path": "apps/showcase/tests/language.ts",
+          "type": "registry:file",
+          "target": "tests/language.ts"
+        },
+        {
           "path": "apps/showcase/tests/materials.test.tsx",
           "type": "registry:file",
           "target": "tests/materials.test.tsx"

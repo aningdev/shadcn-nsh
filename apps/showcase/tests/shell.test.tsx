@@ -38,6 +38,8 @@ test("the sidebar's selected row takes the list's selectedHover fill under the p
   await app.waitFor("text:Revenue trend");
   await app.press("label:Button");
   await app.waitFor("text:One main action; the others quieter");
+  // On a real platform the press leaves the mouse on the row: its resting fill shows once it is off.
+  await app.hover("label:Toggle");
   const selectedFill = app.viewStyle("label:Button")?.backgroundColor;
   expect(selectedFill).toBeTruthy();
   await app.hover("label:Button");

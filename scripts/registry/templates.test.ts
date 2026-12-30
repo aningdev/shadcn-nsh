@@ -78,6 +78,14 @@ describe("template imports", () => {
     });
   });
 
+  test("a call for the library's words depends on the item that ships them", () => {
+    const words = targetOwners([item("i18n", "locales/ui.yml")]);
+    const source = 'import { t } from "nsh/i18n";\nt("ui.editor.find", { locale: "zh" });\n';
+    expect(dependenciesOf([{ file: "App.tsx", source }], words).dependencies).toEqual(["i18n"]);
+    const own = 'import { t } from "nsh/i18n";\nt("inbox.title");\n';
+    expect(dependenciesOf([{ file: "App.tsx", source: own }], words).dependencies).toEqual([]);
+  });
+
   test("reports an import no item ships", () => {
     const source = 'import { Gone } from "@/components/ui/gone";\n';
     expect(dependenciesOf([{ file: "App.tsx", source }], owners).problems).toEqual([

@@ -2,9 +2,11 @@
 // waited for, and its main interaction is exercised once — so a demo that throws or a control
 // that stopped reporting fails here rather than in a screenshot. The
 // last two tests open the same demos as a phone does, and in the other appearance and palette.
+import { t } from "nsh/i18n";
 import { expect, open, test } from "nsh/test";
 
 import { kept } from "./kept";
+import { languageOf } from "./language";
 
 /** A desktop window: the navigation column and the chosen demo beside it. */
 const wide = { platform: "macos", width: 1024, height: 700, clock: {} } as const;
@@ -72,15 +74,18 @@ test("ShortcutInput: a recorded shortcut fires, and a conflict names the other c
   await show(app, "ShortcutInput", "Tab shortcuts");
   await app.press("label:New tab");
   await app.keyboard.press("mod+j");
-  await app.waitFor("text:Ctrl+J");
+  // The keys as the platform writes them: a real Mac shows its own symbols.
+  const recorded = () => app.texts().find((text) => text === "Ctrl+J" || text === "⌘J");
+  await app.waitUntil(() => recorded() !== undefined);
+  const keys = recorded()!;
   await app.keyboard.press("escape");
   await app.keyboard.press("mod+j");
   await app.waitFor("text:Pressed: New tab 1, Close tab 0, Find in page 0");
 
   await app.press("label:Close tab");
   await app.keyboard.press("mod+j");
-  await app.waitFor("text:Ctrl+J is also New tab");
-  await app.waitFor("text:Ctrl+J is also Close tab");
+  await app.waitFor(`text:${keys} is also New tab`);
+  await app.waitFor(`text:${keys} is also Close tab`);
   await app.keyboard.press("backspace");
   await app.waitUntil(() => !app.texts().some((text) => text.includes("is also")));
 });
@@ -194,8 +199,8 @@ test("DatePicker: a preset fills the deadline", async () => {
   const freeSlot = app.enabled("role:radio[09:30]") ? "role:radio[09:30]" : "role:radio[09:00]";
   await app.press(freeSlot);
   await app.press("id:book-slot");
-  await app.waitUntil(() => app.texts().some((t) => t.startsWith("Booked:")));
-  expect(app.texts().some((t) => t.startsWith("Booked:"))).toBe(true);
+  await app.waitUntil(() => app.texts().some((text) => text.startsWith("Booked:")));
+  expect(app.texts().some((text) => text.startsWith("Booked:"))).toBe(true);
 });
 
 test("ColorPicker: the area hands over a color", async () => {
@@ -204,7 +209,8 @@ test("ColorPicker: the area hands over a color", async () => {
   await show(app, "ColorPicker", "Fill");
   expect(app.texts()).toContain("#6366f1");
   // A press on the area takes its point's color: the field's own note reports it.
-  await app.press("label:Fill color saturation and brightness");
+  const area = (locale: string) => t("ui.colorPicker.area", { name: "Fill color", locale });
+  await app.press(`label:${area(await languageOf(app, area))}`);
   await app.waitUntil(() => app.texts().some((text) => text.startsWith("Fill color: #")));
   expect(app.texts().some((text) => text.startsWith("Fill color: #"))).toBe(true);
   expect(app.texts()).not.toContain("#6366f1");
@@ -250,7 +256,7 @@ test("Input: the Variants card shows each variant, and its fields stay controlle
     expect(texts.filter((text) => text === variant)).toHaveLength(1);
   }
   await app.type("label:Input soft", "Typed softly");
-  await app.waitFor("text:Typed softly");
+  expect(app.value("label:Input soft")).toBe("Typed softly");
 });
 
 test("NumberInput: the Sizes card shows each step", async () => {

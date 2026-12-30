@@ -7,7 +7,8 @@
  * template and not copied: what `nsh init` writes (`tsconfig.json`, `.gitignore`), and what only
  * this repository runs on. `files` are `git ls-files` of the directory, each target the
  * path relative to it. `registryDependencies` are the items those sources import through
- * `@/components/ui/`, `@/lib/ui/` and `@/themes/`, static and dynamic, read with oxc.
+ * `@/components/ui/`, `@/lib/ui/` and `@/themes/`, static and dynamic, read with oxc, and the one
+ * that ships the library's words when they call `t("ui.…")`.
  * `dependencies` are the packages the directory's `package.json` names, but for the workspace's.
  */
 import fs from "node:fs";
@@ -16,6 +17,7 @@ import path from "node:path";
 import { parseSync } from "oxc-parser";
 
 import type { Registry, RegistryFile, RegistryItem } from "../../packages/cli/src/types";
+import { T_CALL_RE } from "../../packages/cli/src/utils/registry";
 import { formatFiles } from "../format";
 
 /** One published template. `name` is what `create -t` takes; the item is `template-<name>`. */
@@ -61,6 +63,9 @@ export const templateItemName = (spec: TemplateSpec) => `template-${spec.name}`;
 const RESOLVE_SUFFIXES = ["", ".ts", ".tsx", ".json", "/index.ts", "/index.tsx"];
 
 const REGISTRY_PREFIXES = ["components/ui/", "lib/ui/", "themes/"];
+
+/** Where the item that ships the library's words puts them. */
+const WORDS_TARGET = "locales/ui.yml";
 
 const IMPORT_NODES = new Set([
   "ImportDeclaration",
@@ -156,7 +161,7 @@ export function specifiersIn(file: string, source: string): string[] {
   return specs;
 }
 
-/** The registry items `sources` import, and one problem per specifier that does not resolve. */
+/** The registry items `sources` import or take their words from, and one problem per specifier that does not resolve. */
 export function dependenciesOf(
   sources: readonly { file: string; source: string }[],
   owners: Map<string, string[]>,
@@ -165,6 +170,9 @@ export function dependenciesOf(
   const problems: string[] = [];
   for (const entry of sources) {
     if (!/\.tsx?$/.test(entry.file)) continue;
+    if (T_CALL_RE.test(entry.source)) {
+      for (const name of owners.get(WORDS_TARGET) ?? []) dependencies.add(name);
+    }
     for (const spec of specifiersIn(entry.file, entry.source)) {
       const resolved = itemForSpecifier(spec, owners);
       if (resolved.item) dependencies.add(resolved.item);

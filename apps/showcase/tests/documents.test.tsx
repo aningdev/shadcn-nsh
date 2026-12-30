@@ -1,9 +1,11 @@
 // The Documents and workspaces demos' behavior, one test per demo: each opens from the navigation column
 // (a phone pushes it onto its stack) and its main scene works as NSH Gallery's does.
 // Timers stay real: the editor's language server and the terminal answer on their own clocks.
+import { t } from "nsh/i18n";
 import { expect, open, test } from "nsh/test";
 
 import { kept } from "./kept";
+import { languageOf } from "./language";
 
 /** A desktop window: the navigation column and the chosen demo beside it. */
 const wide = { platform: "macos", width: 1024, height: 700, clock: {} } as const;
@@ -36,17 +38,18 @@ test("Editor: the find bar counts the matches, and Replace all rewrites them", a
   await app.press("label:Editor");
   await app.waitFor("label:Language");
   await app.press("label:Find and replace");
-  await app.waitFor("label:Find");
-  await app.type("label:Find", "const ");
+  const locale = await languageOf(app, (tag) => t("ui.editor.find", { locale: tag }));
+  await app.type(`label:${t("ui.editor.find", { locale })}`, "const ");
   // The editor finds the query and hands the bar its count; the bar steps and replaces through it.
-  const counted = () =>
-    app.texts().some((line) => /^(Matches: \d+|\d+ of \d+)$/.test(line) || line === "No results");
+  const reports = (words: string) => app.texts().some((line) => line.startsWith(words.trim()));
+  const counted = () => reports(t("ui.editor.matches", { count: "", locale }));
   await app.waitUntil(counted);
   expect(counted()).toBe(true);
-  await app.type("label:Replace", "let ");
-  await app.press("label:Replace all matches");
-  await app.waitUntil(() => app.texts().some((line) => line.startsWith("Replaced: ")));
-  expect(app.texts().some((line) => line.startsWith("Replaced: "))).toBe(true);
+  await app.type(`label:${t("ui.editor.replace", { locale })}`, "let ");
+  await app.press(`label:${t("ui.editor.replaceAll", { locale })}`);
+  const replaced = () => reports(t("ui.editor.replaced", { count: "", locale }));
+  await app.waitUntil(replaced);
+  expect(replaced()).toBe(true);
 });
 
 test("RichEditor: Markdown shows the document's source", async () => {
@@ -91,8 +94,9 @@ test("Terminal: a typed echo prints its text", async () => {
   await app.setColorScheme("dark");
   await app.press("label:Terminal");
   await app.waitFor("Welcome to the NSH terminal.");
-  await app.type("label:Terminal", "echo hi");
-  await app.keyboard.press("enter");
+  // Pressed on its prompt: on a real platform the text covers the terminal's own view.
+  await app.press("text:nsh:~$");
+  for (const key of ["e", "c", "h", "o", "space", "h", "i", "enter"]) await app.keyboard.press(key);
   await app.waitFor("text:hi");
 });
 

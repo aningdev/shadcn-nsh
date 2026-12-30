@@ -61,7 +61,7 @@ function Messaging() {
       <Caption>{`To the page: ${sent() ? `hi #${sent()}` : "—"}`}</Caption>
       <Button
         onPress={() => {
-          sent.set(Math.round(performance.now()) % 1000);
+          sent.set(sent() + 1);
           web()?.postMessage(`hi #${sent()}`);
         }}
       >
