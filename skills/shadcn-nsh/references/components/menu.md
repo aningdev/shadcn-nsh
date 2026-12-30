@@ -50,6 +50,7 @@ Menu
 ├── MenuAnchor
 ├── MenuTrigger
 └── MenuContent
+    ├── MenuHeader
     ├── MenuGroup
     │   ├── MenuGroupLabel
     │   ├── MenuItem
@@ -132,6 +133,18 @@ Menu
 </MenuItem>
 ```
 
+### A title above the rows
+
+```tsx
+<MenuContent>
+  <MenuHeader>Move 3 files to</MenuHeader>
+  <MenuItem onSelect={() => move("Documents")}>Documents</MenuItem>
+  <MenuItem onSelect={() => move("Archive")}>Archive</MenuItem>
+</MenuContent>
+```
+
+On a phone the sheet covers the trigger, and the title says what the rows act on.
+
 ### Submenu
 
 ```tsx
@@ -171,6 +184,8 @@ Menu
 </MenuButton>
 ```
 
+An item with `closeOnSelect: false` leaves the menu up on iOS 16 and later and on Android, so several checks can be turned on in a row; the desktops close their menus on every choice.
+
 ## API
 
 - `MenuContent` takes every `nsh/base` Menu prop but open state and `trigger`, and adds `onAction(value, details)` for rows with a `value`; a row's own `onSelect(details)` stays.
@@ -186,6 +201,7 @@ Menu
 | `MenuAnchor`       | `x`, `y`                                                                                                                                                                             | The point a menu opens at, when it hangs on no control                                                               |
 | `MenuTrigger`      | every `Button` prop but `children`                                                                                                                                                   | Registers the trigger; a string child is a `Button`, `icon` with no children a square one, an element is the trigger |
 | `MenuContent`      | every `nsh/base` Menu prop but open state and `trigger`; `minWidth`, `onAction(value, details)`, `closeOnPressOutside` (default `true`); defaults bottom / start / 4                 | The popup or sheet                                                                                                   |
+| `MenuHeader`       | `children`; every view prop                                                                                                                                                          | What stays above the rows: a title, or an element of the app's own                                                   |
 | `MenuItem`         | every `nsh/base` MenuItem prop but `checked` and the indicator (`destructive` included); `inset`, `icon`, `description`, `value`, `command`, `shortcut`; a string child is the label | A row                                                                                                                |
 | `MenuGroup`        | `label`; every view prop                                                                                                                                                             | Rows a label names as one group                                                                                      |
 | `MenuCheckboxItem` | as `MenuItem`, plus `checked`, `defaultChecked`, `onCheckedChange(checked, details)`                                                                                                 | A checkable row                                                                                                      |
@@ -242,6 +258,10 @@ Menu
 | `minWidth`                  | `number`                                          |         |
 | `onAction`                  | `(value: string, details: ChangeDetails) => void` |         |
 | `children`                  | `JSX.Element`                                     |         |
+
+### MenuHeader
+
+It stays above the rows while they scroll, in the popup and in the sheet. A string is the title; an element of the app's own is drawn as given. Write it straight in `MenuContent`; a submenu has none. It takes every view prop.
 
 ### MenuTrigger
 
@@ -357,4 +377,4 @@ On a touch screen the nested menu opens as a sheet with a back row.
 | `size`     | `"sm" \| "md" \| "lg"`                                              | `"md"`    |
 | `children` | `string \| JSX.Element`                                             |           |
 
-It is the system's pull-down menu on iOS and the pointer's context menu on the desktops, not a `Button`: the platform presses its own view. Android and the web have no system menu, so draw `Menu` there. `onSelect(id, details)` reports the row the user chose.
+It is the system's pull-down menu on iOS, its popup menu on Android and the pointer's context menu on the desktops, not a `Button`: the platform presses its own view. The web has no system menu, so draw `Menu` there. `onSelect(id, details)` reports the row the user chose.

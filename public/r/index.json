@@ -869,7 +869,7 @@
       "name": "popup",
       "type": "registry:lib",
       "title": "Popup",
-      "description": "Shared popup surface, scrim backdrop, enter motion, list spacing and menu checkmark.",
+      "description": "Shared popup surface, header, scrim backdrop, enter motion, list spacing and menu checkmark.",
       "files": [
         {
           "path": "packages/ui/lib/popup.tsx",

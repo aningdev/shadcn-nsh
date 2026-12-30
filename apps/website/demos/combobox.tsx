@@ -19,6 +19,7 @@ import {
   ComboboxGroup,
   ComboboxGroupHeader,
   ComboboxGroupLabel,
+  ComboboxHeader,
   ComboboxItem,
   ComboboxOption,
   ComboboxTrigger,
@@ -205,6 +206,7 @@ function App() {
                   <ComboboxOption item={item} description={teamOf(item.value)} />
                 )}
               >
+                <ComboboxHeader>Suggested people</ComboboxHeader>
                 {PEOPLE.map((item) => (
                   <ComboboxItem value={item.value}>{item.title}</ComboboxItem>
                 ))}

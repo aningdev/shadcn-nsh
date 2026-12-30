@@ -14,6 +14,7 @@ import {
   SelectGroup,
   SelectGroupHeader,
   SelectGroupLabel,
+  SelectHeader,
   SelectItem,
   SelectOption,
   SelectTrigger,
@@ -214,6 +215,7 @@ function App() {
                   <SelectOption item={item} description={englishOf(item.value)} />
                 )}
               >
+                <SelectHeader>Language</SelectHeader>
                 {LANGUAGES.map((item) => (
                   <SelectItem value={item.value}>{item.title}</SelectItem>
                 ))}

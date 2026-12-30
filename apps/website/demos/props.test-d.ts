@@ -404,6 +404,7 @@ type _comboboxContent = Assert<
   KeepsBase<
     BaseComboboxProps,
     ComboboxContentProps,
+    | "header"
     | "cleanable"
     | "defaultOpen"
     | "defaultValue"
@@ -430,6 +431,7 @@ type _contextMenuContent = Assert<
   KeepsBase<
     BaseContextMenuProps,
     ContextMenuContentProps,
+    | "header"
     | "disabled"
     | "onCancel"
     | "onClose"
@@ -523,6 +525,7 @@ type _menuContent = Assert<
   KeepsBase<
     BaseMenuProps,
     MenuContentProps,
+    | "header"
     | "defaultOpen"
     | "margin"
     | "offset"
@@ -679,6 +682,7 @@ type _selectContent = Assert<
   KeepsBase<
     BaseSelectProps,
     SelectContentProps,
+    | "header"
     | "accessibilityLabel"
     | "cleanable"
     | "defaultOpen"

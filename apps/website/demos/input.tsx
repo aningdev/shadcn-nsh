@@ -255,6 +255,17 @@ function App() {
                 onSubmit={verify}
               />
             </Field>
+            {/* A command, not prose: Latin letters on the keyboard, nothing corrected or underlined. */}
+            <Field label="Command">
+              <Input
+                placeholder="git status"
+                keyboardType="ascii-capable"
+                autoCapitalize="none"
+                autoCorrect={false}
+                spellCheck={false}
+                accessibilityLabel="Command"
+              />
+            </Field>
             <Button variant="default" disabled={secret().length === 0} onPress={verify}>
               Verify
             </Button>

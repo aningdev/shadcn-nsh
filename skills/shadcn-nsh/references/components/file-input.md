@@ -205,7 +205,7 @@ It opens the system's picker — `Picker.pickFiles` — filtered by `accept`, on
 | ------ | ----------- | ------- |
 | `size` | `FieldSize` |         |
 
-It takes the files a platform drags onto it, and hands the press on. `onFileDragEnter`, `onFileDragLeave` and `onFileDrop` given to it are called too, after its own handling.
+It takes the files a platform drags onto it, and hands the press on. `onFileDragEnter`, `onFileDragLeave` and `onFileDrop` given to it are called too, after its own handling, and `onFileDragOver` as the files move over it. While the file input is disabled it neither lights up nor takes them.
 
 ### FileInputList
 

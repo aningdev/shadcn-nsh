@@ -68,7 +68,14 @@ import {
   strokeWidthClass,
 } from "./lib/look";
 import { motionScale } from "./lib/motion";
-import { itemSpacing, type MenuPresentation, type PopupPositioning } from "./lib/popup";
+import {
+  itemSpacing,
+  type MenuPresentation,
+  type PopupHeaderProps,
+  type PopupHeaderSlot,
+  type PopupPositioning,
+  usePopupHeader,
+} from "./lib/popup";
 import { BAR_TEXT_CAP, capsuleHeight, narrowWindow, sidePadding } from "./lib/sizes";
 import {
   type ChangeDetails,
@@ -76,6 +83,7 @@ import {
   createControllable,
   createItemRegistry,
   createOpenState,
+  createReactiveSlot,
   createSlot,
   inputSource,
   type ItemRegistry,
@@ -186,6 +194,7 @@ export type ComboboxContentProps = Omit<
   | "placement"
   | "offset"
   | "margin"
+  | "header"
 > &
   PopupPositioning & {
     /** How the list presents itself: `"auto"` (a popup at the trigger on the desktops, a sheet at
@@ -260,6 +269,9 @@ export type ComboboxEmptyProps = {
   children?: string;
 };
 
+/** The list's header: every view prop, and a string for its title or an element of the app's own. */
+export type ComboboxHeaderProps = PopupHeaderProps;
+
 /** A section of options under `ComboboxGroupLabel`'s name (the list's header). */
 export type ComboboxGroupProps = Omit<ViewProps, "children"> & {
   children?: JSX.Element;
@@ -329,6 +341,7 @@ export function Combobox(props: ComboboxProps) {
   });
   const items = createItemRegistry<SelectItemData>([]);
   const trigger = createSlot<JSX.Element>();
+  const header: PopupHeaderSlot = createReactiveSlot();
   const chips = createSlot<() => JSX.Element>();
   const empty = createSlot<() => JSX.Element>();
   // `nsh/base` always stores a list. Without `multiple` the root's value is one string or null,
@@ -372,6 +385,7 @@ export function Combobox(props: ComboboxProps) {
     ...state,
     items,
     trigger,
+    header,
     chips,
     empty,
     value,
@@ -639,6 +653,7 @@ export function ComboboxContent(props: ComboboxContentProps) {
         presentation={props.presentation}
         offset={props.sideOffset ?? chrome.offset}
         margin={props.collisionPadding ?? chrome.margin}
+        header={ctx.header.get()?.()}
         popupClass={joinClass(chrome.popupClass, props.popupClass)}
         popupStyle={[chrome.popupStyle, props.popupStyle ?? null]}
         popupMacos={props.popupMacos ?? chrome.popupMacos}
@@ -669,6 +684,13 @@ export function ComboboxContent(props: ComboboxContentProps) {
       />
     </View>
   );
+}
+
+/** What stays above the rows while they scroll. A string is the list's title, which says what the
+ * choice is about where a phone's sheet covers the trigger. */
+export function ComboboxHeader(props: ComboboxHeaderProps) {
+  usePopupHeader(useCombobox().header, props);
+  return null;
 }
 
 /**
@@ -787,6 +809,7 @@ export function ComboboxItem(props: ComboboxItemProps) {
 // Private helpers
 
 type ComboboxContextValue = OpenState<OpenChangeReason> & {
+  header: PopupHeaderSlot;
   items: ItemRegistry<SelectItemData>;
   trigger: Slot<JSX.Element>;
   chips: Slot<() => JSX.Element>;

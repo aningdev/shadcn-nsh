@@ -15,6 +15,7 @@ import {
   type MenuPresentation,
   menuPresentsPopup,
   PopupChildren,
+  type PopupHeaderSlot,
   type PopupPositioning,
   sheetGrabber,
 } from "./lib/popup";
@@ -22,13 +23,14 @@ import {
   baseChange,
   type ChangeDetails,
   createOpenState,
+  createReactiveSlot,
   createSlot,
   inputSource,
   type OpenState,
   type Slot,
 } from "./lib/state";
 import { AsText } from "./lib/utils";
-import { MenuActionContext, menuPopup } from "./menu";
+import { MenuActionContext, MenuHeaderContext, menuPopup } from "./menu";
 
 /** Why a context menu closed (`onOpenChange`'s `details.reason`): `nsh/base`'s `OpenChangeReason`, under this part's name. */
 export type ContextMenuOpenChangeReason = OpenChangeReason;
@@ -58,6 +60,7 @@ export type ContextMenuContentProps = Omit<
   | "children"
   | "offset"
   | "margin"
+  | "header"
   | "onSelect"
 > &
   Pick<PopupPositioning, "sideOffset" | "collisionPadding"> & {
@@ -168,6 +171,7 @@ export function ContextMenuTrigger(props: ContextMenuTriggerProps) {
 /** The popup surface, reusing the menu look. */
 export function ContextMenuContent(props: ContextMenuContentProps) {
   const ctx = useContextMenu();
+  const header: PopupHeaderSlot = createReactiveSlot();
   const [, rest] = split(props, [
     "children",
     "class",
@@ -197,6 +201,7 @@ export function ContextMenuContent(props: ContextMenuContentProps) {
       onOpen={ctx.onOpen}
       onClose={ctx.onClose}
       onCancel={ctx.onCancel}
+      header={header.get()?.()}
       popupClass={joinClass(props.popupClass, props.class)}
       popupStyle={[chrome.popupStyle, props.popupStyle ?? null]}
       popupMacos={props.popupMacos ?? chrome.popupMacos}
@@ -216,7 +221,9 @@ export function ContextMenuContent(props: ContextMenuContentProps) {
         // Read where a row is pressed, not where the menu was written.
         value={(value, details) => props.onAction?.(value, details)}
       >
-        <PopupChildren open={ctx.open()}>{props.children}</PopupChildren>
+        <MenuHeaderContext.Provider value={header}>
+          <PopupChildren open={ctx.open()}>{props.children}</PopupChildren>
+        </MenuHeaderContext.Provider>
       </MenuActionContext.Provider>
     </BaseContextMenu>
   );
@@ -231,6 +238,7 @@ export {
   MenuGroup as ContextMenuGroup,
   MenuItem as ContextMenuItem,
   MenuGroupLabel as ContextMenuGroupLabel,
+  MenuHeader as ContextMenuHeader,
   MenuRadioGroup as ContextMenuRadioGroup,
   MenuRadioItem as ContextMenuRadioItem,
   MenuSeparator as ContextMenuSeparator,
@@ -242,6 +250,7 @@ export {
   type MenuGroupProps as ContextMenuGroupProps,
   type MenuItemProps as ContextMenuItemProps,
   type MenuGroupLabelProps as ContextMenuGroupLabelProps,
+  type MenuHeaderProps as ContextMenuHeaderProps,
   type MenuRadioGroupProps as ContextMenuRadioGroupProps,
   type MenuRadioItemProps as ContextMenuRadioItemProps,
   type MenuSeparatorProps as ContextMenuSeparatorProps,

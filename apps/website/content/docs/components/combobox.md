@@ -54,6 +54,7 @@ Combobox
 │   └── ComboboxChip
 │       └── ComboboxChipRemove
 └── ComboboxContent
+    ├── ComboboxHeader
     ├── ComboboxEmpty
     ├── ComboboxGroup
     │   ├── ComboboxGroupLabel
@@ -169,6 +170,15 @@ const results = signal<ComboboxItemData[]>([]);
 </ComboboxContent>
 ```
 
+### A title above the choices
+
+```tsx
+<ComboboxContent>
+  <ComboboxHeader>Suggested reviewers</ComboboxHeader>
+  <ComboboxItem value="ada">Ada Lovelace</ComboboxItem>
+</ComboboxContent>
+```
+
 ### Keywords
 
 ```tsx
@@ -196,6 +206,7 @@ const results = signal<ComboboxItemData[]>([]);
 | `Combobox`            | `value` / `defaultValue` (`string \| null`, or `string[]` with `multiple`), `multiple`, `open` / `defaultOpen`, `disabled`, `cleanable`, `placeholder`, `onValueChange`, `onOpenChange`, `onOpen`, `onClose`, `onCancel` | The root: one value, or several when `multiple` is set. `onValueChange` follows that: `string \| null`, or `string[]`. |
 | `ComboboxTrigger`     | a `Button`'s props (`children`, `variant`, `size`, `icon`, `pending`, `disabled`, `class`, `classList`, `style`, `testID`, the accessibility ones)                                                                       | The disclosure at the field's end (a `ComboboxToggle` by default).                                                     |
 | `ComboboxContent`     | `items` (instead of `ComboboxItem` children), `minWidth`, `presentation` (`"auto" \| "popover" \| "sheet"`), `children`                                                                                                  | The field and the list anchored to it; it mounts `nsh/base` Combobox; `presentation` picks a popup or a bottom sheet.  |
+| `ComboboxHeader`      | `children`; every view prop                                                                                                                                                                                              | What stays above the rows: a title, or an element of the app's own                                                     |
 | `ComboboxItem`        | `value`, `disabled`, `group`, `keywords`, `children` (a string is its title)                                                                                                                                             | One choice in the list.                                                                                                |
 | `ComboboxChips`       | `children`: a `(value) => JSX.Element` that draws each one, a `ComboboxChip` by default                                                                                                                                  | The chosen values as chips at the field's start (NSH's `prefix`).                                                      |
 | `ComboboxChip`        | `value`, `children` (the item's title and a `ComboboxChipRemove` by default), `leading`, and every view prop (`class`, `classList`, `style`, `testID`, the accessibility ones)                                           | One value's chip. It has to sit inside `<Combobox>`.                                                                   |
@@ -279,6 +290,10 @@ Without `multiple` a choice replaces the last one and closes the list; with `mul
 <!-- /api -->
 
 `items` replaces the `ComboboxItem` children, and `footer` sits in the popup with `footerClass` and `footerStyle` over it. `presentation` follows Menu: `auto` opens a popup on desktops and regular-width tablets and a sheet on phones and compact windows, `popover` always opens at the field, and `sheet` always opens as a bottom sheet. `ComboboxEmpty` shows wherever it is written under the root while the query matches nothing.
+
+### ComboboxHeader
+
+It stays above the rows while they scroll, in the popup and in the sheet. A string is the title; an element of the app's own is drawn as given. It takes every view prop.
 
 ### ComboboxTrigger
 

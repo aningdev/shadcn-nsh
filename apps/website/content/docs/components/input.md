@@ -84,6 +84,20 @@ A field for one line, or several with `multiline`; a frame that also holds an ic
 />
 ```
 
+### Codes and commands
+
+```tsx
+<Input
+  keyboardType="ascii-capable"
+  autoCapitalize="none"
+  autoCorrect={false}
+  spellCheck={false}
+  placeholder="git status"
+/>
+```
+
+`ascii-capable` asks for Latin letters and digits, also from a keyboard that composes; `spellCheck` is apart from `autoCorrect`, so turn both off for text that is not prose.
+
 ### Controlled
 
 ```tsx
