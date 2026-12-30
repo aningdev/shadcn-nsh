@@ -60,6 +60,7 @@ Select
 ├── SelectTrigger
 │   └── SelectValue
 └── SelectContent
+    ├── SelectHeader
     ├── SelectGroup
     │   ├── SelectGroupLabel
     │   └── SelectItem
@@ -98,6 +99,16 @@ Select
     <SelectGroupLabel>Asia</SelectGroupLabel>
     <SelectItem value="ja">日本語</SelectItem>
   </SelectGroup>
+</SelectContent>
+```
+
+### A title above the choices
+
+```tsx
+<SelectContent>
+  <SelectHeader>Ship to</SelectHeader>
+  <SelectItem value="de">Deutschland</SelectItem>
+  <SelectItem value="fr">France</SelectItem>
 </SelectContent>
 ```
 
@@ -176,6 +187,7 @@ Select
 | `SelectTrigger`     | `id`: `string`, `children`, `icon`, `leading`, `invalid`, `variant`, `chevron`, `clearSpace`, and every picker prop (`class`, `classList`, `style`, `testID`, `accessibilityLabel`) | A `Picker`; `variant` is `Input`'s (`default`, `soft`, `ghost`), and `style` places it where the app puts it                                |
 | `SelectValue`       | `placeholder`                                                                                                                                                                       | The placeholder while nothing is chosen                                                                                                     |
 | `SelectContent`     | `items`, `minWidth`, `presentation` (`"auto" \| "popover" \| "sheet"`); every base prop (`searchable`, `query`, `defaultQuery`, `onQueryChange`, …)                                 | The list; `items` instead of `SelectItem` children; `presentation` picks a popup at the trigger or a bottom sheet (same resolution as Menu) |
+| `SelectHeader`      | `children`; every view prop                                                                                                                                                         | What stays above the rows: a title, or an element of the app's own                                                                          |
 | `SelectItem`        | `value`, `disabled`, `group`, `keywords`                                                                                                                                            | A string child is its title                                                                                                                 |
 | `SelectGroup`       |                                                                                                                                                                                     | A section                                                                                                                                   |
 | `SelectGroupLabel`  |                                                                                                                                                                                     | The section's name                                                                                                                          |
@@ -223,6 +235,10 @@ has no room; `cover` (default `false` here) lays the chosen row over the trigger
 `searchable` puts a search field in the popup: `query` makes it the app's, `onQueryChange` reporting
 every change and the query filtering the rows; without `query` the field keeps its own and each
 opening starts at `defaultQuery`, empty where none is given.
+
+### SelectHeader
+
+It stays above the rows while they scroll, in the popup and in the sheet. A string is the title; an element of the app's own is drawn as given. It takes every view prop.
 
 ### SelectTrigger
 

@@ -1,7 +1,16 @@
 // The surface, motion and scrim shared by menus, popovers and dialogs.
 
-import type { JSX, StyleProp, TextStyle, ViewStyle } from "nsh";
-import { computed, horizontalSizeClass, platform, reduceMotion, untracked, View } from "nsh";
+import type { JSX, StyleProp, TextStyle, ViewProps, ViewStyle } from "nsh";
+import {
+  cleanup,
+  computed,
+  horizontalSizeClass,
+  platform,
+  reduceMotion,
+  split,
+  untracked,
+  View,
+} from "nsh";
 
 import {
   colors,
@@ -21,10 +30,11 @@ import {
 import { currentRowInk } from "./feedback";
 import { CheckMark } from "./icons";
 import { popupContentLook, popupHost } from "./layer";
-import { joinClass, lookClasses } from "./look";
+import { inkClass, joinClass, lookClasses, weightClass } from "./look";
 import { motionClass, presetFrameStyles } from "./motion";
+import type { Slot } from "./state";
 import { classCornerStyle, flattened, SurfaceFrame } from "./surface-look";
-import { pointer } from "./utils";
+import { AsText, pointer } from "./utils";
 
 /** How a menu, list or picker presents itself: `nsh/base`'s `presentation`. */
 export type MenuPresentation = "auto" | "popover" | "sheet";
@@ -459,4 +469,42 @@ export function MenuMark(props: { kind?: "check" | "dot"; tint: string; size?: n
       )}
     </View>
   );
+}
+
+/** A popup header's props: every view prop, and what it holds. */
+export type PopupHeaderProps = Omit<ViewProps, "children"> & {
+  /** A string is the title; anything else is drawn as given. */
+  children?: string | JSX.Element;
+};
+
+/** The header of a menu or a list: it stays above the rows while they scroll, and its text starts
+ * where a row's does. */
+function PopupHeader(props: PopupHeaderProps) {
+  const [, rest] = split(props, ["children", "style"]);
+  return (
+    <View
+      {...rest}
+      style={[
+        { flexShrink: 0, paddingHorizontal: itemSpacing.pad, paddingVertical: 6 },
+        props.style ?? null,
+      ]}
+    >
+      <AsText
+        class={joinClass(inkClass(colors.foreground), weightClass(font.weight("title")))}
+        style={{ fontSize: font.size("label") }}
+      >
+        {props.children}
+      </AsText>
+    </View>
+  );
+}
+
+/** Where a header part leaves its element for the content that hands it to `nsh/base`. */
+export type PopupHeaderSlot = Slot<() => JSX.Element>;
+
+/** Fills `slot` with a header while the part that calls it is on screen. */
+export function usePopupHeader(slot: PopupHeaderSlot | null, props: PopupHeaderProps): void {
+  if (slot === null) return;
+  slot.set(() => <PopupHeader {...props} />);
+  cleanup(() => slot.set(undefined));
 }

@@ -150,7 +150,7 @@ export function createOpenState<Reason extends string = string>(options: {
  */
 export type Slot<T = unknown> = {
   get: () => T | undefined;
-  set: (value: T) => void;
+  set: (value: T | undefined) => void;
 };
 
 /** A mutable slot: one part fills it, another reads it when it lays out. */

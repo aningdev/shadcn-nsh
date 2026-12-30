@@ -260,14 +260,14 @@ export type FileInputDropzoneProps = ViewProps & {
 
 /**
  * A well the files dropped on it join the file input: dashed while it is empty, in the accent's
- * tint while files are over it. On the desktops the platform hands over the `file:` URLs they were
+ * tint while files are over it and it can take them. On the desktops the platform hands over the `file:` URLs they were
  * dropped from, and their `uri` is what the app reads; the web hands over the files themselves.
  */
 export function FileInputDropzone(props: FileInputDropzoneProps) {
   const input = FileInputContext() ?? unattached;
   const over = signal(false);
   const size = () => props.size ?? input.size() ?? "md";
-  const look = () => fileInputLook.dropzone(over(), input.disabled(), size());
+  const look = () => fileInputLook.dropzone(over() && !input.disabled(), input.disabled(), size());
   const [, rest] = split(props, [
     "size",
     "onFileDragEnter",

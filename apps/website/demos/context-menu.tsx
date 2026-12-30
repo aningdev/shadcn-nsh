@@ -8,6 +8,7 @@ import {
   ContextMenu,
   ContextMenuCheckboxItem,
   ContextMenuContent,
+  ContextMenuHeader,
   ContextMenuItem,
   ContextMenuSeparator,
   ContextMenuTrigger,
@@ -52,6 +53,7 @@ function App() {
             <ContextMenuTarget pinned={pinned()} />
           </ContextMenuTrigger>
           <ContextMenuContent collisionPadding={8}>
+            <ContextMenuHeader>Release notes</ContextMenuHeader>
             <ContextMenuCheckboxItem
               checked={pinned()}
               onCheckedChange={(next) => {

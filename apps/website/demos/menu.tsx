@@ -20,6 +20,7 @@ import {
   MenuCheckboxItem,
   MenuContent,
   MenuGroupLabel,
+  MenuHeader,
   MenuItem,
   menuItemGlyph,
   MenuRadioGroup,
@@ -114,6 +115,8 @@ function App() {
           <Menu onOpenChange={(open, { reason }) => changed("More")(open, { reason })}>
             <MenuTrigger variant="ghost" icon={Ellipsis} accessibilityLabel="More" />
             <MenuContent collisionPadding={8}>
+              {/* What the rows act on: on a phone the sheet covers the trigger. */}
+              <MenuHeader>Report.pdf</MenuHeader>
               <MenuItem onSelect={() => choose("Rename")}>Rename</MenuItem>
               <MenuItem destructive onSelect={() => choose("Remove")}>
                 Remove
@@ -145,12 +148,12 @@ function App() {
             </MenuContent>
           </Menu>
 
-          {/* The platform's own menu: UIContextMenu on iOS, the context menu a pointer opens. */}
+          {/* The platform's own menu: UIMenu on iOS, the popup menu on Android, a desktop's context menu. */}
           <MenuButton
             title="Sort by"
             accessibilityLabel="Sort by"
-            // A phone without the platform's menu (Android) has none: there the app draws `Menu`.
-            disabled={platform.os === "android"}
+            // A browser has no menu of its own for a view: there the app draws `Menu`.
+            disabled={platform.os === "web"}
             items={SORTS.map((by) => ({ id: by, label: by, checked: sort() === by }))}
             onSelect={(id) => choose(`system menu › ${id}`)}
           >

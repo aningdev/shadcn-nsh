@@ -54,12 +54,15 @@ import {
   menuPresentsPopup,
   popInStyles,
   PopupChildren,
+  type PopupHeaderProps,
+  type PopupHeaderSlot,
   type PopupPositioning,
   type PopupSide,
   popupSurface,
   rowVerticalPad,
   sheetGrabber,
   sheetTopBand,
+  usePopupHeader,
 } from "./lib/popup";
 import {
   baseChange,
@@ -67,6 +70,7 @@ import {
   type ControllableState,
   createControllable,
   createOpenState,
+  createReactiveSlot,
   createSlot,
   inputSource,
   type OpenState,
@@ -83,6 +87,9 @@ type MenuAction = (value: string, details: ChangeDetails) => void;
 /** Read by a row with a `value`; provided by the content above it (`null` where rows are not in one,
  * as in `MenuButton`'s platform menu). */
 export const MenuActionContext = context<MenuAction | null>(null);
+
+/** Filled by a `MenuHeader`; provided by the content above it. */
+export const MenuHeaderContext = context<PopupHeaderSlot | null>(null);
 
 /** A menu row's least height and its type: compact with a pointer, a
  * finger's row on a touch screen. */
@@ -119,6 +126,9 @@ export interface MenuPopupOptions {
   /** How the list presents itself; `"auto"` follows the platform and the window. */
   presentation?: MenuPresentation;
 }
+
+/** The menu's header: every view prop, and a string for its title or an element of the app's own. */
+export type MenuHeaderProps = PopupHeaderProps;
 
 /** The props of `MenuGroupLabel`: the title, plus every text prop (`style`, `numberOfLines`, …), spread after the label's own. */
 export type MenuGroupLabelProps = Omit<TextProps, "children"> & {
@@ -163,6 +173,7 @@ export type MenuContentProps = Omit<
   | "placement"
   | "offset"
   | "margin"
+  | "header"
 > &
   PopupPositioning & {
     /** How the list presents itself: `"auto"` (a popup at the trigger on the desktops, a sheet at
@@ -364,11 +375,11 @@ export type MenuSubContentProps = Omit<BaseSubmenuProps, "trigger" | "children" 
 
 /**
  * The menu the platform shows itself: on iOS the system's pull-down menu (a `UIMenu`, Liquid Glass
- * on iOS 26 and later) over the content, on a desktop the pointer's context menu — its placement,
+ * on iOS 26 and later) over the content, on Android its popup menu, on a desktop the pointer's context menu — its placement,
  * motion, checks, submenus, sections and destructive items are the platform's. The app hands over
- * the items as data and hears the choice (`onSelect`) — the same data `ContextMenu` takes. Android
- * and the web have no system menu for a view: there the content shows and opens nothing, so a menu
- * of this library's (`Menu`) is what those platforms draw.
+ * the items as data and hears the choice (`onSelect`) — the same data `ContextMenu` takes. The
+ * web has no system menu for a view: there the content shows and opens nothing, so a menu of this
+ * library's (`Menu`) is what an app draws.
  *
  * shadcn has no counterpart: a web menu is always the app's own drawing (shadcn's
  * `DropdownMenu`), and this is `nsh/base`'s [`MenuButton`](https://nsh.dev/elements/menu-button).
@@ -534,9 +545,17 @@ export function MenuAnchor(props: MenuAnchorProps = {}) {
   return null;
 }
 
+/** What stays above the rows while they scroll, written straight in the content. A string is the
+ * menu's title, which says what the rows are about where a phone's sheet covers the trigger. */
+export function MenuHeader(props: MenuHeaderProps) {
+  usePopupHeader(MenuHeaderContext(), props);
+  return null;
+}
+
 /** The popup surface of the menu. */
 export function MenuContent(props: MenuContentProps) {
   const ctx = useMenu();
+  const header: PopupHeaderSlot = createReactiveSlot();
   const [, rest] = split(props, [
     "children",
     "class",
@@ -574,6 +593,7 @@ export function MenuContent(props: MenuContentProps) {
       onOpen={ctx.onOpen}
       onClose={ctx.onClose}
       onCancel={ctx.onCancel}
+      header={header.get()?.()}
       popupClass={joinClass(props.popupClass, props.class)}
       popupStyle={[chrome.popupStyle, props.popupStyle ?? null]}
       popupMacos={props.popupMacos ?? chrome.popupMacos}
@@ -593,7 +613,9 @@ export function MenuContent(props: MenuContentProps) {
         // Read where a row is pressed, not where the menu was written.
         value={(value, details) => props.onAction?.(value, details)}
       >
-        <PopupChildren open={ctx.open()}>{props.children}</PopupChildren>
+        <MenuHeaderContext.Provider value={header}>
+          <PopupChildren open={ctx.open()}>{props.children}</PopupChildren>
+        </MenuHeaderContext.Provider>
       </MenuActionContext.Provider>
     </BaseMenu>
   );

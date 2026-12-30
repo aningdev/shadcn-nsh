@@ -54,6 +54,7 @@ Use the following composition to build a `ContextMenu`:
 ContextMenu
 ├── ContextMenuTrigger
 └── ContextMenuContent
+    ├── ContextMenuHeader
     ├── ContextMenuGroup
     │   ├── ContextMenuGroupLabel
     │   ├── ContextMenuItem
@@ -91,6 +92,15 @@ ContextMenu
 <ContextMenuItem destructive onSelect={() => remove()}>
   Delete
 </ContextMenuItem>
+```
+
+### A title above the rows
+
+```tsx
+<ContextMenuContent>
+  <ContextMenuHeader>Report.pdf</ContextMenuHeader>
+  <ContextMenuItem onSelect={() => rename()}>Rename</ContextMenuItem>
+</ContextMenuContent>
 ```
 
 ### Keep it open
@@ -174,6 +184,7 @@ Items, separators, labels and submenus are re-exported as `ContextMenu*` parts f
 | `ContextMenu`        | `open`, `defaultOpen`, `disabled`, `onOpenChange(open, details)`, `onOpen`, `onClose`, `onCancel`                                                                                                                                                                                 | Open state and the trigger slot                                                                       |
 | `ContextMenuTrigger` | `children`, and every view prop (`class`, `classList`, `style`, `testID`, the accessibility ones)                                                                                                                                                                                 | Secondary click or long press; wraps its children in a `View` when it has a look or a name of its own |
 | `ContextMenuContent` | every `nsh/base` ContextMenu prop but open state, `disabled`, `trigger`, `children`, `offset`, `margin`, `onSelect` and the lifecycle callbacks; `sideOffset` (default 4), `collisionPadding`, `onSelect(id, details)`, `onAction(value, details)`, `popupStyle`, `backdropStyle` | The popup or sheet                                                                                    |
+| `ContextMenuHeader`  | `children`; every view prop                                                                                                                                                                                                                                                       | What stays above the rows: a title, or an element of the app's own                                    |
 | `ContextMenuItem` …  | as the Menu counterparts                                                                                                                                                                                                                                                          | Rows, labels, separators and submenus                                                                 |
 
 ### ContextMenu

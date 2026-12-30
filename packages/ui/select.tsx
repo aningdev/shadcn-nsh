@@ -57,13 +57,21 @@ import {
   triggerPadding,
 } from "./lib/list-popup";
 import { inkClass, joinClass, lookClasses, placeholderInkClass } from "./lib/look";
-import { itemSpacing, type MenuPresentation, type PopupPositioning } from "./lib/popup";
+import {
+  itemSpacing,
+  type MenuPresentation,
+  type PopupHeaderProps,
+  type PopupHeaderSlot,
+  type PopupPositioning,
+  usePopupHeader,
+} from "./lib/popup";
 import { controlSize } from "./lib/sizes";
 import {
   type ChangeDetails,
   createControllable,
   createItemRegistry,
   createOpenState,
+  createReactiveSlot,
   createSlot,
   inputSource,
   type ItemRegistry,
@@ -130,6 +138,7 @@ export type SelectContentProps = Omit<
   | "placement"
   | "offset"
   | "margin"
+  | "header"
   | "accessibilityLabel"
 > &
   PopupPositioning & {
@@ -213,6 +222,9 @@ export type SelectItemProps = {
   children?: string;
 };
 
+/** The list's header: every view prop, and a string for its title or an element of the app's own. */
+export type SelectHeaderProps = PopupHeaderProps;
+
 /** A section of items under `SelectGroupLabel`'s name (the list's header). */
 export type SelectGroupProps = {
   children?: JSX.Element;
@@ -234,6 +246,7 @@ export function Select(props: SelectProps) {
   });
   const items = createItemRegistry<SelectItemData>([]);
   const trigger = createSlot<JSX.Element>();
+  const header: PopupHeaderSlot = createReactiveSlot();
   const triggerLayout = createSlot<() => ViewStyle>();
   const triggerSize = createSlot<FieldSize>();
   const prompt = signal<string | undefined>(undefined);
@@ -257,6 +270,7 @@ export function Select(props: SelectProps) {
         ...state,
         items,
         trigger,
+        header,
         triggerLayout,
         triggerSize,
         value: selectValue.value,
@@ -416,6 +430,7 @@ export function SelectContent(props: SelectContentProps) {
         presentation={props.presentation}
         offset={props.sideOffset ?? chrome.offset}
         margin={props.collisionPadding ?? chrome.margin}
+        header={ctx.header.get()?.()}
         popupClass={joinClass(chrome.popupClass, props.popupClass)}
         popupStyle={[chrome.popupStyle, props.popupStyle ?? null]}
         popupMacos={props.popupMacos ?? chrome.popupMacos}
@@ -439,6 +454,13 @@ export function SelectContent(props: SelectContentProps) {
       />
     </View>
   );
+}
+
+/** What stays above the rows while they scroll. A string is the list's title, which says what the
+ * choice is about where a phone's sheet covers the trigger. */
+export function SelectHeader(props: SelectHeaderProps) {
+  usePopupHeader(useSelect().header, props);
+  return null;
 }
 
 /**
@@ -874,6 +896,7 @@ function splitTriggerStyle(style: StyleProp<ViewStyle>): { layout: ViewStyle; lo
 }
 
 type SelectContextValue = OpenState<OpenChangeReason> & {
+  header: PopupHeaderSlot;
   items: ItemRegistry<SelectItemData>;
   trigger: Slot<JSX.Element>;
   /** Where the trigger sits: `SelectTrigger`'s layout, for `SelectContent`'s view to wear. Read as
